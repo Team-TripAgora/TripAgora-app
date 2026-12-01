@@ -77,6 +77,10 @@
   margin-top: -20px;
 }
 .doc .toc {
+  /* site.css 의 상단 nav 규칙(sticky·blur·밑줄)이 목차 <nav> 에도 걸리므로 되돌린다 */
+  position: static;
+  backdrop-filter: none;
+  border-bottom: 0;
   background: var(--surface-alt);
   border-radius: var(--r-xl);
   padding: 20px 24px;
@@ -100,4 +104,12 @@
 .doc .pending {
   color: var(--text-tertiary);
   font-style: italic;
+}
+.doc .table-scroll {
+  overflow-x: auto;
+  margin-bottom: 20px;
+}
+.doc .table-scroll table {
+  min-width: 640px;
+  margin-bottom: 0;
 }
