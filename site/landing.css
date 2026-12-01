@@ -1,0 +1,454 @@
+/* 랜딩 페이지 전용 스타일. index.html 과 en/index.html 이 공유한다.
+   토큰과 기본 타이포그래피는 site.css 에 있다. */
+
+/* ── Buttons ── */
+.btn {
+  display: inline-block;
+  padding: 14px 28px;
+  border-radius: var(--r-xl);
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+  transition: 0.15s;
+}
+.btn-primary {
+  background: var(--brand);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--brand-hover);
+}
+.btn-ghost {
+  background: var(--card);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+/* ── Hero ── */
+.lang-toggle {
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill, 9999px);
+  padding: 6px 14px;
+}
+.lang-toggle:hover {
+  color: var(--brand);
+  border-color: var(--brand);
+}
+
+.hero {
+  padding: 80px 0 96px;
+}
+.hero .wrap {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 64px;
+  align-items: center;
+}
+.hero h1 {
+  font-size: 56px;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+}
+.hero h1 em {
+  font-style: normal;
+  color: var(--brand);
+}
+.hero p {
+  margin-top: 20px;
+  font-size: 19px;
+  color: var(--text-secondary);
+}
+.hero-cta {
+  margin-top: 36px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.hero .hero-note {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+/* ── Phone mockup (스크린샷 교체 자리) ── */
+.phone {
+  width: 300px;
+  aspect-ratio: 1080 / 2400;
+  margin: 0 auto;
+  background: var(--card);
+  border: 8px solid #1c1c1e;
+  border-radius: var(--r-4xl);
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.phone img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.phone .placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--surface-alt) 0 12px,
+    var(--surface) 12px 24px
+  );
+  color: var(--text-tertiary);
+  font-size: 13px;
+  text-align: center;
+  padding: 24px;
+}
+.phone .placeholder strong {
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+/* ── Steps ── */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 48px;
+}
+.step {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-2xl);
+  padding: 32px 28px;
+}
+.step-num {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background: var(--brand-bg);
+  color: var(--brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 16px;
+}
+.step h3 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.step p {
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+.step p.note {
+  margin-top: 12px;
+  color: var(--text-tertiary);
+  font-size: 13px;
+}
+
+/* ── 문제정의 ── */
+.problem .step {
+  background: var(--surface);
+  border-color: transparent;
+}
+.solution {
+  margin-top: 40px;
+  padding: 24px 28px;
+  background: var(--brand-bg);
+  border-radius: var(--r-2xl);
+  color: var(--text-primary);
+  font-size: 17px;
+}
+
+/* ── 이용 방법: 여행자 / 가이드 두 열 ── */
+.how-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin-top: 48px;
+}
+.how-col {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-2xl);
+  padding: 32px 28px;
+}
+.how-col h3 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.how-col ol {
+  list-style: none;
+  padding: 0;
+  margin-top: 24px;
+}
+.how-col li {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 14px;
+}
+.how-col li + li {
+  margin-top: 22px;
+}
+.how-col li .step-num {
+  margin-bottom: 0;
+}
+.how-col li strong {
+  display: block;
+  font-size: 17px;
+}
+.how-col li p {
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+.how-col.guide .step-num {
+  background: var(--brand);
+  color: #fff;
+}
+
+/* ── 기술 스택 ── */
+.stack-line {
+  margin-top: 32px;
+  padding: 24px 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-2xl);
+  color: var(--text-secondary);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+/* ── Features ── */
+.features {
+  background: var(--card);
+}
+.feature-list {
+  display: grid;
+  gap: 0;
+  margin-top: 72px;
+}
+.feature {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 72px;
+  align-items: center;
+}
+/* 인접한 두 행은 스크린샷이 좌/우로 갈리므로 세로로 겹쳐도 충돌하지
+   않는다 — 폰 위아래의 빈 여백만 먹는다.
+   ponytail: 겹치는 양은 고정값이다. 설명 문단이 4줄을 넘기면 윗행
+   텍스트와 아랫행 스크린샷이 부딪히니 그때 값을 줄일 것. */
+.feature + .feature {
+  margin-top: -160px;
+}
+/* 짝수 행은 스크린샷을 오른쪽으로 */
+.feature:nth-child(even) {
+  grid-template-columns: 1fr 260px;
+}
+.feature:nth-child(even) .phone {
+  order: 2;
+}
+.feature .phone {
+  width: 260px;
+  border-width: 7px;
+  border-radius: var(--r-3xl);
+}
+.feature h3 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.feature p {
+  margin-top: 12px;
+  color: var(--text-secondary);
+  font-size: 17px;
+}
+
+/* ── Trust ── */
+.trust-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 48px;
+}
+.trust-grid.two {
+  grid-template-columns: repeat(2, 1fr);
+}
+.trust-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-2xl);
+  padding: 28px;
+}
+.trust-card h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.trust-card p {
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-top: 48px;
+}
+.team-photo {
+  width: 72px;
+  height: 72px;
+  border-radius: 9999px;
+  object-fit: cover;
+  margin-bottom: 14px;
+}
+.team-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* 아이콘 링크 — 터치 타겟을 32px 로 두어 WCAG 최소치(24px)를 넘긴다 */
+.li-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-xs, 6px);
+  color: var(--brand);
+}
+.li-icon:hover {
+  background: var(--brand-bg);
+}
+.li-icon svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+.team-grid .role {
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+.notice {
+  margin-top: 32px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-radius: var(--r-xl);
+  padding: 16px 20px;
+  font-size: 14px;
+}
+
+/* ── CTA ── */
+.cta {
+  background: var(--brand);
+  color: #fff;
+  text-align: center;
+}
+.cta h2 {
+  color: #fff;
+}
+.cta p {
+  margin-top: 12px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 17px;
+}
+.cta-contact {
+  margin-top: 28px;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.85);
+}
+.cta-contact a {
+  color: #fff;
+}
+.cta .btn {
+  margin-top: 32px;
+  background: #fff;
+  color: var(--brand);
+}
+
+/* QR — 폰에서는 버튼이 더 빠르니 데스크톱에서만 보인다 */
+.cta .qr-card {
+  width: 200px;
+  margin: 28px auto 0;
+  padding: 16px 16px 12px;
+  background: var(--card);
+  border-radius: var(--r-2xl);
+}
+.cta .qr-card img {
+  display: block;
+  width: 160px;
+  height: 160px;
+  margin: 0 auto;
+}
+.cta .qr-card p {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 860px) {
+  .cta .qr-card {
+    display: none;
+  }
+  section {
+    padding: 64px 0;
+  }
+  h2 {
+    font-size: 26px;
+  }
+  .hero .wrap {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+  .hero h1 {
+    font-size: 38px;
+  }
+  .nav-links {
+    display: none;
+  }
+  .steps,
+  .how-grid,
+  .trust-grid,
+  .trust-grid.two,
+  .team-grid {
+    grid-template-columns: 1fr;
+  }
+  .feature-list {
+    gap: 64px;
+  }
+  .feature + .feature {
+    margin-top: 0;
+  }
+  .feature,
+  .feature:nth-child(even) {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    justify-items: center;
+    text-align: center;
+  }
+  .feature:nth-child(even) .phone {
+    order: 0;
+  }
+}

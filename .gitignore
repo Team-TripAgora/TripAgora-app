@@ -6,7 +6,11 @@ node_modules/
 .expo/
 dist/
 web-build/
+android/
+ios/
 expo-env.d.ts
+android/
+ios/
 
 # --- Native (Android / iOS) ---
 .kotlin/
@@ -47,6 +51,7 @@ coverage/
 
 # --- Local env files ---
 .env*.local
+.env
 
 # --- TypeScript ---
 *.tsbuildinfo
@@ -56,3 +61,5 @@ app-example
 
 # --- Others ---
 .git-crypt-key
+firebase.json
+google-services.json
