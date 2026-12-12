@@ -142,13 +142,13 @@ const SessionList: React.FC<SessionListProps> = ({
   return (
     <ProductList<SessionInfo>
       data={sessions}
-      keyExtractor={(item) => item.sessionId.toString()}
+      keyExtractor={(item) => item.tripId.toString()}
       getHref={(item) => {
         if (userRole === 'GUIDE' && item.status === 'RECRUITMENT_CLOSED') {
-          return `/guide/session/${item.sessionId.toString()}/session-room`;
+          return `/guide/session/${item.tripId.toString()}/session-room`;
         }
 
-        return `/guide/session/${item.sessionId.toString()}`;
+        return `/guide/session/${item.tripId.toString()}`;
       }}
       renderItemContent={SessionListElement}
       {...rest}

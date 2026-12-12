@@ -19,7 +19,7 @@ const fetcher = async (page: number, statuses?: string[]): Promise<{ data: Sessi
   const response = await getParticipatingSessionList(finalStatuses, page);
 
   if (response) {
-    return { data: response.sessions, hasNext: response.hasNext };
+    return { data: response.trips, hasNext: response.hasNext };
   }
   return null;
 };

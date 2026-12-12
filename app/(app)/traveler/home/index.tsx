@@ -50,9 +50,9 @@ const TravelerHomeScreen: React.FC = () => {
           4 // size - 최대 4개까지
         );
 
-        if (response && response.sessions) {
+        if (response && response.trips) {
           // 최대 4개까지만 표시
-          setRecommendedSessions(response.sessions.slice(0, 4));
+          setRecommendedSessions(response.trips.slice(0, 4));
         }
       } catch (error) {
         console.error('맞춤 여행 조회 에러:', error);
@@ -140,12 +140,12 @@ const TravelerHomeScreen: React.FC = () => {
                 {/* 추천 상품 리스트 */}
                 {recommendedSessions.map((session) => (
                   <TouchableOpacity
-                    key={session.sessionId}
+                    key={session.tripId}
                     className='bg-white rounded-2xl mr-3 overflow-hidden shadow-sm border border-gray-100'
                     style={{ width: 180 }}
                     onPress={() =>
                       router.push(
-                        `/traveler/explore/${session.sessionId}` as any
+                        `/traveler/explore/${session.tripId}` as any
                       )
                     }
                   >

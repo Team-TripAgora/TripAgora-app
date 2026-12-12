@@ -223,10 +223,10 @@ const TravelerTripListScreen: React.FC = () => {
                 ? `?roomId=${session.roomId}`
                 : '';
               router.push(
-                `/traveler/trip/${session.sessionId}/session-room/${roomIdParam}` as any
+                `/traveler/trip/${session.tripId}/session-room/${roomIdParam}` as any
               );
             } else {
-              router.push(`/traveler/trip/${session.sessionId}` as any);
+              router.push(`/traveler/trip/${session.tripId}` as any);
             }
           }}
         >
@@ -297,7 +297,7 @@ const TravelerTripListScreen: React.FC = () => {
                 onPress={() =>
                   router.push({
                     pathname: '/ReviewWriteScreen',
-                    params: { sessionId: session.sessionId.toString() },
+                    params: { sessionId: session.tripId.toString() },
                   } as any)
                 }
                 activeOpacity={0.8}
@@ -311,7 +311,7 @@ const TravelerTripListScreen: React.FC = () => {
             {/* 세션 삭제 버튼 */}
             <TouchableOpacity
               className='bg-red-500 rounded-xl py-3 flex-row items-center justify-center'
-              onPress={() => handleDeleteSession(session.sessionId)}
+              onPress={() => handleDeleteSession(session.tripId)}
               activeOpacity={0.8}
             >
               <Ionicons name='trash-outline' size={20} color='#fff' />
@@ -351,7 +351,7 @@ const TravelerTripListScreen: React.FC = () => {
                   ? `?roomId=${currentSession.roomId}`
                   : '';
                 router.push(
-                  `/traveler/trip/${currentSession.sessionId}/session-room/${roomIdParam}` as any
+                  `/traveler/trip/${currentSession.tripId}/session-room/${roomIdParam}` as any
                 );
               }}
             >
@@ -507,7 +507,7 @@ const TravelerTripListScreen: React.FC = () => {
               <FlatList
                 data={filteredSessions}
                 renderItem={renderSessionItem}
-                keyExtractor={(item) => item.sessionId.toString()}
+                keyExtractor={(item) => item.tripId.toString()}
                 showsVerticalScrollIndicator={false}
                 onEndReached={() => {
                   if (activeTab === 'upcoming') {

@@ -32,7 +32,7 @@ interface GuideProfileGetRequest {
  * 가이드 프로필 세션 목록 데이터
  */
 interface GuideProfileSessionList {
-  sessions: SessionInfo[];
+  trips: SessionInfo[];
   hasNext: boolean;
 }
 
@@ -46,7 +46,7 @@ interface GuideProfileGetData {
   bio: string;
   tags: number[];
   portfolios: Portfolio[];
-  SessionList: GuideProfileSessionList;
+  trips: GuideProfileSessionList;
 }
 
 interface GuideProfileGetResponse extends APIResponse<GuideProfileGetData> {}

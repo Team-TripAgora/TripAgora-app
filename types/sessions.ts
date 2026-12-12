@@ -14,7 +14,7 @@ interface SessionCreateRequest {
  * 세션 생성 응답 데이터
  */
 interface SessionCreateData {
-  sessionId: number;
+  tripId: number;
 }
 
 interface SessionCreateResponse extends APIResponse<SessionCreateData> {
@@ -65,7 +65,7 @@ type SessionStatus =
  * 세션 정보 타입 (목록 조회용)
  */
 interface SessionInfo {
-  sessionId: number;
+  tripId: number;
   title: string;
   firstImageUrl: string;
   regionIds: number[];
@@ -91,7 +91,7 @@ interface SessionGetListRequest {
  * 세션 목록 조회 응답 데이터
  */
 interface SessionGetListData {
-  sessions: SessionInfo[];
+  trips: SessionInfo[];
   hasNext: boolean;
 }
 
@@ -119,7 +119,7 @@ interface SessionGetCompletedRequest {
  * 완료된 세션 목록 조회 응답 데이터
  */
 interface SessionGetCompletedData {
-  sessions: SessionCompletedInfo[];
+  trips: SessionCompletedInfo[];
   hasNext: boolean;
 }
 
@@ -147,7 +147,7 @@ interface SessionSearchRequest {
  * 세션 검색 응답 데이터
  */
 interface SessionSearchData {
-  sessions: SessionInfo[];
+  trips: SessionInfo[];
   hasNext: boolean;
 }
 
@@ -189,7 +189,7 @@ interface SessionGetData {
   isParticipating: boolean;
   hasWrittenReview: boolean; // 리뷰 작성 여부
   guideProfileId: number;
-  isMySession: boolean;
+  isMyTrip: boolean;
   isInWishlist: boolean;
   roomId: number; // 세션 룸 번호
 }
@@ -262,7 +262,7 @@ interface SessionParticipationRequest {
  */
 interface SessionParticipationData {
   participationId: number; // 세션 참여 ID
-  sessionId: number; // 참여 신청한 세션 ID
+  tripId: number; // 참여 신청한 세션 ID
   currentParticipants: number; // 현재 세션의 참여 인원
 }
 

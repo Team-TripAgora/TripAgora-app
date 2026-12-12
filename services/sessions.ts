@@ -22,7 +22,7 @@ export const createSession = async (
     );
 
     if (response && response.code === 201) {
-      return response.data?.sessionId;
+      return response.data?.tripId;
     }
 
     throw new Error('여행 생성 에러');

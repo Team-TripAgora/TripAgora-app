@@ -36,7 +36,7 @@ const WishListScreen: React.FC = () => {
     try {
       const response = await getWishlist();
       if (response) {
-        setSessions(response.sessions);
+        setSessions(response.trips);
       } else {
         setSessions([]);
       }
@@ -70,7 +70,7 @@ const WishListScreen: React.FC = () => {
   // 세션 데이터를 Product 형태로 변환
   const products = useMemo(() => {
     return sessions.map((session) => ({
-      id: session.sessionId.toString(),
+      id: session.tripId.toString(),
       title: session.title?.trim() || '제목 없음',
       date: `${formatDate(session.startDate)} - ${formatDate(session.endDate)}`,
       participants: `${session.currentParticipants}/${session.maxParticipants}명`,

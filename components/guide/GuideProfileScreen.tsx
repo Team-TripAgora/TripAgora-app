@@ -245,7 +245,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
 
   // 모집 중인 세션 목록 (API에서 가져온 데이터 사용)
   const recruitingSessions = useMemo(() => {
-    return guideProfile?.SessionList?.sessions || [];
+    return guideProfile?.trips?.trips || [];
   }, [guideProfile]);
 
   // bio 편집 시작
@@ -282,7 +282,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
             bio: result.bio,
             tags: [],
             portfolios: [],
-            SessionList: { sessions: [], hasNext: false },
+            trips: { trips: [], hasNext: false },
           };
         });
         setIsEditingBio(false);
@@ -328,7 +328,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
               bio: '',
               tags: [],
               portfolios: [],
-              SessionList: { sessions: [], hasNext: false },
+              trips: { trips: [], hasNext: false },
             };
           });
           setIsEditingImage(false);
@@ -478,7 +478,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
             bio: '',
             tags: [],
             portfolios: result.portfolios,
-            SessionList: { sessions: [], hasNext: false },
+            trips: { trips: [], hasNext: false },
           };
         });
         setIsEditingPortfolios(false);
@@ -855,9 +855,9 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
               <View className='bg-white rounded-2xl shadow-sm overflow-hidden'>
                 {recruitingSessions.map((session) => (
                   <TouchableOpacity
-                    key={session.sessionId}
+                    key={session.tripId}
                     className='flex-row items-center p-4 border-b border-gray-100 last:border-b-0'
-                    onPress={() => handleSessionPress(session.sessionId)}
+                    onPress={() => handleSessionPress(session.tripId)}
                     activeOpacity={0.7}
                   >
                     <Image
