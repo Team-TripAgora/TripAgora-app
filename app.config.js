@@ -65,7 +65,7 @@ export default {
               'https://devrepo.kakao.com/nexus/content/groups/public/',
               'https://repository.map.naver.com/archive/maven',
             ],
-            usesCleartextTraffic: true,
+            usesCleartextTraffic: false,
           },
           ios: {
             flipper: true,

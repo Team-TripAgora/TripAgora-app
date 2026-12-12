@@ -290,7 +290,7 @@ export const createParticipation = async (sessionId: number) => {
   try {
     const response = await sessionsApi.createParticipation(sessionId);
 
-    if (response && response.code === 200) {
+    if (response && response.code === 201) {
       return response.data;
     }
 

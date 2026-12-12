@@ -46,9 +46,9 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (lastNotificationResponse && lastNotificationResponse.actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER) {
-      const { type, sessionId } = lastNotificationResponse.notification.request.content.data;
-      if (sessionId) {
-        router.push(`/traveler/trip/${sessionId}/session-room` as any);
+      const { type, tripId } = lastNotificationResponse.notification.request.content.data;
+      if (tripId) {
+        router.push(`/traveler/trip/${tripId}/session-room` as any);
       }
     }
   }, [lastNotificationResponse]);
