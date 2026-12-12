@@ -3,6 +3,7 @@ import CustomKeyboardAvoidingView from '@/components/CustomKeyboardAvoidingView'
 import CustomSafeAreaView from '@/components/CustomSafeAreaView';
 import { useAuth } from '@/hooks/useAuth';
 import { getSession } from '@/services/sessions';
+import { ReviewData } from '@/types/reviews';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -71,9 +72,13 @@ const ReviewWriteScreen: React.FC = () => {
               const reviewsResponse = await reviewsApi.getReviewsByTemplate(
                 sessionData.templateId
               );
-              if (reviewsResponse.data?.review) {
+              // 서버는 목록을 reviews 로 준다 (다른 리뷰 화면과 같은 방식으로 둘 다 받음)
+              const reviewList: ReviewData[] =
+                (reviewsResponse.data as any)?.reviews ??
+                reviewsResponse.data?.review;
+              if (reviewList) {
                 // 현재 사용자가 작성한 리뷰 찾기 (닉네임으로 비교)
-                const myReview = reviewsResponse.data.review.find(
+                const myReview = reviewList.find(
                   (review) => review.authorNickname === user.nickname
                 );
                 if (myReview) {
