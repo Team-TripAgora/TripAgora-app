@@ -56,7 +56,7 @@ const getTemplateList = async (
     },
   };
   const response = await apiClient.get<TemplateGetListResponse>(
-    `/templates/my`,
+    `/templates/me`,
     requestData
   );
   return response.data;
