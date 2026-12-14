@@ -63,7 +63,6 @@ export default {
           android: {
             extraMavenRepos: [
               'https://devrepo.kakao.com/nexus/content/groups/public/',
-              'https://repository.map.naver.com/archive/maven',
             ],
             usesCleartextTraffic: false,
           },
@@ -73,16 +72,6 @@ export default {
         },
       ],
       'expo-secure-store',
-      [
-        '@mj-studio/react-native-naver-map',
-        {
-          client_id: process.env.EXPO_PUBLIC_NAVER_API_ID,
-          android: {
-            ACCESS_FINE_LOCATION: true,
-            ACCESS_COARSE_LOCATION: true,
-          },
-        },
-      ],
       [
         'expo-location',
         {
