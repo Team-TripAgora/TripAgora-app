@@ -12,6 +12,7 @@ import {
 } from '@/services/sessions';
 import { addWishlist, deleteWishlist } from '@/services/wishlist';
 import { ReviewData, ReviewGetByTemplateData } from '@/types/reviews';
+import { openReportMail } from '@/utils/report';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import {
@@ -710,6 +711,18 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
                   <Ionicons name='create-outline' size={20} color='#000' />
                 </TouchableOpacity>
               )}
+            </View>
+          )}
+
+          {/* 여행자용 신고 */}
+          {userType !== 'guide' && (
+            <View style={styles.rightIcons}>
+              <TouchableOpacity
+                style={styles.iconCircle}
+                onPress={() => openReportMail(`[신고] 여행 #${id}`)}
+              >
+                <Ionicons name='flag-outline' size={20} color='#000' />
+              </TouchableOpacity>
             </View>
           )}
         </View>

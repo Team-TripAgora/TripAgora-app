@@ -3,17 +3,18 @@ import { toZonedTime } from 'date-fns-tz';
 import { Image } from 'expo-image';
 import * as Localization from 'expo-localization';
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { ChatMessage } from '../../types/chat';
 
 interface MessageItemProps {
   item: ChatMessage;
   isMyMessage: boolean;
+  onLongPress?: (item: ChatMessage) => void;
 }
 
 const deviceTimeZone = Localization.getCalendars()[0].timeZone || 'UTC';
 
-const MessageItem: React.FC<MessageItemProps> = ({ item, isMyMessage }) => {
+const MessageItem: React.FC<MessageItemProps> = ({ item, isMyMessage, onLongPress }) => {
   const zonedDate = toZonedTime(item.sentAt, deviceTimeZone);
   const formattedTime = format(
     toZonedTime(zonedDate, deviceTimeZone),
@@ -35,7 +36,10 @@ const MessageItem: React.FC<MessageItemProps> = ({ item, isMyMessage }) => {
   }
 
   return (
-    <View className='flex-row items-start my-2'>
+    <Pressable
+      className='flex-row items-start my-2'
+      onLongPress={() => onLongPress?.(item)}
+    >
       <Image
         source={{ uri: item.senderImageUrl }}
         style={{ width: 32, height: 32, borderRadius: 16, marginRight: 8 }}
@@ -60,7 +64,7 @@ const MessageItem: React.FC<MessageItemProps> = ({ item, isMyMessage }) => {
           </Text>
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 };
 

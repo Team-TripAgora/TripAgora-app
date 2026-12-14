@@ -1,6 +1,7 @@
 import { isSameDay, parseISO } from 'date-fns';
 import React from 'react';
-import { FlatList, Text, View } from 'react-native';
+import { Alert, FlatList, Text, View } from 'react-native';
+import { openReportMail } from '@/utils/report';
 import { ChatMessage } from '../../types/chat';
 import MessageInputBar from './MessageInputBar';
 import MessageItem from './MessageItem';
@@ -36,6 +37,16 @@ const ChatView: React.FC<ChatViewProps> = ({
   const currentUser = propUser || { _id: 'my_user_id' };
   const displayMessages =
     propMessages && propMessages.length > 0 ? propMessages : [];
+
+  const handleMessageLongPress = (message: ChatMessage) => {
+    Alert.alert(message.senderNickname, undefined, [
+      {
+        text: '신고',
+        onPress: () => openReportMail(`[신고] 채팅 #${message.chatMessageId}`),
+      },
+      { text: '취소', style: 'cancel' },
+    ]);
+  };
 
   const handleSend = () => {
     if (inputText.trim().length > 0) {
@@ -79,6 +90,7 @@ const ChatView: React.FC<ChatViewProps> = ({
               <MessageItem
                 item={messageItem}
                 isMyMessage={messageItem.senderId === currentUser._id}
+                onLongPress={handleMessageLongPress}
               />
             );
           }
