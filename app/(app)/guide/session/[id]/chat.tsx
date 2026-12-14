@@ -6,15 +6,15 @@ import { SessionDetailsProvider } from '@/contexts/SessionDetailsProvider';
 import { useSessionDetails } from '@/hooks/sessions/useSessionDetails';
 import { useLocalSearchParams } from 'expo-router';
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 const ChatContent: React.FC<{ roomId: number }> = ({ roomId }) => {
   const { title } = useSessionDetails();
 
   return (
-    <CustomKeyboardAvoidingView style={styles.container}>
+    <CustomKeyboardAvoidingView style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
       <ChatHeader title={title || '채팅방'} />
-      <View style={styles.chatContainer}>
+      <View className='flex-1'>
         <ChatRoom roomId={roomId} />
       </View>
     </CustomKeyboardAvoidingView>
@@ -40,14 +40,5 @@ const GuideChatScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-  },
-  chatContainer: {
-    flex: 1,
-  },
-});
 
 export default GuideChatScreen;

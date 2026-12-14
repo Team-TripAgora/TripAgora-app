@@ -8,7 +8,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, View } from 'react-native';
 import { MapOverlay } from './MapOverlay';
 import { MapView, MapViewRef } from './MapView';
 import { Camera, ClusterMarkerProp, MapPath } from './types';
@@ -132,7 +132,7 @@ export const InteractiveMapView = memo(
       };
 
       return (
-        <View style={styles.container}>
+        <View className='w-[100%] h-[100%]'>
           <MapView
             ref={mapViewRef}
             cameraPosition={cameraPosition}
@@ -157,10 +157,3 @@ export const InteractiveMapView = memo(
     }
   )
 );
-
-const styles = StyleSheet.create({
-  container: {
-    width: '100%',
-    height: '100%',
-  },
-});

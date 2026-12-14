@@ -12,7 +12,6 @@ import {
   ActivityIndicator,
   Alert,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
@@ -201,33 +200,30 @@ const ReviewWriteScreen: React.FC = () => {
         <View className='flex-1 bg-white'>
           {/* 상단 네비게이션 바 */}
           <View
-            style={[
-              styles.topBar,
-              {
+            className='flex-row justify-between items-center px-[20px]' style={{
                 paddingTop: insets.top + 4,
                 paddingBottom: 12,
                 backgroundColor: '#FFFFFF',
                 borderBottomWidth: 1,
                 borderBottomColor: '#E5E7EB',
                 zIndex: 5,
-              },
-            ]}
+              }}
           >
             <TouchableOpacity
-              style={styles.backButton}
+              className='w-[40px] h-[40px] rounded-[20px] bg-[rgba(255,255,255,0.9)] items-center justify-center'
               onPress={() => router.back()}
             >
               <Ionicons name='arrow-back' size={24} color='#000' />
             </TouchableOpacity>
-            <Text style={styles.title}>
+            <Text className='text-[20px] font-bold text-black flex-1 text-center mx-[20px]'>
               {hasWrittenReview ? '리뷰 수정' : '리뷰 남기기'}
             </Text>
-            <View style={styles.placeholder} />
+            <View className='w-[40px]' />
           </View>
 
           <ScrollView
             className='flex-1'
-            contentContainerStyle={styles.scrollContent}
+            contentContainerClassName='pt-[20px] pb-[10px]'
             showsVerticalScrollIndicator={false}
           >
             {/* 여행 정보 섹션 */}
@@ -265,8 +261,7 @@ const ReviewWriteScreen: React.FC = () => {
                 <View className='flex-row items-center justify-center'>
                   {isLoading ? (
                     <View
-                      className='w-10 h-10 rounded-full items-center justify-center mr-3'
-                      style={{ backgroundColor: '#E6E9FF' }}
+                      className='w-10 h-10 rounded-full items-center justify-center mr-3 bg-[#E6E9FF]'
                     />
                   ) : guideProfileImageUrl ? (
                     <Image
@@ -276,8 +271,7 @@ const ReviewWriteScreen: React.FC = () => {
                     />
                   ) : (
                     <View
-                      className='w-10 h-10 rounded-full items-center justify-center mr-3'
-                      style={{ backgroundColor: '#E6E9FF' }}
+                      className='w-10 h-10 rounded-full items-center justify-center mr-3 bg-[#E6E9FF]'
                     >
                       <Ionicons
                         name='person-outline'
@@ -301,8 +295,7 @@ const ReviewWriteScreen: React.FC = () => {
             <View className='px-5 mb-6'>
               <View className='bg-white rounded-2xl p-5 border border-gray-200 shadow-sm'>
                 <Text
-                  className='text-xl font-bold text-center mb-6'
-                  style={{ color: '#5B67F5' }}
+                  className='text-xl font-bold text-center mb-6 text-primary'
                 >
                   여행 즐거우셨나요?
                 </Text>
@@ -329,8 +322,7 @@ const ReviewWriteScreen: React.FC = () => {
             <View className='px-5 mb-6'>
               <View className='bg-white rounded-2xl p-5 border border-gray-200 shadow-sm'>
                 <Text
-                  className='text-xl font-bold mb-4'
-                  style={{ color: '#5B67F5' }}
+                  className='text-xl font-bold mb-4 text-primary'
                 >
                   간단한 한줄평을 작성해주세요
                 </Text>
@@ -391,36 +383,5 @@ const ReviewWriteScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  topBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#000',
-    flex: 1,
-    textAlign: 'center',
-    marginHorizontal: 20,
-  },
-  placeholder: {
-    width: 40,
-  },
-  scrollContent: {
-    paddingTop: 20,
-    paddingBottom: 10,
-  },
-});
 
 export default ReviewWriteScreen;

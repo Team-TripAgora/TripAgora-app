@@ -13,7 +13,6 @@ import {
   LayoutAnimation,
   Platform,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
@@ -178,30 +177,28 @@ const EditTemplateItineraryScreen: React.FC = () => {
       <CustomKeyboardAvoidingView
         keyboardVerticalOffset={keyboardVerticalOffset}
       >
-        <View style={styles.container}>
+        <View className='flex-1 bg-white'>
           {!isMapExpanded && (
-            <View style={styles.header}>
+            <View className='flex-row items-center justify-between px-[20px] pt-[12px] pb-[10px] border-b-[1px] border-b-[#E9E9E9]'>
               <TouchableOpacity
-                style={styles.backButton}
+                className='mr-[10px]'
                 onPress={() => router.back()}
               >
                 <Ionicons name='arrow-back' size={24} color='#000' />
               </TouchableOpacity>
-              <Text style={styles.headerTitle}>일정 수정</Text>
+              <Text className='text-[20px] font-bold'>일정 수정</Text>
               <TouchableOpacity
-                style={styles.saveButton}
+                className='ml-[10px]'
                 onPress={handleEditSchedule}
               >
-                <Text style={styles.saveButtonText}>저장</Text>
+                <Text className='text-[18px] font-bold text-primary'>저장</Text>
               </TouchableOpacity>
             </View>
           )}
 
           <View
-            style={[
-              styles.mapContainer,
-              isMapExpanded && styles.mapContainerExpanded,
-            ]}
+            className={isMapExpanded ? 'absolute inset-0 bg-secondary z-[10]' : 'w-[100%] h-[35%] bg-secondary mb-[20px]'}
+            style={isMapExpanded ? { width: screenWidth, height: screenHeight } : undefined}
           >
             <InteractiveMapView
               cameraPosition={cameraPosition}
@@ -216,22 +213,19 @@ const EditTemplateItineraryScreen: React.FC = () => {
             {/* This overlay captures the press to expand, only when not expanded */}
             {!isMapExpanded && (
               <TouchableOpacity
-                style={[
-                  StyleSheet.absoluteFill,
-                  { backgroundColor: 'transparent' },
-                ]}
+                className='absolute inset-0 bg-transparent'
                 onPress={() => toggleMapExpansion(true)}
               />
             )}
 
             {isMapExpanded && (
               <View
-                style={styles.expandedMapOverlayContainer}
+                className='flex-1 justify-between pt-[40px]'
                 pointerEvents='box-none'
               >
                 <TouchableOpacity
                   onPress={() => toggleMapExpansion(false)}
-                  style={styles.closeButton}
+                  className='absolute top-[50px] right-[20px] bg-[rgba(0,0,0,0.5)] rounded-[20px] w-[40px] h-[40px] justify-center items-center z-[20]'
                 >
                   <Ionicons name='close' size={28} color='#fff' />
                 </TouchableOpacity>
@@ -241,32 +235,32 @@ const EditTemplateItineraryScreen: React.FC = () => {
 
           {!isMapExpanded && (
             <ScrollView
-              contentContainerStyle={styles.scrollViewContent}
+              contentContainerClassName='px-[20px] pt-[20px] pb-[20px]'
               keyboardShouldPersistTaps='handled'
               keyboardDismissMode='interactive'
             >
-              <View style={styles.infoRow}>
-                <View style={styles.dayInfoWrapper}>
-                  <View style={styles.dayInfoContainer}>
+              <View className='flex-row items-center justify-between mb-[24px] gap-[16px]'>
+                <View className='shrink-0'>
+                  <View className='flex-row items-center self-start px-[16px] py-[10px] rounded-[14px] bg-transparent border-[1px] border-[#C5CCFF]'>
                     <Ionicons
                       name='calendar-outline'
                       size={18}
                       color='#5B67F5'
-                      style={styles.dayInfoIcon}
+                      style={{ marginRight: 8 }}
                     />
-                    <Text style={styles.dayInfoText}>{dayValue}일차</Text>
+                    <Text className='text-[14px] font-semibold text-primary tracking-[0.2px]'>{dayValue}일차</Text>
                   </View>
                 </View>
-                <View style={styles.locationInfoContainer}>
+                <View className='flex-1 flex-row items-center px-[16px] py-[10px] rounded-[14px] bg-transparent border-[1px] border-[#C5CCFF]'>
                   <Ionicons
                     name='location-outline'
                     size={18}
                     color='#5B67F5'
-                    style={styles.locationInfoIcon}
+                    style={{ marginRight: 8 }}
                   />
-                  <Text style={styles.locationInfoLabel}>장소</Text>
+                  <Text className='text-[14px] font-semibold text-primary mr-[8px] tracking-[0.2px]'>장소</Text>
                   <Text
-                    style={styles.locationInfoText}
+                    className='flex-1 text-[14px] font-medium text-[#1E1E1E] tracking-[0.2px]'
                     numberOfLines={1}
                     ellipsizeMode='tail'
                   >
@@ -275,27 +269,27 @@ const EditTemplateItineraryScreen: React.FC = () => {
                 </View>
               </View>
 
-              <View style={styles.formSection}>
-                <Text style={styles.label}>일정 내용</Text>
+              <View className='mb-[20px]'>
+                <Text className='text-[14px] font-semibold mb-[8px] text-black'>일정 내용</Text>
                 <TextInput
                   value={content}
                   onChangeText={setContent}
                   placeholder='설명을 입력하세요'
                   placeholderTextColor={'#9A9A9A'}
-                  style={[styles.input, styles.multiline]}
+                  className='border-[1px] border-[#E5E5E5] rounded-[8px] px-[12px] py-[12px] text-[14px] text-black bg-white min-h-[100px]'
                   multiline
                   textAlignVertical='top'
                 />
               </View>
 
-              <View style={styles.formSection}>
-                <Text style={styles.label}>시작 시간</Text>
+              <View className='mb-[20px]'>
+                <Text className='text-[14px] font-semibold mb-[8px] text-black'>시작 시간</Text>
                 <TouchableOpacity
                   onPress={() => setShowPicker(true)}
-                  style={styles.input}
+                  className='border-[1px] border-[#E5E5E5] rounded-[8px] px-[12px] py-[12px] text-[14px] text-black bg-white'
                 >
-                  <View style={styles.timeInputContainer}>
-                    <Text style={styles.timeText}>
+                  <View className='flex-row justify-between items-center'>
+                    <Text className='text-[14px] text-black'>
                       {startTime.substring(0, 5)}
                     </Text>
                     <Ionicons name='time-outline' size={20} color='#5B67F5' />
@@ -319,163 +313,5 @@ const EditTemplateItineraryScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E9E9E9',
-  },
-  backButton: {
-    marginRight: 10,
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  saveButton: {
-    marginLeft: 10,
-  },
-  saveButtonText: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#5B67F5',
-  },
-  scrollViewContent: {
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 20,
-  },
-  mapContainer: {
-    width: '100%',
-    height: '35%',
-    backgroundColor: '#D9D9D9',
-    marginBottom: 20,
-  },
-  mapContainerExpanded: {
-    ...StyleSheet.absoluteFillObject,
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: screenWidth,
-    height: screenHeight,
-    marginBottom: 0,
-    zIndex: 10, // Ensure map is on top
-  },
-  expandedMapOverlayContainer: {
-    flex: 1,
-    justifyContent: 'space-between',
-    paddingTop: 40,
-  },
-  closeButton: {
-    position: 'absolute',
-    top: 50,
-    right: 20,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    borderRadius: 20,
-    width: 40,
-    height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 20,
-  },
-  formSection: {
-    marginBottom: 20,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '600',
-    marginBottom: 8,
-    color: '#000',
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#E5E5E5',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    fontSize: 14,
-    color: '#000',
-    backgroundColor: '#FFF',
-  },
-  multiline: {
-    minHeight: 100,
-  },
-  timeText: {
-    fontSize: 14,
-    color: '#000',
-  },
-  timeInputContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 24,
-    gap: 16,
-  },
-  dayInfoWrapper: {
-    flexShrink: 0,
-  },
-  dayInfoContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 14,
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: '#C5CCFF',
-  },
-  dayInfoIcon: {
-    marginRight: 8,
-  },
-  dayInfoText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#5B67F5',
-    letterSpacing: 0.2,
-  },
-  locationInfoContainer: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 14,
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: '#C5CCFF',
-  },
-  locationInfoIcon: {
-    marginRight: 8,
-  },
-  locationInfoLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#5B67F5',
-    marginRight: 8,
-    letterSpacing: 0.2,
-  },
-  locationInfoText: {
-    flex: 1,
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#1E1E1E',
-    letterSpacing: 0.2,
-  },
-});
 
 export default EditTemplateItineraryScreen;

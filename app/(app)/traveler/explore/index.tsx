@@ -524,11 +524,10 @@ const TravelerExploreScreen: React.FC = () => {
               )}
 
               {/* 지역 선택 영역 */}
-              <View className='flex-row' style={{ flex: 1, minHeight: 0 }}>
+              <View className='flex-row flex-1 min-h-0'>
                 {/* 상위 지역 목록 */}
                 <ScrollView
-                  className='border-r border-gray-200'
-                  style={{ width: '33.333%' }}
+                  className='border-r border-gray-200 w-[33.333%]'
                 >
                   <View className='py-2'>
                     {parentRegions.map((parent) => {
@@ -557,7 +556,7 @@ const TravelerExploreScreen: React.FC = () => {
                 </ScrollView>
 
                 {/* 하위 지역 목록 */}
-                <ScrollView style={{ width: '66.667%' }}>
+                <ScrollView className='w-[66.667%]'>
                   <View className='py-2'>
                     {childRegions.map((region) => {
                       const isSelected = selectedRegionIds.includes(region.id);

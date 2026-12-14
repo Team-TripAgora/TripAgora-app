@@ -234,7 +234,7 @@ const GuideTripListScreen: React.FC = () => {
   const renderFooter = () => {
     // 추가 페이지 로딩 시에만 하단 로딩 아이콘 표시
     if (isLoading && filteredSessions.length > 0) {
-      return <ActivityIndicator style={{ marginVertical: 20 }} />;
+      return <ActivityIndicator className='my-[20px]' />;
     }
     return null;
   };
@@ -257,8 +257,7 @@ const GuideTripListScreen: React.FC = () => {
             </Text>
 
             <TouchableOpacity
-              className='rounded-2xl p-5 border-2'
-              style={{ borderColor: '#5B67F5', backgroundColor: '#F0F2FF' }}
+              className='rounded-2xl p-5 border-2 border-primary bg-[#F0F2FF]'
               onPress={() => {
                 const roomIdParam = currentSession.roomId
                   ? `?roomId=${currentSession.roomId}`
@@ -282,23 +281,19 @@ const GuideTripListScreen: React.FC = () => {
                 <View className='flex-1'>
                   <View className='flex-row items-center mb-2 gap-2'>
                     <View
-                      className='px-3 py-1 rounded-full'
-                      style={{ backgroundColor: '#E6E9FF' }}
+                      className='px-3 py-1 rounded-full bg-[#E6E9FF]'
                     >
                       <Text
-                        className='text-sm font-semibold'
-                        style={{ color: '#5B67F5' }}
+                        className='text-sm font-semibold text-primary'
                       >
                         진행중
                       </Text>
                     </View>
                     <View
-                      className='px-3 py-1 rounded-full'
-                      style={{ backgroundColor: '#E6E9FF' }}
+                      className='px-3 py-1 rounded-full bg-[#E6E9FF]'
                     >
                       <Text
-                        className='text-xs font-medium'
-                        style={{ color: '#5B67F5' }}
+                        className='text-xs font-medium text-primary'
                       >
                         가이드
                       </Text>

@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
-import { StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
+import { TextInput, TouchableOpacity, View } from 'react-native';
 
 /**
  * @interface SearchBarRenderProps
@@ -47,10 +47,19 @@ const SearchBar: React.FC<SearchBarProps> = ({
   };
 
   return (
-    <View style={[styles.container, isFocused && styles.containerFocused]}>
+    <View
+      className={`flex-row items-center bg-white rounded-[24px] px-[16px] py-[12px] mx-[16px] mt-[4px] mb-[8px] border-[1.5px] ${isFocused ? 'border-primary' : 'border-[#E5E7EB]'}`}
+      style={{
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: isFocused ? 0.1 : 0.05,
+        shadowRadius: isFocused ? 4 : 2,
+        elevation: isFocused ? 3 : 2,
+      }}
+    >
       <TouchableOpacity
         onPress={handleSearchPress}
-        style={styles.searchIconButton}
+        className='mr-[8px] p-[4px]'
         activeOpacity={0.7}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       >
@@ -58,12 +67,11 @@ const SearchBar: React.FC<SearchBarProps> = ({
           name='search'
           size={20}
           color={isFocused ? '#5B67F5' : '#6B7280'}
-          style={styles.icon}
         />
       </TouchableOpacity>
       <TextInput
         ref={inputRef}
-        style={styles.input}
+        className='flex-1 text-[16px] text-[#111827] py-0 px-0'
         placeholder={placeholder}
         placeholderTextColor='#9CA3AF'
         value={query}
@@ -79,7 +87,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
       {query.length > 0 && (
         <TouchableOpacity
           onPress={handleClear}
-          style={styles.clearButton}
+          className='ml-[8px] p-[4px]'
           activeOpacity={0.7}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
@@ -90,50 +98,5 @@ const SearchBar: React.FC<SearchBarProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    marginHorizontal: 16,
-    marginTop: 4,
-    marginBottom: 8,
-    borderWidth: 1.5,
-    borderColor: '#E5E7EB',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  containerFocused: {
-    borderColor: '#5B67F5',
-    backgroundColor: '#FFFFFF',
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  searchIconButton: {
-    marginRight: 8,
-    padding: 4,
-  },
-  icon: {
-    // 아이콘 자체는 버튼 내부에 있어서 margin 없음
-  },
-  input: {
-    flex: 1,
-    fontSize: 16,
-    color: '#111827',
-    paddingVertical: 0,
-    paddingHorizontal: 0,
-  },
-  clearButton: {
-    marginLeft: 8,
-    padding: 4,
-  },
-});
 
 export default SearchBar;

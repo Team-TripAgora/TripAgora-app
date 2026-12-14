@@ -74,7 +74,7 @@ const MyTemplatesScreen: React.FC = () => {
   const renderFooter = () => {
     // 추가 페이지 로딩 시에만 하단 로딩 아이콘 표시
     if (isLoading && templates.length > 0) {
-      return <ActivityIndicator style={{ marginVertical: 20 }} />;
+      return <ActivityIndicator className='my-[20px]' />;
     }
     return null;
   };
@@ -95,7 +95,7 @@ const MyTemplatesScreen: React.FC = () => {
         {isLoading && templates.length === 0 ? (
           <FullScreenLoader />
         ) : error ? (
-          <Text style={{ textAlign: 'center', marginTop: 50 }}>
+          <Text className='text-center mt-[50px]'>
             오류가 발생했습니다.
           </Text>
         ) : (
@@ -153,7 +153,7 @@ const MyTemplatesScreen: React.FC = () => {
           }}
           onPress={handleCreateTemplate}
         >
-          <View style={{ marginLeft: -6, marginTop: -6 }}>
+          <View className='ml-[-6px] mt-[-6px]'>
             <Ionicons name='add-circle' size={68} color={'#5B67F5'} />
           </View>
         </TouchableOpacity>

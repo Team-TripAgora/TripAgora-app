@@ -779,15 +779,10 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
                   {guideInfo.tags.map((tagId) => (
                     <View
                       key={tagId}
-                      className='rounded-full px-3 py-1 mr-2 mb-2 border'
-                      style={{
-                        backgroundColor: '#E6E9FF',
-                        borderColor: '#C5CCFF',
-                      }}
+                      className='rounded-full px-3 py-1 mr-2 mb-2 border bg-[#E6E9FF] border-[#C5CCFF]'
                     >
                       <Text
-                        className='text-sm font-medium'
-                        style={{ color: '#5B67F5' }}
+                        className='text-sm font-medium text-primary'
                       >
                         {TAG_ID_TO_NAME_MAP[tagId] || `태그 ${tagId}`}
                       </Text>
@@ -890,12 +885,10 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
                       </Text>
                     </View>
                     <View
-                      className='px-3 py-1 rounded-full ml-2'
-                      style={{ backgroundColor: '#E6E9FF' }}
+                      className='px-3 py-1 rounded-full ml-2 bg-[#E6E9FF]'
                     >
                       <Text
-                        className='text-sm font-medium'
-                        style={{ color: '#5B67F5' }}
+                        className='text-sm font-medium text-primary'
                       >
                         모집 중
                       </Text>
@@ -983,12 +976,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
                                 />
                               ) : (
                                 <View
-                                  className='bg-gray-100 rounded-full items-center justify-center'
-                                  style={{
-                                    width: 32,
-                                    height: 32,
-                                    marginRight: 8,
-                                  }}
+                                  className='bg-gray-100 rounded-full items-center justify-center w-[32px] h-[32px] mr-[8px]'
                                 >
                                   <Ionicons
                                     name='person-outline'
@@ -1109,7 +1097,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
         >
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            style={{ flex: 1 }}
+            className='flex-1'
             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
           >
             <View
@@ -1138,8 +1126,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
                       {editingPortfolioIndex === index ? (
                         // 수정 모드
                         <View
-                          className='rounded-lg p-4 mb-2'
-                          style={{ backgroundColor: '#E6E9FF' }}
+                          className='rounded-lg p-4 mb-2 bg-[#E6E9FF]'
                         >
                           <Text className='text-gray-900 font-semibold mb-2'>
                             포트폴리오 수정
@@ -1279,8 +1266,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
                 {/* 포트폴리오 추가 폼 */}
                 {isAddingPortfolio && (
                   <View
-                    className='rounded-lg p-4 mb-3 mt-4'
-                    style={{ backgroundColor: '#E6E9FF' }}
+                    className='rounded-lg p-4 mb-3 mt-4 bg-[#E6E9FF]'
                   >
                     <Text className='text-gray-900 font-semibold mb-2'>
                       포트폴리오 추가
@@ -1364,13 +1350,9 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
                 {!isAddingPortfolio && (
                   <TouchableOpacity
                     onPress={handleAddPortfolio}
-                    className='rounded-xl px-4 py-3 flex-row items-center justify-center mb-3 mt-4'
+                    className='rounded-xl px-4 py-3 flex-row items-center justify-center mb-3 mt-4 bg-[#E6E9FF] border-[1px] border-[#C5CCFF]'
                     activeOpacity={0.7}
-                    style={{
-                      backgroundColor: '#E6E9FF',
-                      borderWidth: 1,
-                      borderColor: '#C5CCFF',
-                    }}
+                   
                   >
                     <Ionicons
                       name='add-circle-outline'
@@ -1378,8 +1360,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
                       color='#5B67F5'
                     />
                     <Text
-                      className='font-semibold ml-2'
-                      style={{ color: '#5B67F5' }}
+                      className='font-semibold ml-2 text-primary'
                     >
                       포트폴리오 추가
                     </Text>

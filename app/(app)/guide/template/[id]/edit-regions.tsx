@@ -106,10 +106,9 @@ const EditTemplateRegionsScreen: React.FC = () => {
           {selectedRegions.map((region) => (
             <View
               key={region.id}
-              className='flex-row items-center px-3 py-1 rounded-full'
-              style={{ backgroundColor: '#E6E9FF' }}
+              className='flex-row items-center px-3 py-1 rounded-full bg-[#E6E9FF]'
             >
-              <Text className='mr-1' style={{ color: '#5B67F5' }}>
+              <Text className='mr-1 text-primary'>
                 {region.name}
               </Text>
               <TouchableOpacity onPress={() => toggleRegionId(region.id)}>

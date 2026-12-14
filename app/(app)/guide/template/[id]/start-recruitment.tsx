@@ -316,7 +316,7 @@ const StartRecruitmentContent: React.FC = () => {
               <ActivityIndicator
                 size='small'
                 color='white'
-                style={{ marginRight: 8 }}
+                className='mr-[8px]'
               />
               <Text className='text-lg font-bold text-white'>
                 모집 시작 중...

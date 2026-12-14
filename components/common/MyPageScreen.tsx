@@ -294,16 +294,11 @@ const MyPageScreen: React.FC = () => {
         </View>
 
         <TouchableOpacity
-          className='rounded-xl py-3 px-4 flex-row items-center justify-center'
-          style={{
-            backgroundColor: '#E6E9FF',
-            borderWidth: 1,
-            borderColor: '#C5CCFF',
-          }}
+          className='rounded-xl py-3 px-4 flex-row items-center justify-center bg-[#E6E9FF] border-[1px] border-[#C5CCFF]'
           onPress={handleSwitchUserRole}
         >
           <Ionicons name='swap-horizontal' size={20} color='#5B67F5' />
-          <Text className='font-semibold ml-2' style={{ color: '#5B67F5' }}>
+          <Text className='font-semibold ml-2 text-primary'>
             {getRoleDisplayText()}
           </Text>
         </TouchableOpacity>
@@ -321,8 +316,7 @@ const MyPageScreen: React.FC = () => {
               onPress={handleEditTags}
             >
               <View
-                className='w-10 h-10 rounded-full items-center justify-center mr-4'
-                style={{ backgroundColor: '#F3ECFF' }}
+                className='w-10 h-10 rounded-full items-center justify-center mr-4 bg-[#F3ECFF]'
               >
                 <Ionicons name='heart' size={20} color='#7C3AED' />
               </View>
@@ -381,7 +375,7 @@ const MyPageScreen: React.FC = () => {
         <View className='flex-1 bg-black/50'>
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            style={{ flex: 1 }}
+            className='flex-1'
             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
           >
             <View className='flex-1 justify-center items-center px-5'>

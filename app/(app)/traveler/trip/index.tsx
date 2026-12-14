@@ -156,7 +156,7 @@ const TravelerTripListScreen: React.FC = () => {
   const renderFooter = () => {
     // 추가 페이지 로딩 시에만 하단 로딩 아이콘 표시
     if (isLoading && filteredSessions.length > 0) {
-      return <ActivityIndicator style={{ marginVertical: 20 }} />;
+      return <ActivityIndicator className='my-[20px]' />;
     }
     return null;
   };
@@ -343,8 +343,7 @@ const TravelerTripListScreen: React.FC = () => {
             </Text>
 
             <TouchableOpacity
-              className='rounded-2xl p-5 border-2'
-              style={{ borderColor: '#3B82F6', backgroundColor: '#FFFFFF' }}
+              className='rounded-2xl p-5 border-2 border-[#3B82F6] bg-white'
               onPress={() => {
                 // 진행 중인 여행은 세션 룸으로 이동
                 const roomIdParam = currentSession.roomId
@@ -369,23 +368,19 @@ const TravelerTripListScreen: React.FC = () => {
                 <View className='flex-1'>
                   <View className='flex-row items-center mb-2 gap-2'>
                     <View
-                      className='px-3 py-1 rounded-full'
-                      style={{ backgroundColor: '#DBEAFE' }}
+                      className='px-3 py-1 rounded-full bg-[#DBEAFE]'
                     >
                       <Text
-                        className='text-sm font-semibold'
-                        style={{ color: '#3B82F6' }}
+                        className='text-sm font-semibold text-[#3B82F6]'
                       >
                         진행중
                       </Text>
                     </View>
                     <View
-                      className='px-3 py-1 rounded-full'
-                      style={{ backgroundColor: '#EFF6FF' }}
+                      className='px-3 py-1 rounded-full bg-[#EFF6FF]'
                     >
                       <Text
-                        className='text-xs font-medium'
-                        style={{ color: '#2563EB' }}
+                        className='text-xs font-medium text-[#2563EB]'
                       >
                         여행자
                       </Text>

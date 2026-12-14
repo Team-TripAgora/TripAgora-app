@@ -3,8 +3,7 @@ import {
   KeyboardAvoidingView,
   KeyboardAvoidingViewProps,
   Platform,
-  StyleSheet,
-} from 'react-native';
+  } from 'react-native';
 
 interface CustomKeyboardAvoidingViewProps extends KeyboardAvoidingViewProps {
   children: React.ReactNode;
@@ -18,7 +17,7 @@ const CustomKeyboardAvoidingView: React.FC<CustomKeyboardAvoidingViewProps> = ({
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={styles.container}
+      className='flex-1'
       keyboardVerticalOffset={
         keyboardVerticalOffset ?? (Platform.OS === 'ios' ? 0 : 0)
       }
@@ -29,10 +28,5 @@ const CustomKeyboardAvoidingView: React.FC<CustomKeyboardAvoidingViewProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
 
 export default CustomKeyboardAvoidingView;

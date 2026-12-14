@@ -113,7 +113,7 @@ const ChatView: React.FC<ChatViewProps> = ({
   }
 
   return (
-    <View style={{ flex: 1 }}>
+    <View className='flex-1'>
       <FlatList
         data={processedMessages}
         renderItem={({ item }) => {

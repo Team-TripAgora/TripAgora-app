@@ -26,8 +26,7 @@ const MessageItem: React.FC<MessageItemProps> = ({ item, isMyMessage, onLongPres
       <View className='flex-row items-end my-2 justify-end'>
         <Text className='text-xs text-gray-400 mr-2 mb-1'>{formattedTime}</Text>
         <View
-          className='max-w-[70%] rounded-2xl px-4 py-3 rounded-br-none'
-          style={{ backgroundColor: '#5B67F5' }}
+          className='max-w-[70%] rounded-2xl px-4 py-3 rounded-br-none bg-primary'
         >
           <Text className='text-white'>{item.content}</Text>
         </View>

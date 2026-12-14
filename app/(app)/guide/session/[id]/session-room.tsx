@@ -4,7 +4,7 @@ import { SessionDetailsProvider } from '@/contexts/SessionDetailsProvider';
 import { useSessionDetails } from '@/hooks/sessions/useSessionDetails';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 const SessionRoomContentWrapper: React.FC<{ userType: 'guide' | 'traveler' }> = ({
   userType,
@@ -26,8 +26,8 @@ const SessionRoomScreen: React.FC = () => {
 
   if (!id) {
     return (
-      <View style={styles.errorContainer}>
-        <Text style={styles.errorText}>여행 ID가 없습니다.</Text>
+      <View className='flex-1 items-center justify-center bg-white'>
+        <Text className='text-[16px] text-[#6B7280]'>여행 ID가 없습니다.</Text>
       </View>
     );
   }
@@ -41,17 +41,5 @@ const SessionRoomScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  errorContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-  },
-  errorText: {
-    fontSize: 16,
-    color: '#6B7280',
-  },
-});
 
 export default SessionRoomScreen;

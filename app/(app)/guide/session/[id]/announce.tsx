@@ -13,9 +13,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
-  Platform,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
@@ -317,46 +315,46 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
   return (
     <CustomSafeAreaView>
       <CustomKeyboardAvoidingView>
-        <View style={styles.container}>
+        <View className='flex-1 bg-white'>
           {/* 상단 네비게이션 바 */}
-          <View style={[styles.topBar, { paddingTop: insets.top + 10 }]}>
+          <View className='absolute left-0 right-0 flex-row justify-between items-center px-[20px] z-[10]' style={{ paddingTop: insets.top + 10 }}>
             <TouchableOpacity
-              style={styles.backButton}
+              className='w-[40px] h-[40px] rounded-[20px] bg-[rgba(255,255,255,0.9)] items-center justify-center'
               onPress={() => router.back()}
             >
               <Ionicons name='arrow-back' size={24} color='#000' />
             </TouchableOpacity>
-            <Text style={styles.title}>일행에게 공지하기</Text>
-            <View style={styles.placeholder} />
+            <Text className='text-[20px] font-bold text-black flex-1 text-center mx-[20px]'>일행에게 공지하기</Text>
+            <View className='w-[40px]' />
           </View>
 
           <ScrollView
-            style={styles.scrollView}
-            contentContainerStyle={styles.scrollContent}
+            className='flex-1'
+            contentContainerClassName='grow'
             showsVerticalScrollIndicator={false}
           >
             {/* 공지 작성 영역 - 가이드만 표시 */}
             {!isTraveler && (
-              <View style={styles.writeSection}>
+              <View className='px-[20px] pt-[100px] pb-[20px] border-b-[8px] border-b-[#F4F4F4]'>
                 {/* 제목 입력 */}
-                <View style={styles.titleInputContainer}>
+                <View className='bg-white rounded-[12px] border-[1px] border-[#E5E5E5] px-[16px] py-[12px] mb-[12px] relative min-h-[48px]'>
                   <TextInput
-                    style={styles.titleInput}
+                    className='text-[16px] leading-[22px] text-black pr-[60px]'
                     value={announcementTitle}
                     onChangeText={setAnnouncementTitle}
                     placeholder='제목을 입력하세요'
                     placeholderTextColor='#999999'
                     maxLength={50}
                   />
-                  <Text style={styles.titleCharacterCount}>
+                  <Text className='absolute bottom-[8px] right-[12px] text-[12px] text-[#9CA3AF]'>
                     {announcementTitle.length}/50
                   </Text>
                 </View>
 
                 {/* 내용 입력 */}
-                <View style={styles.inputContainer}>
+                <View className='bg-white rounded-[12px] border-[1px] border-[#E5E5E5] p-[16px] min-h-[120px] relative'>
                   <TextInput
-                    style={styles.textInput}
+                    className='text-[16px] leading-[22px] text-black flex-1 min-h-[80px]'
                     value={announcement}
                     onChangeText={setAnnouncement}
                     placeholder='내용을 입력하세요...'
@@ -365,30 +363,26 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
                     textAlignVertical='top'
                     maxLength={500}
                   />
-                  <Text style={styles.characterCount}>
+                  <Text className='absolute bottom-[8px] right-[12px] text-[12px] text-[#9CA3AF]'>
                     {announcement.length}/500
                   </Text>
                 </View>
 
                 {/* 발송/수정 버튼 */}
-                <View style={styles.sendButtonContainer}>
+                <View className='mt-[16px] px-0'>
                   {editingNoticeId && (
                     <TouchableOpacity
-                      style={[styles.cancelButton, { marginBottom: 8 }]}
+                      className='bg-[#F3F4F6] rounded-[8px] py-[16px] items-center justify-center mb-[8px]'
                       onPress={handleCancelEdit}
                     >
-                      <Text style={styles.cancelButtonText}>수정 취소</Text>
+                      <Text className='text-[#374151] text-[16px] font-bold'>수정 취소</Text>
                     </TouchableOpacity>
                   )}
                   <TouchableOpacity
-                    style={[
-                      styles.sendButton,
-                      (!announcementTitle.trim() ||
+                    className={(!announcementTitle.trim() ||
                         !announcement.trim() ||
                         isSubmitting ||
-                        isUpdating) &&
-                        styles.sendButtonDisabled,
-                    ]}
+                        isUpdating) ? 'bg-[#E5E5E5] rounded-[8px] py-[16px] items-center justify-center' : 'bg-primary rounded-[8px] py-[16px] items-center justify-center'}
                     onPress={handleSendAnnouncement}
                     disabled={
                       !announcementTitle.trim() ||
@@ -398,14 +392,10 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
                     }
                   >
                     <Text
-                      style={[
-                        styles.sendButtonText,
-                        (!announcementTitle.trim() ||
+                      className={(!announcementTitle.trim() ||
                           !announcement.trim() ||
                           isSubmitting ||
-                          isUpdating) &&
-                          styles.sendButtonTextDisabled,
-                      ]}
+                          isUpdating) ? 'text-[#9CA3AF] text-[16px] font-bold' : 'text-white text-[16px] font-bold'}
                     >
                       {isUpdating
                         ? '수정 중...'
@@ -422,54 +412,51 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
 
             {/* 공지 목록 */}
             <View
-              style={[
-                styles.announcementsSection,
-                isTraveler && styles.announcementsSectionTraveler,
-              ]}
+              className={isTraveler ? 'px-[20px] pt-[100px] pb-[40px]' : 'px-[20px] pt-[20px] pb-[40px]'}
             >
               {isLoading ? (
-                <View style={styles.loadingContainer}>
-                  <Text style={styles.loadingText}>
+                <View className='p-[40px] items-center'>
+                  <Text className='text-[16px] text-[#9CA3AF]'>
                     공지 목록을 불러오는 중...
                   </Text>
                 </View>
               ) : error ? (
-                <View style={styles.errorContainer}>
-                  <Text style={styles.errorText}>{error}</Text>
+                <View className='p-[40px] items-center'>
+                  <Text className='text-[16px] text-[#EF4444] mb-[16px] text-center'>{error}</Text>
                   <TouchableOpacity
-                    style={styles.retryButton}
+                    className='bg-primary px-[20px] py-[10px] rounded-[8px]'
                     onPress={fetchNotices}
                   >
-                    <Text style={styles.retryButtonText}>다시 시도</Text>
+                    <Text className='text-white text-[14px] font-bold'>다시 시도</Text>
                   </TouchableOpacity>
                 </View>
               ) : notices.length === 0 ? (
-                <View style={styles.emptyContainer}>
-                  <Text style={styles.emptyText}>
+                <View className='p-[40px] items-center'>
+                  <Text className='text-[16px] text-[#9CA3AF]'>
                     아직 발송된 공지가 없습니다.
                   </Text>
                 </View>
               ) : (
                 notices.map((notice) => (
-                  <View key={notice.noticeId} style={styles.announcementCard}>
-                    <View style={styles.announcementHeaderContainer}>
+                  <View key={notice.noticeId} className='bg-white rounded-[12px] mb-[12px] border-[1px] border-[#E5E5E5] overflow-hidden'>
+                    <View className='flex-row items-center justify-between'>
                       <TouchableOpacity
-                        style={styles.announcementHeader}
+                        className='flex-row items-center p-[16px] flex-1'
                         onPress={() => toggleNotice(notice.noticeId)}
                         activeOpacity={0.7}
                       >
-                        <View style={styles.avatarContainer}>
+                        <View className='mr-[12px] w-[40px] h-[40px] rounded-[20px] bg-[#F3F4F6] items-center justify-center'>
                           <Ionicons
                             name='megaphone'
                             size={20}
                             color='#5B67F5'
                           />
                         </View>
-                        <View style={styles.announcementContent}>
-                          <Text style={styles.announcementText}>
+                        <View className='flex-1 justify-center'>
+                          <Text className='text-[16px] leading-[22px] text-black'>
                             {notice.title}
                           </Text>
-                          <Text style={styles.announcementTime}>
+                          <Text className='text-[12px] text-[#9CA3AF] mt-[4px]'>
                             {new Date(notice.createdAt + 'Z').toLocaleString(
                               'ko-KR',
                               {
@@ -482,7 +469,7 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
                             )}
                           </Text>
                         </View>
-                        <View style={styles.expandIcon}>
+                        <View className='ml-[8px]'>
                           <Ionicons
                             name={
                               expandedNoticeId === notice.noticeId
@@ -496,9 +483,9 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
                       </TouchableOpacity>
                       {/* 수정/삭제 버튼 - 가이드만 표시 */}
                       {!isTraveler && (
-                        <View style={styles.actionButtons}>
+                        <View className='flex-row items-center pr-[8px] gap-[8px]'>
                           <TouchableOpacity
-                            style={styles.actionButton}
+                            className='w-[36px] h-[36px] rounded-[18px] bg-[#F3F4F6] items-center justify-center mx-[4px]'
                             onPress={() => handleEditNotice(notice.noticeId)}
                             disabled={isDeleting || !!editingNoticeId}
                           >
@@ -509,7 +496,7 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
                             />
                           </TouchableOpacity>
                           <TouchableOpacity
-                            style={styles.actionButton}
+                            className='w-[36px] h-[36px] rounded-[18px] bg-[#F3F4F6] items-center justify-center mx-[4px]'
                             onPress={() => handleDeleteNotice(notice.noticeId)}
                             disabled={isDeleting || !!editingNoticeId}
                           >
@@ -524,15 +511,15 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
                     </View>
 
                     {expandedNoticeId === notice.noticeId && (
-                      <View style={styles.announcementDetail}>
+                      <View className='border-t-[1px] border-t-[#F3F4F6] p-[16px] bg-[#FAFAFA]'>
                         {loadingDetails.has(notice.noticeId) ? (
-                          <View style={styles.detailLoading}>
-                            <Text style={styles.detailLoadingText}>
+                          <View className='p-[20px] items-center'>
+                            <Text className='text-[14px] text-[#9CA3AF]'>
                               상세 내용을 불러오는 중...
                             </Text>
                           </View>
                         ) : (
-                          <Text style={styles.detailContent} numberOfLines={0}>
+                          <Text className='text-[16px] leading-[24px] text-[#374151]' style={{ includeFontPadding: false, textAlignVertical: 'top' }} numberOfLines={0}>
                             {noticeDetails[notice.noticeId] ||
                               '상세 내용을 불러올 수 없습니다.'}
                           </Text>
@@ -550,262 +537,5 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
-  topBar: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    zIndex: 10,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#000',
-    flex: 1,
-    textAlign: 'center',
-    marginHorizontal: 20,
-  },
-  placeholder: {
-    width: 40,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-  },
-  writeSection: {
-    paddingHorizontal: 20,
-    paddingTop: 100, // 상단 바 공간 확보
-    paddingBottom: 20,
-    borderBottomWidth: 8,
-    borderBottomColor: '#F4F4F4',
-  },
-  titleInputContainer: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E5E5E5',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    marginBottom: 12,
-    position: 'relative',
-    minHeight: 48,
-  },
-  titleInput: {
-    fontSize: 16,
-    lineHeight: 22,
-    color: '#000',
-    paddingRight: 60,
-  },
-  titleCharacterCount: {
-    position: 'absolute',
-    bottom: 8,
-    right: 12,
-    fontSize: 12,
-    color: '#9CA3AF',
-  },
-  inputContainer: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E5E5E5',
-    padding: 16,
-    minHeight: 120,
-    position: 'relative',
-  },
-  textInput: {
-    fontSize: 16,
-    lineHeight: 22,
-    color: '#000',
-    flex: 1,
-    minHeight: 80,
-  },
-  characterCount: {
-    position: 'absolute',
-    bottom: 8,
-    right: 12,
-    fontSize: 12,
-    color: '#9CA3AF',
-  },
-  sendButtonContainer: {
-    marginTop: 16,
-    paddingHorizontal: 0,
-  },
-  sendButton: {
-    backgroundColor: '#5B67F5',
-    borderRadius: 8,
-    paddingVertical: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sendButtonDisabled: {
-    backgroundColor: '#E5E5E5',
-  },
-  sendButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  sendButtonTextDisabled: {
-    color: '#9CA3AF',
-  },
-  cancelButton: {
-    backgroundColor: '#F3F4F6',
-    borderRadius: 8,
-    paddingVertical: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cancelButtonText: {
-    color: '#374151',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  announcementsSection: {
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 40, // 하단 여백 추가
-  },
-  announcementCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#E5E5E5',
-    overflow: 'hidden',
-  },
-  announcementHeaderContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  announcementHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 16,
-    flex: 1,
-  },
-  actionButtons: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingRight: 8,
-    gap: 8,
-  },
-  actionButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#F3F4F6',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginHorizontal: 4,
-  },
-  avatarContainer: {
-    marginRight: 12,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#F3F4F6',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  announcementContent: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  expandIcon: {
-    marginLeft: 8,
-  },
-  announcementDetail: {
-    borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
-    padding: 16,
-    backgroundColor: '#FAFAFA',
-  },
-  detailLoading: {
-    padding: 20,
-    alignItems: 'center',
-  },
-  detailLoadingText: {
-    fontSize: 14,
-    color: '#9CA3AF',
-  },
-  detailContent: {
-    fontSize: 16,
-    lineHeight: 24,
-    color: '#374151',
-    ...(Platform.OS === 'android' && {
-      includeFontPadding: false,
-      textAlignVertical: 'top',
-    }),
-  },
-  announcementText: {
-    fontSize: 16,
-    lineHeight: 22,
-    color: '#000',
-  },
-  announcementTime: {
-    fontSize: 12,
-    color: '#9CA3AF',
-    marginTop: 4,
-  },
-  loadingContainer: {
-    padding: 40,
-    alignItems: 'center',
-  },
-  loadingText: {
-    fontSize: 16,
-    color: '#9CA3AF',
-  },
-  errorContainer: {
-    padding: 40,
-    alignItems: 'center',
-  },
-  errorText: {
-    fontSize: 16,
-    color: '#EF4444',
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  retryButton: {
-    backgroundColor: '#5B67F5',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 8,
-  },
-  retryButtonText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
-  emptyContainer: {
-    padding: 40,
-    alignItems: 'center',
-  },
-  emptyText: {
-    fontSize: 16,
-    color: '#9CA3AF',
-  },
-  announcementsSectionTraveler: {
-    paddingTop: 100, // 공지 작성 영역이 없을 때 상단 공간 확보
-  },
-});
 
 export default AnnounceScreen;

@@ -1,4 +1,4 @@
-import { StyleSheet, ViewProps } from "react-native";
+import { ViewProps } from "react-native";
 import { Edge, SafeAreaView } from "react-native-safe-area-context";
 
 interface SafeViewProps {
@@ -10,7 +10,7 @@ interface SafeViewProps {
 const CustomSafeAreaView = ({ children, style, edges } : SafeViewProps) => {
   return (
     <SafeAreaView
-      style={[styles.safeArea, style]}
+      style={[{ flex: 1, backgroundColor: '#F9FAFB' }, style]}
       edges={edges}
     >
       { children }
@@ -18,11 +18,5 @@ const CustomSafeAreaView = ({ children, style, edges } : SafeViewProps) => {
   )
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: '#F9FAFB',
-  },
-});
 
 export default CustomSafeAreaView;
