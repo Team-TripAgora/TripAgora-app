@@ -44,23 +44,24 @@ export const InteractiveMapView = memo(
       const { status, requestPermission } = useLocationPermission();
       const [searchQuery, setSearchQuery] = useState('');
 
-      // 일정 순서대로 잇는 경로 선
-      const path = useMemo<MapPath | undefined>(
-        () =>
-          options?.drawPath && clusterMarkers.length >= 2
-            ? {
-                coords: clusterMarkers.map(({ latitude, longitude }) => ({
-                  latitude,
-                  longitude,
-                })),
-                width: 8,
-                color: '#5B67F5',
-                outlineWidth: 2,
-                outlineColor: '#C5CCFF',
-              }
-            : undefined,
-        [options?.drawPath, clusterMarkers]
+      // 일정 순서대로 잇는 경로 선.
+      // 일정 선택(마커 색만 바뀜) 때는 좌표가 같으니 선을 다시 그리지 않는다.
+      // (지도 확대 애니메이션 중에 선을 새로 그리면 어긋나 보임)
+      const coordsKey = JSON.stringify(
+        clusterMarkers.map(({ latitude, longitude }) => ({ latitude, longitude }))
       );
+      const path = useMemo<MapPath | undefined>(() => {
+        const coords = JSON.parse(coordsKey);
+        return options?.drawPath && coords.length >= 2
+          ? {
+              coords,
+              width: 8,
+              color: '#5B67F5',
+              outlineWidth: 2,
+              outlineColor: '#C5CCFF',
+            }
+          : undefined;
+      }, [options?.drawPath, coordsKey]);
 
       // 외부에서 지도를 제어할 수 있도록 ref를 노출
       useImperativeHandle(ref, () => ({
