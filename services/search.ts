@@ -14,8 +14,6 @@ export const fetchKakaoPlaceSearch = async (searchTerm: string) => {
       },
     });
 
-    console.log(`KakaoAK ${process.env.EXPO_PUBLIC_KAKAO_REST_API_KEY}`);
-
     const globalData = await response.data;
 
     if (globalData && globalData.documents?.length > 0) {
