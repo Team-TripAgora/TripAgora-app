@@ -10,10 +10,7 @@ import { setSessionItineraries } from '@/services/sessions';
 import { TemplateItinerary } from '@/types/templates';
 import { flattenItineraries } from '@/utils/Itineraries';
 import { Ionicons } from '@expo/vector-icons';
-import {
-  CameraAnimationEasing,
-  ClusterMarkerProp,
-} from '@/components/map/types';
+import { toItineraryMarkers } from '@/components/map/itineraryMarkers';
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import React, {
   useCallback,
@@ -39,7 +36,6 @@ const EditSessionItinerariesScreen: React.FC = () => {
   const navigation = useNavigation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [isSaving, setIsSaving] = useState(false);
-  const [mapKey, setMapKey] = useState(0);
   const [selectedItineraryId, setSelectedItineraryId] = useState<number | null>(
     null
   );
@@ -58,14 +54,6 @@ const EditSessionItinerariesScreen: React.FC = () => {
     isLoading,
     addDay: appendDay,
   } = useSessionItineraryEditor();
-
-  useEffect(() => {
-    handleCameraMove();
-  }, [day, mapKey]);
-
-  useEffect(() => {
-    setMapKey((prevKey) => prevKey + 1);
-  }, [day]);
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', (event) => {
@@ -94,64 +82,6 @@ const EditSessionItinerariesScreen: React.FC = () => {
 
     return unsubscribe;
   }, [navigation, hasUnsavedChanges, isSaving]);
-
-  const handleCameraMove = () => {
-    if (!itineraries[day] || itineraries[day].length === 0) {
-      mapViewRef.current?.animateCameraTo({
-        latitude: 37.551567,
-        longitude: 126.925168,
-        zoom: 16,
-        easing: 'EaseIn',
-      });
-
-      return;
-    }
-
-    if (itineraries[day].length === 1) {
-      const firstItinerary = itineraries[day][0];
-      mapViewRef.current?.animateCameraTo({
-        latitude: firstItinerary.latitude,
-        longitude: firstItinerary.longitude,
-        zoom: 16,
-        easing: 'EaseIn',
-      });
-
-      return;
-    }
-
-    const boundary = itineraries[day].reduce(
-      (prev, cur) => {
-        return {
-          minLat: Math.min(prev.minLat, cur.latitude),
-          maxLat: Math.max(prev.maxLat, cur.latitude),
-          minLng: Math.min(prev.minLng, cur.longitude),
-          maxLng: Math.max(prev.maxLng, cur.longitude),
-        };
-      },
-      {
-        minLat: Infinity,
-        maxLat: -Infinity,
-        minLng: Infinity,
-        maxLng: -Infinity,
-      }
-    );
-
-    const padFactor = 0.4;
-    const latDelta = boundary.maxLat - boundary.minLat;
-    const lngDelta = boundary.maxLng - boundary.minLng;
-    const latPadding = latDelta * padFactor;
-    const lngPadding = lngDelta * padFactor;
-
-    const camera = {
-      latitude: boundary.minLat - latPadding / 2,
-      longitude: boundary.minLng - lngPadding / 2,
-      latitudeDelta: latDelta + latPadding,
-      longitudeDelta: lngDelta + lngPadding,
-      easing: 'EaseIn' as CameraAnimationEasing,
-    };
-
-    mapViewRef.current?.animateRegionTo(camera);
-  };
 
   const handleMarkerClick = (markerIdentifier: string) => {
     const clickedId = parseInt(markerIdentifier, 10);
@@ -232,8 +162,6 @@ const EditSessionItinerariesScreen: React.FC = () => {
         latitude: item.latitude,
         longitude: item.longitude,
         zoom: 16,
-        duration: 500,
-        easing: 'EaseOut',
       });
     }
   };
@@ -315,32 +243,24 @@ const EditSessionItinerariesScreen: React.FC = () => {
     .map(Number)
     .sort((a, b) => a - b);
 
-  const clusterMarkers: ClusterMarkerProp[] = useMemo(() => {
-    const allItineraries = itineraries[day];
-    if (!allItineraries) {
-      return [];
-    }
+  // 그날 일정을 시간순으로
+  const dayItineraries = useMemo(
+    () =>
+      [...(itineraries[day] ?? [])].sort((a, b) =>
+        a.startTime.localeCompare(b.startTime)
+      ),
+    [itineraries, day]
+  );
 
-    const sortedItineraries = [...allItineraries].sort((a, b) =>
-      a.startTime.localeCompare(b.startTime)
-    );
+  // 날짜를 바꾸거나 일정이 바뀌면 그날 일정이 모두 보이게 지도를 맞춘다
+  useEffect(() => {
+    mapViewRef.current?.fitPoints(dayItineraries);
+  }, [dayItineraries]);
 
-    return sortedItineraries.map((itinerary, index) => {
-      const isSelected = itinerary.id === selectedItineraryId;
-      return {
-        identifier: itinerary.id.toString(),
-        latitude: itinerary.latitude,
-        longitude: itinerary.longitude,
-        image: {
-          symbol: isSelected ? 'red' : 'blue',
-          size: isSelected ? 24 : 20,
-        },
-        caption: (index + 1).toString(),
-        captionSize: 12,
-        captionColor: '#FFFFFF',
-      };
-    });
-  }, [itineraries, day, selectedItineraryId]);
+  const clusterMarkers = useMemo(
+    () => toItineraryMarkers(dayItineraries, selectedItineraryId),
+    [dayItineraries, selectedItineraryId]
+  );
 
   const cameraPosition = useMemo(
     () => ({
@@ -353,7 +273,7 @@ const EditSessionItinerariesScreen: React.FC = () => {
 
   const ListHeader = (
     <>
-      <View style={styles.mapContainer} key={mapKey}>
+      <View style={styles.mapContainer}>
         <InteractiveMapView
           ref={mapViewRef}
           cameraPosition={cameraPosition}

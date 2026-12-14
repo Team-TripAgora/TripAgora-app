@@ -68,8 +68,8 @@ export const InteractiveMapView = memo(
         animateCameraTo: (camera) => {
           mapViewRef.current?.animateCameraTo(camera);
         },
-        animateRegionTo: (camera) => {
-          mapViewRef.current?.animateRegionTo(camera);
+        fitPoints: (points) => {
+          mapViewRef.current?.fitPoints(points);
         },
       }));
 
@@ -90,7 +90,6 @@ export const InteractiveMapView = memo(
               latitude,
               longitude,
               zoom: 12,
-              duration: 1000,
             });
 
             // Notify the parent component of the selected place
@@ -128,8 +127,6 @@ export const InteractiveMapView = memo(
             latitude,
             longitude,
             zoom: 14,
-            duration: 1000,
-            easing: 'EaseOut',
           });
         } catch (error) {
           console.error('Failed to get current location:', error);

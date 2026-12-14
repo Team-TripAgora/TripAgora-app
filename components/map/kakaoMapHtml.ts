@@ -82,17 +82,17 @@ export const buildKakaoMapHtml = (jsKey: string, camera: Camera) => `<!DOCTYPE h
       ];
     },
     moveTo: function (cmd) {
-      var animate = cmd.easing !== 'None' && cmd.duration !== 0;
       // 확대 애니메이션과 panTo 가 겹치면 경로 선이 어긋나게 그려져서, 확대는 바로 한다
       if (typeof cmd.zoom === 'number') map.setLevel(toLevel(cmd.zoom));
-      animate ? map.panTo(latLng(cmd)) : map.setCenter(latLng(cmd));
+      map.panTo(latLng(cmd));
     },
-    fitRegion: function (cmd) {
-      var bounds = new kakao.maps.LatLngBounds(
-        new kakao.maps.LatLng(cmd.latitude, cmd.longitude),
-        new kakao.maps.LatLng(cmd.latitude + cmd.latitudeDelta, cmd.longitude + cmd.longitudeDelta)
-      );
-      map.setBounds(bounds);
+    // 모든 점이 보이게 맞춘다. 여백은 지도 크기의 14% (예전 네이버 영역 계산과 비슷한 정도)
+    fitPoints: function (cmd) {
+      var bounds = new kakao.maps.LatLngBounds();
+      cmd.points.forEach(function (p) { bounds.extend(latLng(p)); });
+      var el = document.getElementById('map');
+      var v = Math.round(el.offsetHeight * 0.14), h = Math.round(el.offsetWidth * 0.14);
+      map.setBounds(bounds, v, h, v, h);
     },
   };
 

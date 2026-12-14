@@ -10,17 +10,12 @@ import React, {
 import { StyleSheet, Text, View, ViewProps } from 'react-native';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import { buildKakaoMapHtml } from './kakaoMapHtml';
-import {
-  Camera,
-  CameraMoveBaseParams,
-  ClusterMarkerProp,
-  Coord,
-  MapPath,
-  Region,
-} from './types';
+import { Camera, ClusterMarkerProp, Coord, MapPath } from './types';
 
 // 카카오 콘솔에 Web 플랫폼으로 등록된 도메인. JS 키는 이 출처에서만 동작한다.
 const KAKAO_MAP_BASE_URL = 'https://tripagora.kr';
+// 보여 줄 점이 없을 때 지도를 둘 곳 (홍대)
+const DEFAULT_FOCUS: Coord = { latitude: 37.551567, longitude: 126.925168 };
 
 interface MapViewProps {
   style?: ViewProps['style'];
@@ -31,8 +26,9 @@ interface MapViewProps {
 }
 
 export interface MapViewRef {
-  animateCameraTo: (camera: CameraMoveBaseParams & Coord & { zoom?: number }) => void;
-  animateRegionTo: (camera: CameraMoveBaseParams & Region) => void;
+  animateCameraTo: (camera: Camera) => void;
+  /** 점이 0~1개면 그 곳(없으면 기본 위치)으로 확대, 2개 이상이면 모두 보이게 맞춘다 */
+  fitPoints: (points: Coord[]) => void;
 }
 
 export const MapView = forwardRef<MapViewRef, MapViewProps>(
@@ -60,7 +56,11 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
 
     useImperativeHandle(ref, () => ({
       animateCameraTo: (camera) => send({ type: 'moveTo', ...camera }),
-      animateRegionTo: (region) => send({ type: 'fitRegion', ...region }),
+      fitPoints: (points) => {
+        const coords = points.map(({ latitude, longitude }) => ({ latitude, longitude }));
+        if (coords.length >= 2) send({ type: 'fitPoints', points: coords });
+        else send({ type: 'moveTo', ...(coords[0] ?? DEFAULT_FOCUS), zoom: 16 });
+      },
     }));
 
     useEffect(() => {

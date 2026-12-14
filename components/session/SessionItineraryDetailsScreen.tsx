@@ -7,10 +7,7 @@ import FullScreenLoader from '@/components/ui/FullScreenLoader';
 import { useSessionDetails } from '@/hooks/sessions/useSessionDetails';
 import { SessionItinerary } from '@/types/sessions';
 import { Ionicons } from '@expo/vector-icons';
-import type {
-  ClusterMarkerProp,
-  MarkerSymbol,
-} from '@/components/map/types';
+import { toItineraryMarkers } from '@/components/map/itineraryMarkers';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, {
   useCallback,
@@ -41,7 +38,6 @@ export const SessionItineraryDetailsContent: React.FC = () => {
   const [selectedItineraryId, setSelectedItineraryId] = useState<number | null>(
     null
   );
-  const [mapKey, setMapKey] = useState(0);
   const mapViewRef = useRef<InteractiveMapViewRef>(null);
 
   const availableDays = useMemo(() => {
@@ -64,7 +60,6 @@ export const SessionItineraryDetailsContent: React.FC = () => {
   useFocusEffect(
     useCallback(() => {
       refetch();
-      setMapKey((prev) => prev + 1);
     }, [refetch])
   );
 
@@ -73,23 +68,10 @@ export const SessionItineraryDetailsContent: React.FC = () => {
     return [...list].sort((a, b) => a.startTime.localeCompare(b.startTime));
   }, [itineraries, selectedDay]);
 
-  const clusterMarkers: ClusterMarkerProp[] = useMemo(() => {
-    return dayItineraries.map((itinerary, index) => {
-      const isSelected = itinerary.id === selectedItineraryId;
-      return {
-        identifier: itinerary.id.toString(),
-        latitude: itinerary.latitude,
-        longitude: itinerary.longitude,
-        image: {
-          symbol: (isSelected ? 'red' : 'blue') as MarkerSymbol,
-          size: isSelected ? 24 : 20,
-        },
-        caption: (index + 1).toString(),
-        captionSize: 12,
-        captionColor: '#FFFFFF',
-      };
-    });
-  }, [dayItineraries, selectedItineraryId]);
+  const clusterMarkers = useMemo(
+    () => toItineraryMarkers(dayItineraries, selectedItineraryId),
+    [dayItineraries, selectedItineraryId]
+  );
 
   const cameraPosition = useMemo(
     () => ({
@@ -100,61 +82,11 @@ export const SessionItineraryDetailsContent: React.FC = () => {
     []
   );
 
+  // 날짜를 바꾸거나 일정을 다시 불러오면 그날 일정이 모두 보이게 지도를 맞춘다
+  // (불러오는 동안은 지도가 없으므로 isLoading 이 끝날 때도 다시 맞춘다)
   useEffect(() => {
-    if (dayItineraries.length === 0) {
-      mapViewRef.current?.animateCameraTo({
-        latitude: 37.551567,
-        longitude: 126.925168,
-        zoom: 16,
-        easing: 'EaseIn',
-      });
-      return;
-    }
-
-    if (dayItineraries.length === 1) {
-      const itinerary = dayItineraries[0];
-      mapViewRef.current?.animateCameraTo({
-        latitude: itinerary.latitude,
-        longitude: itinerary.longitude,
-        zoom: 16,
-        easing: 'EaseIn',
-      });
-      return;
-    }
-
-    const boundary = dayItineraries.reduce(
-      (prev, cur) => ({
-        minLat: Math.min(prev.minLat, cur.latitude),
-        maxLat: Math.max(prev.maxLat, cur.latitude),
-        minLng: Math.min(prev.minLng, cur.longitude),
-        maxLng: Math.max(prev.maxLng, cur.longitude),
-      }),
-      {
-        minLat: Infinity,
-        maxLat: -Infinity,
-        minLng: Infinity,
-        maxLng: -Infinity,
-      }
-    );
-
-    const padFactor = 0.4;
-    const latDelta = boundary.maxLat - boundary.minLat;
-    const lngDelta = boundary.maxLng - boundary.minLng;
-    const latPadding = latDelta * padFactor;
-    const lngPadding = lngDelta * padFactor;
-
-    const camera = {
-      latitude: boundary.minLat - latPadding / 2,
-      longitude: boundary.minLng - lngPadding / 2,
-      latitudeDelta: latDelta + latPadding,
-      longitudeDelta: lngDelta + lngPadding,
-    };
-
-    mapViewRef.current?.animateRegionTo({
-      ...camera,
-      easing: 'EaseIn',
-    });
-  }, [dayItineraries, mapKey]);
+    mapViewRef.current?.fitPoints(dayItineraries);
+  }, [dayItineraries, isLoading]);
 
   const handleMarkerClick = (markerIdentifier: string) => {
     const clickedId = parseInt(markerIdentifier, 10);
@@ -170,8 +102,6 @@ export const SessionItineraryDetailsContent: React.FC = () => {
         latitude: item.latitude,
         longitude: item.longitude,
         zoom: 16,
-        duration: 500,
-        easing: 'EaseOut',
       });
     }
   };
@@ -199,7 +129,7 @@ export const SessionItineraryDetailsContent: React.FC = () => {
           { paddingBottom: insets.bottom + 40 },
         ]}
       >
-        <View style={styles.mapContainer} key={mapKey}>
+        <View style={styles.mapContainer}>
           <InteractiveMapView
             ref={mapViewRef}
             cameraPosition={cameraPosition}

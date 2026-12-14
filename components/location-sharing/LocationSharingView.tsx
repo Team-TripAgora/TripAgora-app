@@ -57,8 +57,8 @@ const LocationSharingView = forwardRef<
     animateCameraTo: (camera) => {
       interactiveMapViewRef.current?.animateCameraTo(camera);
     },
-    animateRegionTo: (camera) => {
-      interactiveMapViewRef.current?.animateRegionTo(camera);
+    fitPoints: (points) => {
+      interactiveMapViewRef.current?.fitPoints(points);
     },
   }));
 
@@ -129,8 +129,6 @@ const LocationSharingView = forwardRef<
       latitude: location.latitude,
       longitude: location.longitude,
       zoom: 16,
-      duration: 500,
-      easing: 'EaseOut',
     });
   }, []);
 

@@ -10,24 +10,9 @@ export interface Camera extends Coord {
   zoom?: number;
 }
 
-/** latitude/longitude 는 영역의 남서쪽(최소) 모서리 */
-export interface Region extends Coord {
-  latitudeDelta: number;
-  longitudeDelta: number;
-}
-
-export type CameraAnimationEasing = 'EaseIn' | 'EaseOut' | 'Linear' | 'Fly' | 'None';
-
-export interface CameraMoveBaseParams {
-  duration?: number;
-  easing?: CameraAnimationEasing;
-}
-
-export type MarkerSymbol = 'blue' | 'red';
-
 export interface ClusterMarkerProp extends Coord {
   identifier: string;
-  image?: { symbol?: MarkerSymbol; size?: number } | { httpUri: string };
+  image?: { symbol?: 'blue' | 'red'; size?: number } | { httpUri: string };
   width?: number;
   height?: number;
   caption?: string;

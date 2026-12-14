@@ -153,7 +153,6 @@ const LocationSharingScreen: React.FC<LocationSharingScreenProps> = ({ roomId })
         latitude: myLocation.latitude,
         longitude: myLocation.longitude,
         zoom: 16,
-        duration: 1000,
       });
       hasInitiallyMovedCamera.current = true;
     }

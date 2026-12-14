@@ -7,10 +7,7 @@ import { useSessionDetails } from '@/hooks/sessions/useSessionDetails';
 import { sendSOS } from '@/services/sos';
 import { SessionItinerary } from '@/types/sessions';
 import { Ionicons } from '@expo/vector-icons';
-import type {
-  ClusterMarkerProp,
-  MarkerSymbol,
-} from '@/components/map/types';
+import { toItineraryMarkers } from '@/components/map/itineraryMarkers';
 import { useLocalSearchParams, useRouter, useSegments } from 'expo-router';
 import React, {
   useCallback,
@@ -80,7 +77,6 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
   const [selectedItineraryId, setSelectedItineraryId] = useState<number | null>(
     null
   );
-  const [mapKey, setMapKey] = useState(0);
   const mapViewRef = useRef<InteractiveMapViewRef>(null);
   const autoFocusInitializedRef = useRef(false);
 
@@ -91,8 +87,6 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
       latitude: itinerary.latitude,
       longitude: itinerary.longitude,
       zoom: 16,
-      duration: 500,
-      easing: 'EaseOut',
     });
   }, []);
 
@@ -132,7 +126,6 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
 
   useEffect(() => {
     setSelectedItineraryId(null);
-    setMapKey((prev) => prev + 1);
   }, [selectedDay]);
 
   useEffect(() => {
@@ -192,6 +185,12 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
     return [...dayList].sort((a, b) => a.startTime.localeCompare(b.startTime));
   }, [itineraries, selectedDay]);
 
+  // 날짜를 바꾸거나 일정을 다시 불러오면 그날 일정이 모두 보이게 지도를 맞춘다.
+  // 선택된 일정이 있으면 바로 아래 effect 가 그 일정으로 다시 옮긴다.
+  useEffect(() => {
+    mapViewRef.current?.fitPoints(selectedDayItineraries);
+  }, [selectedDayItineraries, isLoading]);
+
   useEffect(() => {
     if (selectedItineraryId == null) return;
     const itinerary = selectedDayItineraries.find(
@@ -203,23 +202,10 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
   }, [selectedItineraryId, selectedDayItineraries, focusItineraryOnMap]);
 
   // 지도 마커 생성
-  const clusterMarkers: ClusterMarkerProp[] = useMemo(() => {
-    return selectedDayItineraries.map((itinerary, index) => {
-      const isSelected = itinerary.id === selectedItineraryId;
-      return {
-        identifier: itinerary.id.toString(),
-        latitude: itinerary.latitude,
-        longitude: itinerary.longitude,
-        image: {
-          symbol: (isSelected ? 'red' : 'blue') as MarkerSymbol,
-          size: isSelected ? 24 : 20,
-        },
-        caption: (index + 1).toString(),
-        captionSize: 12,
-        captionColor: '#FFFFFF',
-      };
-    });
-  }, [selectedDayItineraries, selectedItineraryId]);
+  const clusterMarkers = useMemo(
+    () => toItineraryMarkers(selectedDayItineraries, selectedItineraryId),
+    [selectedDayItineraries, selectedItineraryId]
+  );
 
   // 카메라 초기 위치
   const cameraPosition = useMemo(
@@ -230,63 +216,6 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
     }),
     []
   );
-
-  // 지도 카메라 자동 조정
-  useEffect(() => {
-    if (selectedDayItineraries.length === 0) {
-      mapViewRef.current?.animateCameraTo({
-        latitude: 37.551567,
-        longitude: 126.925168,
-        zoom: 16,
-        easing: 'EaseIn',
-      });
-      return;
-    }
-
-    if (selectedDayItineraries.length === 1) {
-      const itinerary = selectedDayItineraries[0];
-      mapViewRef.current?.animateCameraTo({
-        latitude: itinerary.latitude,
-        longitude: itinerary.longitude,
-        zoom: 16,
-        easing: 'EaseIn',
-      });
-      return;
-    }
-
-    const boundary = selectedDayItineraries.reduce(
-      (prev, cur) => ({
-        minLat: Math.min(prev.minLat, cur.latitude),
-        maxLat: Math.max(prev.maxLat, cur.latitude),
-        minLng: Math.min(prev.minLng, cur.longitude),
-        maxLng: Math.max(prev.maxLng, cur.longitude),
-      }),
-      {
-        minLat: Infinity,
-        maxLat: -Infinity,
-        minLng: Infinity,
-        maxLng: -Infinity,
-      }
-    );
-
-    const padFactor = 0.4;
-    const latDelta = boundary.maxLat - boundary.minLat;
-    const lngDelta = boundary.maxLng - boundary.minLng;
-    const latPadding = latDelta * padFactor;
-    const lngPadding = lngDelta * padFactor;
-
-    const camera = {
-      latitude: boundary.minLat - latPadding / 2,
-      longitude: boundary.minLng - lngPadding / 2,
-      latitudeDelta: latDelta + latPadding,
-      longitudeDelta: lngDelta + lngPadding,
-    };
-
-    mapViewRef.current?.animateRegionTo({
-      ...camera,
-      easing: 'EaseIn',
-    });
-  }, [selectedDayItineraries, mapKey]);
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -555,7 +484,7 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
                 : '일정 없음'}
             </Text>
           </View>
-          <View style={styles.mapContainer} key={mapKey}>
+          <View style={styles.mapContainer}>
             {selectedDayItineraries.length > 0 ? (
               <InteractiveMapView
                 ref={mapViewRef}
