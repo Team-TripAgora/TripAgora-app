@@ -102,6 +102,11 @@ const GuideItineraryList: React.FC<GuideItineraryListProps> = ({
       keyExtractor={(item) => item.id.toString()}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{ paddingVertical: 20 }}
+      // 아직 그려지지 않은 항목이면 대략 위치로 먼저 스크롤한 뒤 다시 시도
+      onScrollToIndexFailed={({ index, averageItemLength }) => {
+        flatListRef.current?.scrollToOffset({ offset: averageItemLength * index, animated: true });
+        setTimeout(() => flatListRef.current?.scrollToIndex({ animated: true, index }), 100);
+      }}
       {...rest}
     />
   );
