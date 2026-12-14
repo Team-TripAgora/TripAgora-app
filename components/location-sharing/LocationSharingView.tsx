@@ -5,7 +5,7 @@ import {
 import { UserLocation } from '@/types/location-sharing';
 import { getHaversineDistance } from '@/utils/coords';
 import { Ionicons } from '@expo/vector-icons';
-import { ClusterMarkerProp } from '@mj-studio/react-native-naver-map';
+import { ClusterMarkerProp } from '@/components/map/types';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import React, {

@@ -13,7 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import {
   CameraAnimationEasing,
   ClusterMarkerProp,
-} from '@mj-studio/react-native-naver-map';
+} from '@/components/map/types';
 import {
   useFocusEffect,
   useLocalSearchParams,

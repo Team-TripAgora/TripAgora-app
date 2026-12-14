@@ -1,4 +1,4 @@
-import { Coord } from "@mj-studio/react-native-naver-map";
+import { Coord } from "@/components/map/types";
 import haversine from 'haversine-distance';
 
 export const getHaversineDistance = (myLocation: Coord, latitude: number, longitude: number) => {

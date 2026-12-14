@@ -10,7 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type {
   ClusterMarkerProp,
   MarkerSymbol,
-} from '@mj-studio/react-native-naver-map';
+} from '@/components/map/types';
 import { useLocalSearchParams, useRouter, useSegments } from 'expo-router';
 import React, {
   useCallback,

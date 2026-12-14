@@ -1,31 +1,18 @@
 import { useLocationPermission } from '@/hooks/useLocationPermission';
 import { fetchKakaoPlaceSearch } from '@/services/search';
-import {
-  Camera,
-  CameraMoveBaseParams,
-  ClusterMarkerProp,
-  Coord,
-  NaverMapPathOverlay,
-  NaverMapViewRef,
-  Region,
-} from '@mj-studio/react-native-naver-map';
 import * as Location from 'expo-location';
 import React, {
   forwardRef,
   memo,
-  useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
 } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { MapOverlay } from './MapOverlay';
-import { MapView } from './MapView';
-
-const DEFAULT_COORDS = [
-  { latitude: 0, longitude: 0 },
-  { latitude: 0, longitude: 0 },
-];
+import { MapView, MapViewRef } from './MapView';
+import { Camera, ClusterMarkerProp, MapPath } from './types';
 
 export interface MapOverlayOptions {
   searchBar?: boolean;
@@ -45,12 +32,7 @@ interface InteractiveMapViewProps {
   onMarkerClick?: (markerIdentifier: string) => void;
 }
 
-export interface InteractiveMapViewRef {
-  animateCameraTo: (
-    camera: CameraMoveBaseParams & Coord & { zoom: number }
-  ) => void;
-  animateRegionTo: (camera: CameraMoveBaseParams & Region) => void;
-}
+export type InteractiveMapViewRef = MapViewRef;
 
 export const InteractiveMapView = memo(
   forwardRef<InteractiveMapViewRef, InteractiveMapViewProps>(
@@ -58,16 +40,27 @@ export const InteractiveMapView = memo(
       { cameraPosition, clusterMarkers, options, onPlaceSelect, onMarkerClick },
       ref
     ) => {
-      const mapViewRef = useRef<NaverMapViewRef>(null);
+      const mapViewRef = useRef<MapViewRef>(null);
       const { status, requestPermission } = useLocationPermission();
       const [searchQuery, setSearchQuery] = useState('');
-      const [isMapReady, setIsMapReady] = useState(false);
 
-      // Child component의 렌더링 딜레이
-      useEffect(() => {
-        const timer = setTimeout(() => setIsMapReady(true), 100);
-        return () => clearTimeout(timer);
-      }, []);
+      // 일정 순서대로 잇는 경로 선
+      const path = useMemo<MapPath | undefined>(
+        () =>
+          options?.drawPath && clusterMarkers.length >= 2
+            ? {
+                coords: clusterMarkers.map(({ latitude, longitude }) => ({
+                  latitude,
+                  longitude,
+                })),
+                width: 8,
+                color: '#5B67F5',
+                outlineWidth: 2,
+                outlineColor: '#C5CCFF',
+              }
+            : undefined,
+        [options?.drawPath, clusterMarkers]
+      );
 
       // 외부에서 지도를 제어할 수 있도록 ref를 노출
       useImperativeHandle(ref, () => ({
@@ -151,28 +144,9 @@ export const InteractiveMapView = memo(
             clusterMarkers={
               clusterMarkers.length > 0 ? clusterMarkers : undefined
             }
+            path={path}
             onMarkerClick={onMarkerClick}
-          >
-            {(isMapReady && options?.drawPath) && (
-              <NaverMapPathOverlay
-                coords={
-                  clusterMarkers && clusterMarkers.length >= 2
-                    ? clusterMarkers.map(
-                        (marker) =>
-                          ({
-                            latitude: marker.latitude,
-                            longitude: marker.longitude,
-                          } as Coord)
-                      )
-                    : DEFAULT_COORDS
-                }
-                width={8}
-                color='#5B67F5'
-                outlineWidth={2}
-                outlineColor='#C5CCFF'
-              />
-            )}
-          </MapView>
+          />
           <MapOverlay
             options={options}
             onCenterToCurrentLocation={handleCenterToCurrentLocation}

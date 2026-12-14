@@ -1,0 +1,122 @@
+import { Camera } from './types';
+
+// 네이버 줌(클수록 가까움) → 카카오 레벨(작을수록 가까움).
+// ponytail: 고정 오프셋 변환. 화면에서 너무 멀거나 가까우면 이 숫자만 조정.
+const ZOOM_TO_LEVEL_OFFSET = 20;
+
+/**
+ * WebView 에 띄울 카카오 지도 HTML.
+ * 앱 → 지도: window.__cmd({ type, ... }) 로 명령을 보낸다.
+ * 지도 → 앱: { type: 'ready' | 'markerClick' | 'error' } 메시지를 보낸다.
+ */
+export const buildKakaoMapHtml = (jsKey: string, camera: Camera) => `<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<style>
+  html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; }
+  .num { display: flex; align-items: center; justify-content: center; border-radius: 50%;
+         border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); font-weight: 700;
+         font-family: sans-serif; box-sizing: border-box; }
+  .photo { border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35);
+           object-fit: cover; background: #E5E7EB; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script>
+  var OFFSET = ${ZOOM_TO_LEVEL_OFFSET};
+  var initial = ${JSON.stringify(camera)};
+  var map, clusterer, pathLines = [];
+  var post = function (msg) { window.ReactNativeWebView.postMessage(JSON.stringify(msg)); };
+  var toLevel = function (zoom) { return Math.min(14, Math.max(1, Math.round(OFFSET - zoom))); };
+  var latLng = function (c) { return new kakao.maps.LatLng(c.latitude, c.longitude); };
+  var COLORS = { blue: '#5B67F5', red: '#EF4444' };
+
+  function makeMarker(m) {
+    var position = latLng(m);
+    var img = m.image || {};
+    var el;
+    if (img.httpUri) {
+      el = document.createElement('img');
+      el.className = 'photo';
+      el.src = img.httpUri;
+      el.style.width = (m.width || 40) + 'px';
+      el.style.height = (m.height || 40) + 'px';
+    } else if (img.symbol) {
+      var size = (img.size || 20) + 6;
+      el = document.createElement('div');
+      el.className = 'num';
+      el.style.width = el.style.height = size + 'px';
+      el.style.background = COLORS[img.symbol] || COLORS.blue;
+      el.style.color = m.captionColor || '#fff';
+      el.style.fontSize = (m.captionSize || 12) + 'px';
+      el.textContent = m.caption || '';
+    } else {
+      var marker = new kakao.maps.Marker({ position: position });
+      kakao.maps.event.addListener(marker, 'click', function () {
+        post({ type: 'markerClick', identifier: m.identifier });
+      });
+      return marker;
+    }
+    el.addEventListener('click', function () {
+      post({ type: 'markerClick', identifier: m.identifier });
+    });
+    return new kakao.maps.CustomOverlay({ position: position, content: el, xAnchor: 0.5, yAnchor: 0.5, clickable: true });
+  }
+
+  var handlers = {
+    setMarkers: function (cmd) {
+      clusterer.clear();
+      clusterer.addMarkers(cmd.markers.map(makeMarker));
+    },
+    setPath: function (cmd) {
+      pathLines.forEach(function (line) { line.setMap(null); });
+      pathLines = [];
+      var p = cmd.path;
+      if (!p || p.coords.length < 2) return;
+      var path = p.coords.map(latLng);
+      pathLines = [
+        new kakao.maps.Polyline({ map: map, path: path, strokeWeight: p.width + p.outlineWidth * 2, strokeColor: p.outlineColor, strokeOpacity: 1 }),
+        new kakao.maps.Polyline({ map: map, path: path, strokeWeight: p.width, strokeColor: p.color, strokeOpacity: 1 }),
+      ];
+    },
+    moveTo: function (cmd) {
+      var animate = cmd.easing !== 'None' && cmd.duration !== 0;
+      if (typeof cmd.zoom === 'number') {
+        map.setLevel(toLevel(cmd.zoom), animate ? { animate: { duration: cmd.duration || 300 } } : undefined);
+      }
+      animate ? map.panTo(latLng(cmd)) : map.setCenter(latLng(cmd));
+    },
+    fitRegion: function (cmd) {
+      var bounds = new kakao.maps.LatLngBounds(
+        new kakao.maps.LatLng(cmd.latitude, cmd.longitude),
+        new kakao.maps.LatLng(cmd.latitude + cmd.latitudeDelta, cmd.longitude + cmd.longitudeDelta)
+      );
+      map.setBounds(bounds);
+    },
+  };
+
+  window.__cmd = function (cmd) {
+    try { handlers[cmd.type](cmd); } catch (e) { post({ type: 'error', message: String(e) }); }
+  };
+
+  var failTimer = setTimeout(function () { post({ type: 'error', message: 'timeout' }); }, 10000);
+  var script = document.createElement('script');
+  script.src = 'https://dapi.kakao.com/v2/maps/sdk.js?appkey=${jsKey}&autoload=false&libraries=clusterer';
+  script.onerror = function () { clearTimeout(failTimer); post({ type: 'error', message: 'sdk load failed' }); };
+  script.onload = function () {
+    kakao.maps.load(function () {
+      clearTimeout(failTimer);
+      map = new kakao.maps.Map(document.getElementById('map'), {
+        center: latLng(initial),
+        level: toLevel(typeof initial.zoom === 'number' ? initial.zoom : 10),
+      });
+      clusterer = new kakao.maps.MarkerClusterer({ map: map, averageCenter: true, gridSize: 40, minLevel: 2 });
+      post({ type: 'ready' });
+    });
+  };
+  document.head.appendChild(script);
+</script>
+</body>
+</html>`;
