@@ -2,6 +2,7 @@ import { isSameDay, parseISO } from 'date-fns';
 import React from 'react';
 import { Alert, FlatList, Text, View } from 'react-native';
 import { openReportMail } from '@/utils/report';
+import * as SecureStore from 'expo-secure-store';
 import { ChatMessage } from '../../types/chat';
 import MessageInputBar from './MessageInputBar';
 import MessageItem from './MessageItem';
@@ -26,6 +27,9 @@ const DateSeparator: React.FC<{ date: string }> = ({ date }) => (
   </View>
 );
 
+// 차단한 사용자 id 목록 (기기에만 저장)
+const BLOCKED_USERS_KEY = 'blockedUserIds';
+
 const ChatView: React.FC<ChatViewProps> = ({
   messages: propMessages,
   onSend,
@@ -33,16 +37,47 @@ const ChatView: React.FC<ChatViewProps> = ({
   onLoadEarlier,
 }) => {
   const [inputText, setInputText] = React.useState('');
+  const [blockedUserIds, setBlockedUserIds] = React.useState<number[]>([]);
+
+  React.useEffect(() => {
+    SecureStore.getItemAsync(BLOCKED_USERS_KEY).then((saved) => {
+      if (saved) setBlockedUserIds(JSON.parse(saved));
+    });
+  }, []);
 
   const currentUser = propUser || { _id: 'my_user_id' };
-  const displayMessages =
-    propMessages && propMessages.length > 0 ? propMessages : [];
+  const displayMessages = (propMessages ?? []).filter(
+    (message) => !blockedUserIds.includes(message.senderId)
+  );
+
+  const blockUser = async (senderId: number) => {
+    const next = [...blockedUserIds, senderId];
+    await SecureStore.setItemAsync(BLOCKED_USERS_KEY, JSON.stringify(next));
+    setBlockedUserIds(next);
+  };
 
   const handleMessageLongPress = (message: ChatMessage) => {
     Alert.alert(message.senderNickname, undefined, [
       {
         text: '신고',
         onPress: () => openReportMail(`[신고] 채팅 #${message.chatMessageId}`),
+      },
+      {
+        text: '차단',
+        style: 'destructive',
+        onPress: () =>
+          Alert.alert(
+            `${message.senderNickname}님을 차단할까요?`,
+            '이 사람의 메시지가 더 이상 보이지 않습니다.',
+            [
+              { text: '취소', style: 'cancel' },
+              {
+                text: '차단',
+                style: 'destructive',
+                onPress: () => blockUser(message.senderId),
+              },
+            ]
+          ),
       },
       { text: '취소', style: 'cancel' },
     ]);
