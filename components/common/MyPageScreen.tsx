@@ -93,7 +93,11 @@ const MyPageScreen: React.FC = () => {
       }
     } catch (error) {
       console.error('회원 탈퇴 중 오류 발생:', error);
-      showToast('error', '회원 탈퇴 실패', '다시 시도해주세요.');
+      showToast(
+        'error',
+        '회원 탈퇴 실패',
+        error instanceof Error ? error.message : '다시 시도해주세요.'
+      );
     } finally {
       setIsDeletingAccount(false);
     }
