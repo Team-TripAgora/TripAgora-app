@@ -1,4 +1,3 @@
-import { fetchKakaoPlaceSearch } from '@/services/search';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
@@ -6,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AutoCompleteElement } from '../search-bar/AutoComplete';
 import SearchWithAutoComplete from '../search-bar/SearchWithAutoComplete';
 import { MapOverlayOptions } from './InteractiveMapView';
+import { Place } from './types';
 
 // --- Component Props ---
 
@@ -15,32 +15,8 @@ interface MapOverlayOptionProps {
   searchQuery: string;
   onSearchChange: (text: string) => void;
   onSearch: (query: string) => void;
+  searchPlaces: (query: string) => Promise<Place[]>;
 }
-
-const fetchPlaceSuggestions = async (
-  query: string
-): Promise<AutoCompleteElement[]> => {
-  try {
-    const response = await fetchKakaoPlaceSearch(query);
-
-    if (response && response.documents && response.documents.length > 0) {
-      const places = response.documents.map(
-        (doc: any) =>
-          ({
-            title: doc.place_name,
-            description: doc.address_name,
-          } as AutoCompleteElement)
-      );
-
-      return places;
-    }
-
-    return [];
-  } catch (error) {
-    console.error('장소 검색 중 에러 발생', error);
-    return [];
-  }
-};
 
 // --- Sub-components ---
 
@@ -61,7 +37,23 @@ export const MapOverlay = ({
   searchQuery,
   onSearchChange,
   onSearch,
+  searchPlaces,
 }: MapOverlayOptionProps) => {
+  const fetchPlaceSuggestions = async (
+    query: string
+  ): Promise<AutoCompleteElement[]> => {
+    try {
+      const places = await searchPlaces(query);
+      return places.map((place) => ({
+        title: place.name,
+        description: place.address,
+      }));
+    } catch (error) {
+      console.error('장소 검색 중 에러 발생', error);
+      return [];
+    }
+  };
+
   return (
     <View style={styles.container} pointerEvents="box-none">
       <SafeAreaView style={styles.safeArea} pointerEvents="box-none">
