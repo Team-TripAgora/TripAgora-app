@@ -1,6 +1,6 @@
 export default {
   expo: {
-    owner: 'tripagora',
+    owner: 'trip-agora',
     name: 'Trip Agora',
     slug: 'tripagora',
     version: '1.0.0',
@@ -20,7 +20,7 @@ export default {
       edgeToEdgeEnabled: true,
       package: 'com.tripagora.app',
       softwareKeyboardLayoutMode: 'pan',
-      googleServicesFile: "./google-services.json"
+      googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? './google-services.json',
     },
     web: {
       bundler: 'metro',
@@ -29,7 +29,7 @@ export default {
     },
     extra: {
       eas: {
-        projectId: '9fc62066-f8cb-435a-bfe0-4fa6d2800e38',
+        projectId: 'a3e70613-104d-41c0-aca8-31d6937156cd',
       },
     },
     plugins: [
@@ -80,24 +80,24 @@ export default {
           android: {
             ACCESS_FINE_LOCATION: true,
             ACCESS_COARSE_LOCATION: true,
-            ACCESS_BACKGROUND_LOCATION: true,
           },
         },
       ],
       [
         'expo-location',
         {
-          locationAlwaysAndWhenInUsePermission:
-            'Allow $(PRODUCT_NAME) to use your location.',
+          locationAlwaysAndWhenInUsePermission: false,
+          locationAlwaysPermission: false,
           locationWhenInUsePermission:
-            'Allow $(PRODUCT_NAME) to use your location while you are using the app.',
+            '여행 중 참가자끼리 위치를 공유하고, 지도에 내 위치를 보여 주는 데 사용합니다.',
         },
       ],
       [
         'expo-image-picker',
         {
-          photosPermission:
-            'The app accesses your photos to let you share them with your friends.',
+          photosPermission: '프로필·가이드 소개·여행 사진을 올릴 때 사진을 고르는 데 사용합니다.',
+          cameraPermission: false,
+          microphonePermission: false,
         },
       ],
       ['expo-web-browser'],
