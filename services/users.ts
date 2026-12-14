@@ -104,6 +104,7 @@ export const getUser = async () => {
 /**
  * 현재 로그인한 사용자의 계정을 삭제합니다.
  * @returns 성공 시 true를, 실패 시 undefined를 반환합니다.
+ * @throws 서버가 거절하면(예: 진행 중인 여행이 있음) 서버 메시지를 담은 Error
  */
 export const deleteUserAccount = async () => {
   try {
@@ -116,10 +117,9 @@ export const deleteUserAccount = async () => {
     }
   } catch (error) {
     if (axios.isAxiosError(error)) {
-      console.error(
-        '사용자 계정 삭제 실패 (Axios Error):',
-        error.response?.data?.message || error.message
-      );
+      const message = error.response?.data?.message;
+      console.error('사용자 계정 삭제 실패 (Axios Error):', message || error.message);
+      if (message) throw new Error(message);
     } else {
       console.error('사용자 계정 삭제 실패 (Unknown Error):', error);
     }
