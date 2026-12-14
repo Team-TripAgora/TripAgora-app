@@ -83,9 +83,8 @@ export const buildKakaoMapHtml = (jsKey: string, camera: Camera) => `<!DOCTYPE h
     },
     moveTo: function (cmd) {
       var animate = cmd.easing !== 'None' && cmd.duration !== 0;
-      if (typeof cmd.zoom === 'number') {
-        map.setLevel(toLevel(cmd.zoom), animate ? { animate: { duration: cmd.duration || 300 } } : undefined);
-      }
+      // 확대 애니메이션과 panTo 가 겹치면 경로 선이 어긋나게 그려져서, 확대는 바로 한다
+      if (typeof cmd.zoom === 'number') map.setLevel(toLevel(cmd.zoom));
       animate ? map.panTo(latLng(cmd)) : map.setCenter(latLng(cmd));
     },
     fitRegion: function (cmd) {
@@ -106,17 +105,29 @@ export const buildKakaoMapHtml = (jsKey: string, camera: Camera) => `<!DOCTYPE h
   script.src = 'https://dapi.kakao.com/v2/maps/sdk.js?appkey=${jsKey}&autoload=false&libraries=clusterer';
   script.onerror = function () { clearTimeout(failTimer); post({ type: 'error', message: 'sdk load failed' }); };
   script.onload = function () {
-    kakao.maps.load(function () {
+    kakao.maps.load(function init() {
+      var el = document.getElementById('map');
+      var size = function () { return el.offsetWidth + 'x' + el.offsetHeight; };
+      // 크기 0 인 영역에 지도를 만들면 중심이 왼쪽 위 모서리로 가므로, 배치될 때까지 기다린다
+      if (!el.offsetWidth || !el.offsetHeight) return setTimeout(init, 50);
       clearTimeout(failTimer);
-      map = new kakao.maps.Map(document.getElementById('map'), {
+      map = new kakao.maps.Map(el, {
         center: latLng(initial),
         level: toLevel(typeof initial.zoom === 'number' ? initial.zoom : 10),
       });
       clusterer = new kakao.maps.MarkerClusterer({ map: map, averageCenter: true, gridSize: 40, minLevel: 2 });
-      // WebView 크기가 바뀌면(처음 배치, 지도 펼치기) 중심을 유지한 채 다시 그린다
+      // 지도 펼치기 등으로 크기가 바뀌면 중심을 유지한 채 다시 그린다.
+      // 크기가 바뀐 직후의 idle 은 이미 밀린 중심이라 저장하지 않는다.
       var lastCenter = map.getCenter();
-      kakao.maps.event.addListener(map, 'idle', function () { lastCenter = map.getCenter(); });
-      window.addEventListener('resize', function () { map.relayout(); map.setCenter(lastCenter); });
+      var lastSize = size();
+      kakao.maps.event.addListener(map, 'idle', function () {
+        if (size() === lastSize) lastCenter = map.getCenter();
+      });
+      window.addEventListener('resize', function () {
+        map.relayout();
+        map.setCenter(lastCenter);
+        lastSize = size();
+      });
       post({ type: 'ready' });
     });
   };
