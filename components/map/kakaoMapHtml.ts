@@ -113,6 +113,10 @@ export const buildKakaoMapHtml = (jsKey: string, camera: Camera) => `<!DOCTYPE h
         level: toLevel(typeof initial.zoom === 'number' ? initial.zoom : 10),
       });
       clusterer = new kakao.maps.MarkerClusterer({ map: map, averageCenter: true, gridSize: 40, minLevel: 2 });
+      // WebView 크기가 바뀌면(처음 배치, 지도 펼치기) 중심을 유지한 채 다시 그린다
+      var lastCenter = map.getCenter();
+      kakao.maps.event.addListener(map, 'idle', function () { lastCenter = map.getCenter(); });
+      window.addEventListener('resize', function () { map.relayout(); map.setCenter(lastCenter); });
       post({ type: 'ready' });
     });
   };
