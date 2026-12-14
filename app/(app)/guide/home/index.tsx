@@ -132,15 +132,14 @@ const GuideHomeScreen: React.FC = () => {
                 {displayedSessions.map((session) => (
                   <TouchableOpacity
                     key={session.tripId}
-                    className='bg-white rounded-2xl mr-3 overflow-hidden shadow-sm border border-gray-100'
-                    style={{ width: 180 }}
+                    className='bg-white rounded-2xl mr-3 overflow-hidden shadow-sm border border-gray-100 w-[180px]'
                     onPress={() =>
                       router.push(
                         `/guide/session/${session.tripId}` as any
                       )
                     }
                   >
-                    <View className='bg-gray-200' style={{ width: '100%', height: 120 }}>
+                    <View className='bg-gray-200 w-[100%] h-[120px]'>
                       {session.firstImageUrl ? (
                         <Image
                           source={{ uri: session.firstImageUrl }}
@@ -192,69 +191,6 @@ const GuideHomeScreen: React.FC = () => {
             )}
           </View>
 
-          {/* 이달의 가이드 순위 섹션 */}
-          <View className='mt-8 px-6'>
-            <Text className='text-3xl font-bold text-gray-900 mb-4'>
-              이달의 가이드 순위
-            </Text>
-
-            <View className='bg-white rounded-2xl p-1 mb-3 shadow-sm border border-gray-100'>
-              <View className='flex-row items-center p-4 bg-purple-50 rounded-xl'>
-                <View className='bg-purple-500 w-8 h-8 rounded-full items-center justify-center mr-3'>
-                  <Text className='text-white font-bold'>1</Text>
-                </View>
-                <View className='flex-1'>
-                  <Text className='text-lg font-semibold text-gray-900'>
-                    투어리즘(김영진)
-                  </Text>
-                  <Text className='text-sm text-gray-600'>4.95 / 5.0</Text>
-                </View>
-                <View className='flex-row items-center'>
-                  <Ionicons name='star' size={20} color='#F59E0B' />
-                </View>
-              </View>
-            </View>
-
-            <View className='bg-white rounded-2xl p-1 mb-3 shadow-sm border border-gray-100'>
-              <View className='flex-row items-center p-4 bg-orange-50 rounded-xl'>
-                <View className='bg-orange-500 w-8 h-8 rounded-full items-center justify-center mr-3'>
-                  <Text className='text-white font-bold'>2</Text>
-                </View>
-                <View className='flex-1'>
-                  <Text className='text-lg font-semibold text-gray-900'>
-                    낫쏘리(안미안)
-                  </Text>
-                  <Text className='text-sm text-gray-600'>4.93 / 5.0</Text>
-                </View>
-                <View className='flex-row items-center'>
-                  <Ionicons name='star' size={20} color='#F59E0B' />
-                </View>
-              </View>
-            </View>
-
-            <View className='bg-white rounded-2xl p-1 mb-3 shadow-sm border border-gray-100'>
-              <View className='flex-row items-center p-4 bg-yellow-50 rounded-xl'>
-                <View className='bg-yellow-500 w-8 h-8 rounded-full items-center justify-center mr-3'>
-                  <Text className='text-white font-bold'>3</Text>
-                </View>
-                <View className='flex-1'>
-                  <Text className='text-lg font-semibold text-gray-900'>
-                    전문가(전문가)
-                  </Text>
-                  <Text className='text-sm text-gray-600'>4.90 / 5.0</Text>
-                </View>
-                <View className='flex-row items-center'>
-                  <Ionicons name='star' size={20} color='#F59E0B' />
-                </View>
-              </View>
-            </View>
-
-            <TouchableOpacity className='bg-white rounded-2xl p-4 items-center border border-gray-200'>
-              <Text className='text-purple-600 font-semibold'>
-                전체 순위 보기
-              </Text>
-            </TouchableOpacity>
-          </View>
         </ScrollView>
       </View>
     </CustomSafeAreaView>
