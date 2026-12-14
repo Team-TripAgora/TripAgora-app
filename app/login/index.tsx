@@ -2,6 +2,7 @@ import CustomSafeAreaView from '@/components/CustomSafeAreaView';
 import TripAgoraLogo from '@/components/common/TripAgoraLogo';
 import { useAuth } from '@/hooks/useAuth';
 import { useRouter } from 'expo-router';
+import { openBrowserAsync } from 'expo-web-browser';
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 
@@ -38,6 +39,25 @@ const LoginScreen: React.FC = () => {
             카카오로 시작하기
           </Text>
         </TouchableOpacity>
+
+        {/* 약관 동의 안내 */}
+        <Text className='w-4/5 mt-4 text-xs text-gray-500 text-center'>
+          로그인하면{' '}
+          <Text
+            className='underline'
+            onPress={() => openBrowserAsync('https://tripagora.kr/terms.html')}
+          >
+            이용약관
+          </Text>
+          과{' '}
+          <Text
+            className='underline'
+            onPress={() => openBrowserAsync('https://tripagora.kr/privacy.html')}
+          >
+            개인정보처리방침
+          </Text>
+          에 동의하게 됩니다.
+        </Text>
       </View>
     </CustomSafeAreaView>
   );
