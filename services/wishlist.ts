@@ -18,7 +18,7 @@ export const addWishlist = async (id: number) => {
   try {
     const response = await wishlistApi.addWishlist(id);
 
-    if (response && response.code === 200) {
+    if (response && response.code === 201) {
       return true;
     }
 

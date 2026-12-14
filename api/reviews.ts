@@ -28,7 +28,7 @@ const createReview = async (
   rating: number
 ): Promise<ReviewCreateResponse> => {
   const requestData: ReviewCreateRequest = {
-    sessionId,
+    tripId: sessionId,
     content,
     rating,
   };

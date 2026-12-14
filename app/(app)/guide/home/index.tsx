@@ -131,12 +131,12 @@ const GuideHomeScreen: React.FC = () => {
                 {/* 가이드 상품 리스트 */}
                 {displayedSessions.map((session) => (
                   <TouchableOpacity
-                    key={session.sessionId}
+                    key={session.tripId}
                     className='bg-white rounded-2xl mr-3 overflow-hidden shadow-sm border border-gray-100'
                     style={{ width: 180 }}
                     onPress={() =>
                       router.push(
-                        `/guide/session/${session.sessionId}` as any
+                        `/guide/session/${session.tripId}` as any
                       )
                     }
                   >

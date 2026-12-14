@@ -147,7 +147,7 @@ const GuideTripListScreen: React.FC = () => {
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={() => {
-              router.push(`/guide/session/${session.sessionId}` as any);
+              router.push(`/guide/session/${session.tripId}` as any);
             }}
           >
             <View className='p-5'>
@@ -213,7 +213,7 @@ const GuideTripListScreen: React.FC = () => {
           <View className='px-5 pb-5 border-t border-gray-100'>
             <TouchableOpacity
               className='bg-red-500 rounded-xl py-3 flex-row items-center justify-center'
-              onPress={() => handleDeleteSession(session.sessionId)}
+              onPress={() => handleDeleteSession(session.tripId)}
               activeOpacity={0.8}
             >
               <Ionicons name='trash-outline' size={20} color='#fff' />
@@ -264,7 +264,7 @@ const GuideTripListScreen: React.FC = () => {
                   ? `?roomId=${currentSession.roomId}`
                   : '';
                 router.push(
-                  `/guide/session/${currentSession.sessionId.toString()}/session-room/${roomIdParam}` as any
+                  `/guide/session/${currentSession.tripId.toString()}/session-room/${roomIdParam}` as any
                 );
               }}
             >
@@ -406,7 +406,7 @@ const GuideTripListScreen: React.FC = () => {
             <FlatList
               data={filteredSessions}
               renderItem={renderCompletedSessionItem}
-              keyExtractor={(item) => item.sessionId.toString()}
+              keyExtractor={(item) => item.tripId.toString()}
               showsVerticalScrollIndicator={false}
               onEndReached={() => {
                 loadMore(['COMPLETED']);

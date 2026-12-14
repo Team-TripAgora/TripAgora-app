@@ -137,7 +137,7 @@ const TravelerExploreScreen: React.FC = () => {
 
       if (response) {
         setSessions((prev) =>
-          isRefresh ? response.sessions : [...prev, ...response.sessions]
+          isRefresh ? response.trips : [...prev, ...response.trips]
         );
         setPage(pageToLoad + 1);
         setHasNextPage(response.hasNext);
@@ -177,7 +177,7 @@ const TravelerExploreScreen: React.FC = () => {
   // 세션 데이터를 Product 형태로 변환
   const products = useMemo(() => {
     return sessions.map((session) => ({
-      id: session.sessionId.toString(),
+      id: session.tripId.toString(),
       title: session.title,
       date: `${session.startDate} - ${session.endDate}`,
       participants: `${session.currentParticipants}/${session.maxParticipants}명`,

@@ -84,7 +84,7 @@ const useSessionDetailsLogic = (id: string) => {
         setIsParticipating(sessionResponse.isParticipating);
         setHasWrittenReview(sessionResponse.hasWrittenReview ?? false);
         setGuideProfileId(sessionResponse.guideProfileId);
-        setIsMySession(sessionResponse.isMySession);
+        setIsMySession(sessionResponse.isMyTrip);
         setIsInWishlist(sessionResponse.isInWishlist);
         setRoomId(sessionResponse.roomId);
       }

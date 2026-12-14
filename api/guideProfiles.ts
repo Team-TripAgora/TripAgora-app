@@ -49,7 +49,7 @@ const getMyGuideProfile = async (
     },
   };
   const response = await apiClient.get<GuideProfileGetResponse>(
-    '/guide-profiles/my',
+    '/guide-profiles/me',
     {
       params: requestData.params,
     }

@@ -6,7 +6,7 @@ const getPreviousChat = async (
   page: number
 ): Promise<ChatGetPreviousResponse> => {
   const response = await apiClient.get<ChatGetPreviousResponse>(
-    `chat/room/${roomId}/messages`,
+    `/rooms/${roomId}/messages`,
     {
       params: {
         page
