@@ -1,6 +1,6 @@
 export default {
   expo: {
-    owner: 'tripagora',
+    owner: 'trip-agora',
     name: 'Trip Agora',
     slug: 'tripagora',
     version: '1.0.0',
@@ -29,7 +29,7 @@ export default {
     },
     extra: {
       eas: {
-        projectId: '9fc62066-f8cb-435a-bfe0-4fa6d2800e38',
+        projectId: 'a3e70613-104d-41c0-aca8-31d6937156cd',
       },
     },
     plugins: [
