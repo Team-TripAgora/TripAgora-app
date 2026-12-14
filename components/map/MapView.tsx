@@ -10,7 +10,7 @@ import React, {
 import { StyleSheet, Text, View, ViewProps } from 'react-native';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import { buildKakaoMapHtml } from './kakaoMapHtml';
-import { Camera, ClusterMarkerProp, Coord, MapPath } from './types';
+import { Camera, ClusterMarkerProp, Coord, MapPath, Place } from './types';
 
 // 카카오 콘솔에 Web 플랫폼으로 등록된 도메인. JS 키는 이 출처에서만 동작한다.
 const KAKAO_MAP_BASE_URL = 'https://tripagora.kr';
@@ -29,6 +29,8 @@ export interface MapViewRef {
   animateCameraTo: (camera: Camera) => void;
   /** 점이 0~1개면 그 곳(없으면 기본 위치)으로 확대, 2개 이상이면 모두 보이게 맞춘다 */
   fitPoints: (points: Coord[]) => void;
+  /** 카카오 장소 검색 (지도 WebView 안의 JS SDK 로 검색) */
+  searchPlaces: (query: string) => Promise<Place[]>;
 }
 
 export const MapView = forwardRef<MapViewRef, MapViewProps>(
@@ -36,6 +38,10 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
     const webViewRef = useRef<WebView>(null);
     const isReadyRef = useRef(false);
     const pendingRef = useRef<object[]>([]);
+    const searchesRef = useRef(
+      new Map<number, { resolve: (places: Place[]) => void; reject: (e: Error) => void }>()
+    );
+    const searchIdRef = useRef(0);
     const [hasError, setHasError] = useState(false);
 
     // 처음 카메라 위치로만 지도를 만든다 (네이버 initialCamera 와 같은 동작)
@@ -61,6 +67,17 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
         if (coords.length >= 2) send({ type: 'fitPoints', points: coords });
         else send({ type: 'moveTo', ...(coords[0] ?? DEFAULT_FOCUS), zoom: 16 });
       },
+      searchPlaces: (query) =>
+        new Promise((resolve, reject) => {
+          const id = ++searchIdRef.current;
+          searchesRef.current.set(id, { resolve, reject });
+          // 지도가 끝내 안 뜨는 경우를 대비
+          setTimeout(() => {
+            searchesRef.current.get(id)?.reject(new Error('장소 검색 시간 초과'));
+            searchesRef.current.delete(id);
+          }, 10000);
+          send({ type: 'searchPlaces', id, query });
+        }),
     }));
 
     useEffect(() => {
@@ -78,6 +95,11 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
         const pending = pendingRef.current;
         pendingRef.current = [];
         pending.forEach(send);
+      } else if (msg.type === 'searchResult') {
+        const search = searchesRef.current.get(msg.id);
+        searchesRef.current.delete(msg.id);
+        if (msg.error) search?.reject(new Error('장소 검색 실패'));
+        else search?.resolve(msg.places);
       } else if (msg.type === 'markerClick') {
         onMarkerClick?.(msg.identifier);
       } else if (msg.type === 'error') {

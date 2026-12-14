@@ -1,5 +1,4 @@
 import { useLocationPermission } from '@/hooks/useLocationPermission';
-import { fetchKakaoPlaceSearch } from '@/services/search';
 import * as Location from 'expo-location';
 import React, {
   forwardRef,
@@ -32,7 +31,7 @@ interface InteractiveMapViewProps {
   onMarkerClick?: (markerIdentifier: string) => void;
 }
 
-export type InteractiveMapViewRef = MapViewRef;
+export type InteractiveMapViewRef = Omit<MapViewRef, 'searchPlaces'>;
 
 export const InteractiveMapView = memo(
   forwardRef<InteractiveMapViewRef, InteractiveMapViewProps>(
@@ -80,11 +79,9 @@ export const InteractiveMapView = memo(
         }
 
         try {
-          const data = await fetchKakaoPlaceSearch(query);
-          if (data && data.documents.length > 0) {
-            const { place_name, x, y } = data.documents[0];
-            const latitude = parseFloat(y);
-            const longitude = parseFloat(x);
+          const places = (await mapViewRef.current?.searchPlaces(query)) ?? [];
+          if (places.length > 0) {
+            const { name, latitude, longitude } = places[0];
 
             mapViewRef.current?.animateCameraTo({
               latitude,
@@ -94,7 +91,7 @@ export const InteractiveMapView = memo(
 
             // Notify the parent component of the selected place
             if (onPlaceSelect) {
-              onPlaceSelect({ name: place_name, latitude, longitude });
+              onPlaceSelect({ name, latitude, longitude });
             }
           } else {
             Alert.alert('검색 결과 없음', `'${query}'에 대한 결과가 없습니다.`);
@@ -151,6 +148,9 @@ export const InteractiveMapView = memo(
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             onSearch={handleSearch}
+            searchPlaces={(query) =>
+              mapViewRef.current?.searchPlaces(query) ?? Promise.resolve([])
+            }
           />
         </View>
       );

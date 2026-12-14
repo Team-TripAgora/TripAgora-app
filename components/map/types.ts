@@ -20,6 +20,12 @@ export interface ClusterMarkerProp extends Coord {
   captionColor?: string;
 }
 
+/** 장소 검색 결과 */
+export interface Place extends Coord {
+  name: string;
+  address: string;
+}
+
 /** 일정 순서를 잇는 경로 선 */
 export interface MapPath {
   coords: Coord[];
