@@ -1,8 +1,10 @@
 import { WishlistAddResponse, WishlistDeleteResponse, WishlistGetResponse } from "@/types/wishlist";
 import apiClient from "./client";
 
-const getWishlist = async (): Promise<WishlistGetResponse> => {
-  const response = await apiClient.get<WishlistGetResponse>('/wishlist');
+const getWishlist = async (page: number = 0): Promise<WishlistGetResponse> => {
+  const response = await apiClient.get<WishlistGetResponse>('/wishlist', {
+    params: { page },
+  });
   return response.data;
 };
 

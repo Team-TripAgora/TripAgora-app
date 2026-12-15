@@ -9,7 +9,6 @@ import {
   COMPLETED_IDS,
   findTemplate,
   findTrip,
-  findTripByRoom,
   locations,
   ME,
   MockTrip,
@@ -76,6 +75,17 @@ const byStatus = (trips: MockTrip[], statuses?: string[] | string) => {
   return list.length ? trips.filter((t) => list.includes(t.status)) : trips;
 };
 
+// 이어 불러오기를 확인할 수 있게 실제(10개)보다 작게 나눈다
+const PAGE_SIZE = 2;
+const pageOf = <T,>(list: T[], c: InternalAxiosRequestConfig) => {
+  const page = Number(c.params?.page ?? 0);
+  return { items: list.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE), hasNext: (page + 1) * PAGE_SIZE < list.length, page };
+};
+const tripPage = (list: MockTrip[], c: InternalAxiosRequestConfig) => {
+  const { items, hasNext } = pageOf(list, c);
+  return { trips: items.map(summary), hasNext };
+};
+
 type Handler = (m: RegExpMatchArray, config: InternalAxiosRequestConfig) => unknown;
 
 // [method, path 정규식, 응답 data, 응답 code]
@@ -98,22 +108,15 @@ const routes: [string, RegExp, Handler, number?][] = [
   ['patch', /^\/users\/me\/profile-image$/, () => ({ profileImageUrl: ME.profileImageUrl })],
 
   // 여행
-  ['get', /^\/trips\/me$/, (_, c) => ({
-    trips: byStatus(TRIPS.filter((t) => t.guide === 'ME'), c.params?.statuses).map(summary),
-    hasNext: false,
-  })],
-  ['get', /^\/trips\/participating$/, (_, c) => ({
-    trips: byStatus(TRIPS.filter((t) => PARTICIPATING_IDS.includes(t.tripId)), c.params?.statuses).map(summary),
-    hasNext: false,
-  })],
-  ['get', /^\/trips\/completed$/, () => ({
-    trips: TRIPS.filter((t) => COMPLETED_IDS.includes(t.tripId)).map((t) => ({ ...summary(t), hasWrittenReview: t.hasWrittenReview })),
-    hasNext: false,
-  })],
+  ['get', /^\/trips\/me$/, (_, c) => tripPage(byStatus(TRIPS.filter((t) => t.guide === 'ME'), c.params?.statuses), c)],
+  ['get', /^\/trips\/participating$/, (_, c) => tripPage(byStatus(TRIPS.filter((t) => PARTICIPATING_IDS.includes(t.tripId)), c.params?.statuses), c)],
+  ['get', /^\/trips\/completed$/, (_, c) => {
+    const { items, hasNext } = pageOf(TRIPS.filter((t) => COMPLETED_IDS.includes(t.tripId)), c);
+    return { trips: items.map((t) => ({ ...summary(t), hasWrittenReview: t.hasWrittenReview })), hasNext };
+  }],
   ['get', /^\/trips\/search$/, (_, c) => {
     const keyword = (c.params?.keyword ?? '').trim();
-    const trips = TRIPS.filter((t) => t.status === 'RECRUITING' && (!keyword || t.title.includes(keyword)));
-    return { trips: trips.map(summary), hasNext: false };
+    return tripPage(TRIPS.filter((t) => t.status === 'RECRUITING' && (!keyword || t.title.includes(keyword))), c);
   }],
   ['get', /^\/trips\/(\d+)$/, (m) => tripDetail(findTrip(+m[1]))],
   ['get', /^\/trips\/(\d+)\/itineraries$/, (m) => {
@@ -124,10 +127,13 @@ const routes: [string, RegExp, Handler, number?][] = [
   ['post', /^\/participation\/trips\/(\d+)$/, (m) => ({ participationId: 1, tripId: +m[1], currentParticipants: findTrip(+m[1]).currentParticipants + 1 }), 201],
 
   // 여행 계획
-  ['get', /^\/templates\/me$/, () => ({
-    templates: TEMPLATES.map((t) => ({ templateId: t.templateId, title: t.title, firstImageUrl: t.imageUrls[0] ?? '', regionIds: t.regionIds })),
-    hasNext: false,
-  })],
+  ['get', /^\/templates\/me$/, (_, c) => {
+    const { items, hasNext } = pageOf(TEMPLATES, c);
+    return {
+      templates: items.map((t) => ({ templateId: t.templateId, title: t.title, firstImageUrl: t.imageUrls[0] ?? '', regionIds: t.regionIds })),
+      hasNext,
+    };
+  }],
   ['get', /^\/templates\/(\d+)$/, (m) => {
     const { itineraries, templateId, ...detail } = findTemplate(+m[1]);
     return detail;
@@ -139,7 +145,7 @@ const routes: [string, RegExp, Handler, number?][] = [
   }, 201],
 
   // 가이드 프로필
-  ['get', /^\/guide-profiles\/(me|\d+)$/, (m) => {
+  ['get', /^\/guide-profiles\/(me|\d+)$/, (m, c) => {
     const other = m[1] !== 'me' && +m[1] !== ME.guideProfileId;
     return {
       nickname: other ? OTHER_GUIDE.nickname : ME.nickname,
@@ -151,7 +157,7 @@ const routes: [string, RegExp, Handler, number?][] = [
         { type: 'INSTAGRAM', url: 'https://instagram.com/' },
         { type: 'YOUTUBE', url: 'https://youtube.com/' },
       ],
-      trips: { trips: TRIPS.filter((t) => (t.guide === 'ME') !== other).map(summary), hasNext: false },
+      trips: tripPage(TRIPS.filter((t) => (t.guide === 'ME') !== other), c),
     };
   }],
 
@@ -169,19 +175,22 @@ const routes: [string, RegExp, Handler, number?][] = [
     messages: chatMessages(+m[1], await myId(), role).reverse(),
     hasNext: false,
   })],
-  ['get', /^\/rooms\/(\d+)\/notices$/, () => ({
-    notices: NOTICES.map(({ content, ...n }) => n),
-    totalPages: 1,
-    currentPage: 0,
-    totalElements: NOTICES.length,
-  })],
+  ['get', /^\/rooms\/(\d+)\/notices$/, (_, c) => {
+    const { items, page } = pageOf(NOTICES, c);
+    return {
+      notices: items.map(({ content, ...n }) => n),
+      totalPages: Math.ceil(NOTICES.length / PAGE_SIZE),
+      currentPage: page,
+      totalElements: NOTICES.length,
+    };
+  }],
   ['get', /^\/rooms\/(\d+)\/notices\/(\d+)$/, (m) => NOTICES.find((n) => n.noticeId === +m[2]) ?? NOTICES[0]],
   ['post', /^\/rooms\/(\d+)\/notices$/, () => NOTICES[0], 201],
   ['patch', /^\/rooms\/(\d+)\/notices\/(\d+)$/, () => NOTICES[0]],
   ['get', /^\/rooms\/(\d+)\/locations$/, async () => locations(await myId())],
 
   // 위시리스트
-  ['get', /^\/wishlist$/, () => ({ trips: TRIPS.filter((t) => WISHLIST_IDS.includes(t.tripId)).map(summary), hasNext: false })],
+  ['get', /^\/wishlist$/, (_, c) => tripPage(TRIPS.filter((t) => WISHLIST_IDS.includes(t.tripId)), c)],
   ['post', /^\/wishlist\/(\d+)$/, () => ({}), 201],
 ];
 

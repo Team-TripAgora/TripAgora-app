@@ -108,6 +108,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
 
         if (data) {
           setGuideProfile(data);
+          setTripsPage(0);
         } else {
           setProfileError('가이드 프로필을 불러올 수 없습니다.');
         }
@@ -247,6 +248,39 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
   const recruitingSessions = useMemo(() => {
     return guideProfile?.trips?.trips || [];
   }, [guideProfile]);
+
+  // 모집 중인 여행은 프로필 응답에 10개씩 담겨 오므로, 다음 페이지는 프로필을 다시 받아 여행만 이어 붙인다
+  const [tripsPage, setTripsPage] = useState(0);
+  const [isLoadingMoreTrips, setIsLoadingMoreTrips] = useState(false);
+  const handleLoadMoreTrips = async () => {
+    const targetId = guideProfileId;
+    if (isLoadingMoreTrips || (!isOwnProfile && !targetId)) return;
+    setIsLoadingMoreTrips(true);
+    try {
+      const nextPage = tripsPage + 1;
+      const data = isOwnProfile
+        ? await getMyGuideProfile(nextPage)
+        : await getGuideProfile(targetId!, nextPage);
+      if (data) {
+        setGuideProfile((prev) =>
+          prev
+            ? {
+                ...prev,
+                trips: {
+                  trips: [...prev.trips.trips, ...data.trips.trips],
+                  hasNext: data.trips.hasNext,
+                },
+              }
+            : prev
+        );
+        setTripsPage(nextPage);
+      }
+    } catch (error) {
+      console.error('모집 중인 여행 추가 조회 실패:', error);
+    } finally {
+      setIsLoadingMoreTrips(false);
+    }
+  };
 
   // bio 편집 시작
   const handleStartEditBio = () => {
@@ -895,6 +929,17 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
                     </View>
                   </TouchableOpacity>
                 ))}
+                {guideProfile?.trips?.hasNext && (
+                  <TouchableOpacity
+                    className='py-3 items-center'
+                    onPress={handleLoadMoreTrips}
+                    disabled={isLoadingMoreTrips}
+                  >
+                    <Text className='text-sm text-gray-500'>
+                      {isLoadingMoreTrips ? '불러오는 중...' : '더보기'}
+                    </Text>
+                  </TouchableOpacity>
+                )}
               </View>
             ) : (
               <View className='bg-white rounded-2xl p-6 items-center justify-center shadow-sm'>

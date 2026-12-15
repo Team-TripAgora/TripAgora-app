@@ -9,6 +9,7 @@ import {
 } from '@/services/notices';
 import { NoticeInfo } from '@/types/notices';
 import { Ionicons } from '@expo/vector-icons';
+import { usePaginatedList } from '@/hooks/usePaginatedList';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -52,9 +53,6 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
   const [announcementTitle, setAnnouncementTitle] = useState('');
   const [announcement, setAnnouncement] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [notices, setNotices] = useState<NoticeInfo[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [expandedNoticeId, setExpandedNoticeId] = useState<number | null>(null);
   const [noticeDetails, setNoticeDetails] = useState<Record<number, string>>(
     {}
@@ -64,24 +62,31 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
   const [isUpdating, setIsUpdating] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // 공지 목록 조회
-  const fetchNotices = useCallback(async () => {
-    if (!effectiveRoomId) return;
+  // 공지 목록 조회 (10개씩, 아래 '이전 공지 더보기' 로 이어서 불러옴)
+  const noticeFetcher = useCallback(
+    async (page: number) => {
+      if (!effectiveRoomId) return null;
+      const data = await getNoticeList(effectiveRoomId, page);
+      if (!data) return null;
+      return {
+        data: data.notices,
+        hasNext: data.currentPage + 1 < data.totalPages,
+      };
+    },
+    [effectiveRoomId]
+  );
+  const {
+    items: notices,
+    isLoading: isListLoading,
+    isLoaded,
+    error: listError,
+    hasNextPage,
+    loadMore,
+    refetch: fetchNotices,
+  } = usePaginatedList<NoticeInfo, []>(noticeFetcher);
+  const isLoading = !isLoaded || (isListLoading && notices.length === 0);
+  const error = listError ? '공지 목록을 불러오는데 실패했습니다.' : null;
 
-    try {
-      setIsLoading(true);
-      setError(null);
-      const data = await getNoticeList(effectiveRoomId, 0);
-      setNotices(data?.notices || []);
-    } catch (err) {
-      console.error('공지 목록 조회 에러:', err);
-      setError('공지 목록을 불러오는데 실패했습니다.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [effectiveRoomId]);
-
-  // 컴포넌트 마운트 시 공지 목록 조회
   useEffect(() => {
     fetchNotices();
   }, [fetchNotices]);
@@ -425,7 +430,7 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
                   <Text className='text-[16px] text-[#EF4444] mb-[16px] text-center'>{error}</Text>
                   <TouchableOpacity
                     className='bg-primary px-[20px] py-[10px] rounded-[8px]'
-                    onPress={fetchNotices}
+                    onPress={() => fetchNotices()}
                   >
                     <Text className='text-white text-[14px] font-bold'>다시 시도</Text>
                   </TouchableOpacity>
@@ -528,6 +533,17 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
                     )}
                   </View>
                 ))
+              )}
+              {!isLoading && !error && hasNextPage && (
+                <TouchableOpacity
+                  className='py-[12px] items-center'
+                  onPress={() => loadMore()}
+                  disabled={isListLoading}
+                >
+                  <Text className='text-[14px] text-[#6B7280]'>
+                    {isListLoading ? '불러오는 중...' : '이전 공지 더보기'}
+                  </Text>
+                </TouchableOpacity>
               )}
             </View>
           </ScrollView>

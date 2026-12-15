@@ -4,6 +4,7 @@ import SearchWithAutoComplete from '@/components/search-bar/SearchWithAutoComple
 import TravelerProductList from '@/components/traveler/explore/TravelerProductList';
 import { REGION_DATA, REGION_ID_TO_NAME_MAP } from '@/constants/Regions';
 import { INTEREST_TAGS } from '@/constants/Tags';
+import { usePaginatedList } from '@/hooks/usePaginatedList';
 import { searchSessions } from '@/services/sessions';
 import { SessionInfo } from '@/types/sessions';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -12,7 +13,6 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from 'react';
 import {
@@ -34,11 +34,6 @@ const TravelerExploreScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [submittedQuery, setSubmittedQuery] = useState<string>('');
-  const [sessions, setSessions] = useState<SessionInfo[]>([]);
-  const [page, setPage] = useState(0);
-  const [hasNextPage, setHasNextPage] = useState(true);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
 
   // 필터 상태
   const [searchStartDate, setSearchStartDate] = useState<Date | undefined>(
@@ -58,28 +53,6 @@ const TravelerExploreScreen: React.FC = () => {
     'start'
   );
 
-  // useRef를 사용하여 의존성 배열로 인한 무한 루프를 방지합니다.
-  const stateRef = useRef({
-    isLoading,
-    hasNextPage,
-    page,
-    submittedQuery,
-    searchStartDate,
-    searchEndDate,
-    selectedRegionIds,
-    selectedTagIds,
-  });
-  stateRef.current = {
-    isLoading,
-    hasNextPage,
-    page,
-    submittedQuery,
-    searchStartDate,
-    searchEndDate,
-    selectedRegionIds,
-    selectedTagIds,
-  };
-
   // 날짜를 yyyy-MM-dd 형식으로 변환 (API용)
   const formatDateForAPI = (date: Date): string => {
     const year = date.getFullYear();
@@ -95,84 +68,27 @@ const TravelerExploreScreen: React.FC = () => {
     return `${month}월 ${day}일`;
   };
 
-  // 세션 검색/조회 함수
-  const fetchSessions = useCallback(async (isRefresh: boolean) => {
-    const pageToLoad = isRefresh ? 0 : stateRef.current.page;
-    const keyword = stateRef.current.submittedQuery.trim() || undefined;
-    const startDate = stateRef.current.searchStartDate
-      ? formatDateForAPI(stateRef.current.searchStartDate)
-      : undefined;
-    const endDate = stateRef.current.searchEndDate
-      ? formatDateForAPI(stateRef.current.searchEndDate)
-      : undefined;
-    const regionIds =
-      stateRef.current.selectedRegionIds.length > 0
-        ? stateRef.current.selectedRegionIds
-        : undefined;
-    const tagIds =
-      stateRef.current.selectedTagIds.length > 0
-        ? stateRef.current.selectedTagIds
-        : undefined;
-
-    // ref를 통해 최신 상태를 확인합니다.
-    if (
-      stateRef.current.isLoading ||
-      (!isRefresh && !stateRef.current.hasNextPage)
-    ) {
-      return;
-    }
-
-    setIsLoading(true);
-    setError(null);
-
-    try {
+  // 검색어·필터가 바뀌면 fetcher 가 바뀌고, 그때 첫 페이지부터 다시 불러온다
+  const fetcher = useCallback(
+    async (page: number) => {
       const response = await searchSessions(
-        keyword,
-        startDate,
-        endDate,
-        regionIds,
-        tagIds,
-        pageToLoad
+        submittedQuery.trim() || undefined,
+        searchStartDate ? formatDateForAPI(searchStartDate) : undefined,
+        searchEndDate ? formatDateForAPI(searchEndDate) : undefined,
+        selectedRegionIds.length > 0 ? selectedRegionIds : undefined,
+        selectedTagIds.length > 0 ? selectedTagIds : undefined,
+        page
       );
+      return response ? { data: response.trips, hasNext: response.hasNext } : null;
+    },
+    [submittedQuery, searchStartDate, searchEndDate, selectedRegionIds, selectedTagIds]
+  );
+  const { items: sessions, isLoading, error, loadMore, refetch } =
+    usePaginatedList<SessionInfo, []>(fetcher);
 
-      if (response) {
-        setSessions((prev) =>
-          isRefresh ? response.trips : [...prev, ...response.trips]
-        );
-        setPage(pageToLoad + 1);
-        setHasNextPage(response.hasNext);
-      } else {
-        setHasNextPage(false);
-      }
-    } catch (err) {
-      setError(err as Error);
-      console.error('세션 검색 에러:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  const loadMore = useCallback(() => {
-    if (stateRef.current.hasNextPage && !stateRef.current.isLoading) {
-      fetchSessions(false);
-    }
-  }, [fetchSessions]);
-
-  const refetch = useCallback(() => {
-    fetchSessions(true);
-  }, [fetchSessions]);
-
-  // 검색어 및 필터 변경 시 검색 실행
   useEffect(() => {
-    fetchSessions(true);
-  }, [
-    submittedQuery,
-    searchStartDate,
-    searchEndDate,
-    selectedRegionIds,
-    selectedTagIds,
-    fetchSessions,
-  ]);
+    refetch();
+  }, [refetch]);
 
   // 세션 데이터를 Product 형태로 변환
   const products = useMemo(() => {
