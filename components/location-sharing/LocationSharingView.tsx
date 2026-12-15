@@ -21,7 +21,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ScreenHeader from '@/components/common/ScreenHeader';
 
 interface LocationSharingProps {
   myLocation?: UserLocation;
@@ -49,7 +49,6 @@ const LocationSharingView = forwardRef<
   LocationSharingProps
 >(({ myLocation, locations, user, onPressBack }, ref) => {
   const interactiveMapViewRef = useRef<InteractiveMapViewRef>(null);
-  const insets = useSafeAreaInsets();
   const router = useRouter();
 
   useImperativeHandle(ref, () => ({
@@ -134,13 +133,7 @@ const LocationSharingView = forwardRef<
   return (
     <View className='flex-1 bg-white'>
       {/* 상단 바 */}
-      <View className='flex-row items-center justify-between px-[20px] pb-[12px] border-b-[1px] border-b-[#E5E7EB] bg-white' style={{ paddingTop: insets.top - 8 }}>
-        <TouchableOpacity className='w-[40px] h-[40px] rounded-[20px] items-center justify-center' onPress={handlePressBack}>
-          <Ionicons name='arrow-back' size={24} color='#000' />
-        </TouchableOpacity>
-        <Text className='flex-1 text-[18px] font-bold text-[#111827] text-center mx-[12px]'>일행 위치 확인</Text>
-        <View className='w-[40px]' />
-      </View>
+      <ScreenHeader title='일행 위치 확인' onBack={handlePressBack} />
 
       <ScrollView
         contentContainerClassName='pt-0 pb-[20px]'

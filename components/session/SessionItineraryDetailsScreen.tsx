@@ -8,7 +8,7 @@ import { useSessionDetails } from '@/hooks/sessions/useSessionDetails';
 import { SessionItinerary } from '@/types/sessions';
 import { Ionicons } from '@expo/vector-icons';
 import { toItineraryMarkers } from '@/components/map/itineraryMarkers';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import React, {
   useCallback,
   useEffect,
@@ -22,6 +22,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import ScreenHeader from '@/components/common/ScreenHeader';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /**
@@ -29,7 +30,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
  * SessionDetailsProvider로 감싸져 있어야 합니다.
  */
 export const SessionItineraryDetailsContent: React.FC = () => {
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const { itineraries, isLoading, refetch } = useSessionDetails();
 
@@ -111,16 +111,7 @@ export const SessionItineraryDetailsContent: React.FC = () => {
 
   return (
     <CustomSafeAreaView style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
-      <View className='flex-row items-center justify-between px-[20px] py-[16px] border-b-[1px] border-b-[#E5E7EB] bg-white'>
-        <TouchableOpacity
-          className='w-[40px] h-[40px] rounded-[20px] items-center justify-center bg-[rgba(0,0,0,0.05)]'
-          onPress={() => router.back()}
-        >
-          <Ionicons name='arrow-back' size={24} color='#000' />
-        </TouchableOpacity>
-        <Text className='text-[18px] font-bold text-[#111827]'>일정 상세보기</Text>
-        <View className='w-[40px]' />
-      </View>
+      <ScreenHeader title='일정 상세보기' />
 
       <ScrollView
         contentContainerClassName='grow'

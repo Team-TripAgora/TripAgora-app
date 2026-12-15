@@ -20,6 +20,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import ScreenHeader from '@/components/common/ScreenHeader';
 
 const StartRecruitmentContent: React.FC = () => {
   const router = useRouter();
@@ -176,23 +177,12 @@ const StartRecruitmentContent: React.FC = () => {
 
   return (
     <View className='flex-1 bg-white'>
+      <ScreenHeader title='모집 시작하기' />
       <ScrollView
         className='flex-1'
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: bottomActionPadding + 90 }}
       >
-        {/* 상단 네비게이션 */}
-        <View className='pt-6 pb-3 px-5 flex-row items-center justify-between border-b border-[#E9E9E9]'>
-          <TouchableOpacity
-            className='w-10 h-10 rounded-full bg-white/90 items-center justify-center'
-            onPress={() => router.back()}
-          >
-            <Ionicons name='arrow-back' size={24} color='#000' />
-          </TouchableOpacity>
-          <Text className='text-lg font-bold text-black'>모집 시작하기</Text>
-          <View className='w-10' />
-        </View>
-
         {/* 메인 제목 */}
         <View className='px-5 mb-5 pt-5'>
           <Text className='text-xl font-bold text-[#5B67F5]'>

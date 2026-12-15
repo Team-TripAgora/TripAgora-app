@@ -32,6 +32,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import ScreenHeader from '@/components/common/ScreenHeader';
 
 interface GuideProfileScreenProps {
   guideProfileId?: number;
@@ -648,18 +649,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
       <View className='flex-1 bg-gray-50' style={{ paddingTop: insets.top }}>
         {/* 헤더 */}
         {showBackButton && (
-          <View className='bg-white px-5 py-4 flex-row items-center border-b border-gray-200'>
-            <TouchableOpacity
-              onPress={() => router.back()}
-              className='mr-3'
-              activeOpacity={0.7}
-            >
-              <Ionicons name='arrow-back' size={24} color='#1F2937' />
-            </TouchableOpacity>
-            <Text className='text-xl font-bold text-gray-900 flex-1'>
-              가이드 프로필
-            </Text>
-          </View>
+          <ScreenHeader title='가이드 프로필' />
         )}
 
         <ScrollView

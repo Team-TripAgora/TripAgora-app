@@ -21,6 +21,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import ScreenHeader from '@/components/common/ScreenHeader';
 
 // Enable LayoutAnimation for Android
 if (
@@ -179,21 +180,7 @@ const EditTemplateItineraryScreen: React.FC = () => {
       >
         <View className='flex-1 bg-white'>
           {!isMapExpanded && (
-            <View className='flex-row items-center justify-between px-[20px] pt-[12px] pb-[10px] border-b-[1px] border-b-[#E9E9E9]'>
-              <TouchableOpacity
-                className='mr-[10px]'
-                onPress={() => router.back()}
-              >
-                <Ionicons name='arrow-back' size={24} color='#000' />
-              </TouchableOpacity>
-              <Text className='text-[20px] font-bold'>일정 수정</Text>
-              <TouchableOpacity
-                className='ml-[10px]'
-                onPress={handleEditSchedule}
-              >
-                <Text className='text-[18px] font-bold text-primary'>저장</Text>
-              </TouchableOpacity>
-            </View>
+            <ScreenHeader title='일정 수정' actionText='저장' onAction={handleEditSchedule} />
           )}
 
           <View

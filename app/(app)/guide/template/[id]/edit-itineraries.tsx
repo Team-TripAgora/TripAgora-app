@@ -23,7 +23,6 @@ import React, {
   useState,
 } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   ScrollView,
   Text,
@@ -33,6 +32,7 @@ import {
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import ScreenHeader from '@/components/common/ScreenHeader';
 
 /**
  * 여행 템플릿의 상세 일정 목록을 편집하는 화면입니다.
@@ -341,27 +341,13 @@ const EditTemplateItinerariesScreen: React.FC = () => {
   return (
     <CustomSafeAreaView style={{ paddingBottom: insets.bottom }}>
       <View>
-        <View className='flex-row items-center justify-between px-[20px] pt-[12px] pb-[10px] bg-white border-b-[1px] border-b-[#E9E9E9]'>
-          <TouchableOpacity
-            className='mr-[10px]'
-            onPress={() => router.back()}
-            disabled={isSaving}
-          >
-            <Ionicons name='arrow-back' size={24} color='#000' />
-          </TouchableOpacity>
-          <Text className='text-[18px] font-bold text-[#111827]'>여행 일정 편집하기</Text>
-          <TouchableOpacity
-            className='ml-[10px]'
-            onPress={handleSave}
-            disabled={isSaving}
-          >
-            {isSaving ? (
-              <ActivityIndicator color='#5B67F5' />
-            ) : (
-              <Text className='text-[18px] font-bold text-primary'>저장</Text>
-            )}
-          </TouchableOpacity>
-        </View>
+        <ScreenHeader
+          title='여행 일정 편집하기'
+          actionText='저장'
+          onAction={handleSave}
+          actionLoading={isSaving}
+          disabled={isSaving}
+        />
 
         {/* 선택된 날짜(day)에 해당하는 일정을 표시합니다. */}
         {/* 데이터가 없는 경우를 대비해 '|| []'를 추가하여 안정성을 높입니다. */}

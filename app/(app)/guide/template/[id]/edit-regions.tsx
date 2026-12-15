@@ -16,6 +16,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import ScreenHeader from '@/components/common/ScreenHeader';
 import Toast from 'react-native-toast-message';
 
 /**
@@ -88,18 +89,7 @@ const EditTemplateRegionsScreen: React.FC = () => {
     <CustomSafeAreaView>
       <View className='flex-1 bg-white'>
         {/* Top bar */}
-        <View className='pt-6 pb-3 px-5 flex-row items-center justify-between border-b border-[#E9E9E9]'>
-          <TouchableOpacity
-            className='w-10 h-10 rounded-full bg-white/90 items-center justify-center'
-            onPress={() => router.back()}
-            accessibilityRole='button'
-            accessibilityLabel='뒤로가기'
-          >
-            <Ionicons name='arrow-back' size={24} color='#000' />
-          </TouchableOpacity>
-          <Text className='text-lg font-bold text-black'>지역 선택</Text>
-          <View className='w-10' />
-        </View>
+        <ScreenHeader title='지역 선택' />
 
         {/* 선택된 태그 표시 */}
         <View className='flex-row flex-wrap px-5 py-3 gap-2 border-b border-[#E9E9E9]'>

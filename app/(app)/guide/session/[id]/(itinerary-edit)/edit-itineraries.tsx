@@ -19,7 +19,6 @@ import React, {
   useState,
 } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   ScrollView,
   Text,
@@ -28,6 +27,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import ScreenHeader from '@/components/common/ScreenHeader';
 
 const EditSessionItinerariesScreen: React.FC = () => {
   const router = useRouter();
@@ -318,27 +318,13 @@ const EditSessionItinerariesScreen: React.FC = () => {
   return (
     <CustomSafeAreaView style={{ paddingBottom: insets.bottom }}>
       <View>
-        <View className='flex-row items-center justify-between px-[20px] pt-[12px] pb-[10px] bg-white border-b-[1px] border-b-[#E9E9E9]'>
-          <TouchableOpacity
-            className='mr-[10px]'
-            onPress={() => router.back()}
-            disabled={isSaving}
-          >
-            <Ionicons name='arrow-back' size={24} color='#000' />
-          </TouchableOpacity>
-          <Text className='text-[18px] font-bold text-[#111827]'>여행 일정 편집하기</Text>
-          <TouchableOpacity
-            className='ml-[10px]'
-            onPress={handleSave}
-            disabled={isSaving}
-          >
-            {isSaving ? (
-              <ActivityIndicator color='#5B67F5' />
-            ) : (
-              <Text className='text-[18px] font-bold text-primary'>저장</Text>
-            )}
-          </TouchableOpacity>
-        </View>
+        <ScreenHeader
+          title='여행 일정 편집하기'
+          actionText='저장'
+          onAction={handleSave}
+          actionLoading={isSaving}
+          disabled={isSaving}
+        />
 
         <GuideItineraryList
           itineraries={itineraries[day] || []}

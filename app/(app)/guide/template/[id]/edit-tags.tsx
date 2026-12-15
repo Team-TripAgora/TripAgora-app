@@ -1,6 +1,5 @@
-import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import CustomSafeAreaView from '@/components/CustomSafeAreaView';
 import InterestSelector from '@/components/common/InterestSelector';
@@ -9,6 +8,7 @@ import { useTemplateDetails } from '@/hooks/templates/useTemplateDetails';
 import { setTemplateTags } from '@/services/templates';
 import { router, useLocalSearchParams } from 'expo-router';
 import Toast from 'react-native-toast-message';
+import ScreenHeader from '@/components/common/ScreenHeader';
 
 /**
  * 여행 템플릿에 적용될 태그를 선택하고 편집하는 화면입니다.
@@ -43,18 +43,7 @@ const EditTemplateTagsScreen: React.FC = () => {
     <CustomSafeAreaView>
       <View className='flex-1 bg-white'>
         {/* 상단 네비게이션 */}
-        <View className='pt-6 pb-3 px-5 flex-row items-center justify-between border-b border-[#E9E9E9]'>
-          <TouchableOpacity
-            className='w-10 h-10 rounded-full bg-white/90 items-center justify-center'
-            onPress={() => router.back()}
-            accessibilityRole='button'
-            accessibilityLabel='뒤로가기'
-          >
-            <Ionicons name='arrow-back' size={24} color='#000' />
-          </TouchableOpacity>
-          <Text className='text-lg font-bold text-black'>태그 설정</Text>
-          <View className='w-10' />
-        </View>
+        <ScreenHeader title='태그 설정' />
 
         {/* 안내 텍스트 */}
         <View className='items-center mb-5 pt-10'>

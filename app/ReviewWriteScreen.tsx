@@ -17,8 +17,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import ScreenHeader from '@/components/common/ScreenHeader';
 
 /**
  * 리뷰 작성 화면입니다.
@@ -26,7 +26,6 @@ import Toast from 'react-native-toast-message';
  */
 const ReviewWriteScreen: React.FC = () => {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const { sessionId } = useLocalSearchParams<{ sessionId: string }>();
   const { user } = useAuth();
 
@@ -199,27 +198,7 @@ const ReviewWriteScreen: React.FC = () => {
       <CustomKeyboardAvoidingView>
         <View className='flex-1 bg-white'>
           {/* 상단 네비게이션 바 */}
-          <View
-            className='flex-row justify-between items-center px-[20px]' style={{
-                paddingTop: insets.top + 4,
-                paddingBottom: 12,
-                backgroundColor: '#FFFFFF',
-                borderBottomWidth: 1,
-                borderBottomColor: '#E5E7EB',
-                zIndex: 5,
-              }}
-          >
-            <TouchableOpacity
-              className='w-[40px] h-[40px] rounded-[20px] bg-[rgba(255,255,255,0.9)] items-center justify-center'
-              onPress={() => router.back()}
-            >
-              <Ionicons name='arrow-back' size={24} color='#000' />
-            </TouchableOpacity>
-            <Text className='text-[20px] font-bold text-black flex-1 text-center mx-[20px]'>
-              {hasWrittenReview ? '리뷰 수정' : '리뷰 남기기'}
-            </Text>
-            <View className='w-[40px]' />
-          </View>
+          <ScreenHeader title={hasWrittenReview ? '리뷰 수정' : '리뷰 남기기'} />
 
           <ScrollView
             className='flex-1'

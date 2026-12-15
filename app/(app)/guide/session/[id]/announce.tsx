@@ -10,7 +10,7 @@ import {
 import { NoticeInfo } from '@/types/notices';
 import { Ionicons } from '@expo/vector-icons';
 import { usePaginatedList } from '@/hooks/usePaginatedList';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
@@ -20,8 +20,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import ScreenHeader from '@/components/common/ScreenHeader';
 
 interface AnnounceScreenProps {
   userType?: 'guide' | 'traveler';
@@ -35,8 +35,6 @@ interface AnnounceScreenProps {
 const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
   userType = 'guide',
 }) => {
-  const router = useRouter();
-  const insets = useSafeAreaInsets();
   const { id, roomId } = useLocalSearchParams<{
     id: string;
     roomId?: string;
@@ -321,17 +319,7 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
     <CustomSafeAreaView>
       <CustomKeyboardAvoidingView>
         <View className='flex-1 bg-white'>
-          {/* 상단 네비게이션 바 */}
-          <View className='absolute left-0 right-0 flex-row justify-between items-center px-[20px] z-[10]' style={{ paddingTop: insets.top + 10 }}>
-            <TouchableOpacity
-              className='w-[40px] h-[40px] rounded-[20px] bg-[rgba(255,255,255,0.9)] items-center justify-center'
-              onPress={() => router.back()}
-            >
-              <Ionicons name='arrow-back' size={24} color='#000' />
-            </TouchableOpacity>
-            <Text className='text-[20px] font-bold text-black flex-1 text-center mx-[20px]'>일행에게 공지하기</Text>
-            <View className='w-[40px]' />
-          </View>
+          <ScreenHeader title='일행에게 공지하기' />
 
           <ScrollView
             className='flex-1'
@@ -340,7 +328,7 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
           >
             {/* 공지 작성 영역 - 가이드만 표시 */}
             {!isTraveler && (
-              <View className='px-[20px] pt-[100px] pb-[20px] border-b-[8px] border-b-[#F4F4F4]'>
+              <View className='px-[20px] pt-[20px] pb-[20px] border-b-[8px] border-b-[#F4F4F4]'>
                 {/* 제목 입력 */}
                 <View className='bg-white rounded-[12px] border-[1px] border-[#E5E5E5] px-[16px] py-[12px] mb-[12px] relative min-h-[48px]'>
                   <TextInput
@@ -417,7 +405,7 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
 
             {/* 공지 목록 */}
             <View
-              className={isTraveler ? 'px-[20px] pt-[100px] pb-[40px]' : 'px-[20px] pt-[20px] pb-[40px]'}
+              className={'px-[20px] pt-[20px] pb-[40px]'}
             >
               {isLoading ? (
                 <View className='p-[40px] items-center'>
