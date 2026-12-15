@@ -3,6 +3,7 @@ import React from 'react';
 import { Platform, Pressable, View } from 'react-native';
 
 import TabBarBackground from '@/components/ui/TabBarBackground';
+import { resetTabOnBlur } from '@/lib/resetTabOnBlur';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
 
@@ -26,6 +27,8 @@ const GuideTabLayout: React.FC = () => {
   ];
   return (
     <Tabs
+      // 다른 탭으로 나가면 이 탭은 첫 화면으로 돌아간다
+      screenListeners={resetTabOnBlur}
       screenOptions={{
         tabBarActiveTintColor: Colors['light'].tint,
         tabBarInactiveTintColor: Colors['light'].tabIconDefault,
