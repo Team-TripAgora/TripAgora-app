@@ -30,18 +30,15 @@ const MyTagsScreen: React.FC = () => {
       {/* 상단 네비게이션 */}
       <ScreenHeader title='관심사 설정' />
 
-      <View className='flex-1 pt-6'>
+      <View className='flex-1'>
         <InterestSelector
           header={
             <>
-              <Text className='text-2xl text-black text-left w-4/5 mb-1'>
-                좋아하는 컨텐츠
+              <Text className='text-[22px] font-bold text-gray-900 leading-[30px]'>
+                좋아하는 컨텐츠나{'\n'}분위기를 골라 주세요
               </Text>
-              <Text className='text-2xl text-black text-left w-4/5 mb-10'>
-                또는 분위기를 선택해 주세요.
-              </Text>
-              <Text className='text-base text-darkgray text-left w-4/5 mb-8'>
-                (최소 3개)
+              <Text className='text-[14px] text-gray-500 mt-2 mb-6'>
+                3개 이상 선택해 주세요
               </Text>
             </>
           }

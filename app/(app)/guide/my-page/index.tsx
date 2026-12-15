@@ -4,7 +4,7 @@ import React from 'react';
 
 const GuideMyPageScreen: React.FC = () => {
   return (
-    <CustomSafeAreaView>
+    <CustomSafeAreaView style={{ backgroundColor: '#F9FAFB' }}>
       <MyPageScreen />
     </CustomSafeAreaView>
   );

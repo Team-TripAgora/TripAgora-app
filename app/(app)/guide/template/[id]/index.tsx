@@ -13,8 +13,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -68,7 +68,6 @@ const ProductDetailScreen: React.FC = () => {
 
   // 이미지 캐러셀 상태
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [scrollViewRef, setScrollViewRef] = useState<ScrollView | null>(null);
   const screenWidth = Dimensions.get('window').width;
 
   // Local title and description
@@ -125,22 +124,6 @@ const ProductDetailScreen: React.FC = () => {
     setCurrentImageIndex(index);
   };
 
-  // 좌우 스와이프 제스처로 이미지 전환
-  const goToNextImage = () => {
-    if (imageUrls.length <= 1) return;
-    const nextIndex = (currentImageIndex + 1) % imageUrls.length;
-    scrollViewRef?.scrollTo({ x: nextIndex * screenWidth, animated: true });
-    setCurrentImageIndex(nextIndex);
-  };
-
-  const goToPreviousImage = () => {
-    if (imageUrls.length <= 1) return;
-    const prevIndex =
-      currentImageIndex === 0 ? imageUrls.length - 1 : currentImageIndex - 1;
-    scrollViewRef?.scrollTo({ x: prevIndex * screenWidth, animated: true });
-    setCurrentImageIndex(prevIndex);
-  };
-
   // 이미지 뷰어 열기
   const openImageViewer = (index: number) => {
     setSelectedImageIndex(index);
@@ -171,6 +154,20 @@ const ProductDetailScreen: React.FC = () => {
 
   const _id: number = +id;
 
+  const titleInputRef = useRef<TextInput>(null);
+  const [isTitleFocused, setIsTitleFocused] = useState(false);
+  // 저장이 끝난 칸에 2초 동안 초록 '저장됨' 을 보여 준다 (토스트 대신 그 자리에서)
+  const [savedField, setSavedField] = useState<'title' | 'content' | null>(null);
+  const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flashSaved = (field: 'title' | 'content') => {
+    if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+    setSavedField(field);
+    savedTimerRef.current = setTimeout(() => setSavedField(null), 2000);
+  };
+  useEffect(() => () => {
+    if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+  }, []);
+
   const showErrorToast = (error: unknown) => {
     const message =
       error instanceof Error && typeof error.message === 'string'
@@ -184,11 +181,27 @@ const ProductDetailScreen: React.FC = () => {
     });
   };
 
+  const navigation = useNavigation();
+  const saveOnLeaveRef = useRef<() => void>(() => {});
+  saveOnLeaveRef.current = () => {
+    handleEditTitle();
+    handleEditContent();
+  };
+  useEffect(
+    () =>
+      navigation.addListener('beforeRemove', () => saveOnLeaveRef.current()),
+    [navigation]
+  );
+
   /**
    * 템플릿 제목의 편집 모드를 토글하고, 편집 완료 시 서버에 변경사항을 저장합니다.
    */
   const handleEditTitle = async () => {
-    if (localTitle === title) {
+    if (isSavingTitle || localTitle === title) {
+      return;
+    }
+    if (!localTitle.trim()) {
+      setLocalTitle(title);
       return;
     }
 
@@ -196,11 +209,11 @@ const ProductDetailScreen: React.FC = () => {
     try {
       await setTemplateTitle(_id, localTitle);
       setTitle(localTitle);
+      flashSaved('title');
     } catch (error) {
       console.error(error);
       showErrorToast(error);
     } finally {
-      console.log(title, localTitle);
       setIsSavingTitle(false);
     }
   };
@@ -209,7 +222,7 @@ const ProductDetailScreen: React.FC = () => {
    * 템플릿 소개 내용의 편집 모드를 토글하고, 편집 완료 시 서버에 변경사항을 저장합니다.
    */
   const handleEditContent = async () => {
-    if (localContent === content) {
+    if (isSavingContent || localContent === content) {
       return;
     }
 
@@ -217,6 +230,7 @@ const ProductDetailScreen: React.FC = () => {
     try {
       await setTemplateContent(_id, localContent);
       setContent(localContent);
+      flashSaved('content');
     } catch (error) {
       console.error(error);
       showErrorToast(error);
@@ -325,7 +339,6 @@ const ProductDetailScreen: React.FC = () => {
               {imageUrls.length > 0 ? (
                 <>
                   <ScrollView
-                    ref={setScrollViewRef}
                     horizontal
                     pagingEnabled
                     showsHorizontalScrollIndicator={false}
@@ -349,35 +362,14 @@ const ProductDetailScreen: React.FC = () => {
                     ))}
                   </ScrollView>
 
-                  {/* 좌우 네비게이션 버튼 */}
-                  {imageUrls.length > 1 && (
-                    <>
-                      <TouchableOpacity
-                        className='absolute top-[50%] left-[16px] w-[40px] h-[40px] rounded-[20px] bg-[rgba(0,0,0,0.6)] items-center justify-center z-[10]' style={{ transform: [{ translateY: -20 }] }}
-                        onPress={goToPreviousImage}
-                      >
-                        <Ionicons name='chevron-back' size={24} color='#fff' />
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        className='absolute top-[50%] w-[40px] h-[40px] rounded-[20px] bg-[rgba(0,0,0,0.6)] items-center justify-center z-[10] right-[16px]' style={{ left: undefined, transform: [{ translateY: -20 }] }}
-                        onPress={goToNextImage}
-                      >
-                        <Ionicons
-                          name='chevron-forward'
-                          size={24}
-                          color='#fff'
-                        />
-                      </TouchableOpacity>
-                    </>
-                  )}
                 </>
               ) : (
                 <Pressable
                   className='w-[100%] h-[100%] items-center justify-center bg-[#F3F4F6]'
                   onPress={handleOpenCoverImageEditor}
                 >
-                  <Ionicons name='image-outline' size={48} color='#9CA3AF' />
-                  <Text className='mt-[12px] text-[16px] text-[#9CA3AF] font-medium'>대표 이미지 없음</Text>
+                  <Ionicons name='image-outline' size={32} color='#9CA3AF' />
+                  <Text className='mt-[6px] text-[13px] text-[#9CA3AF]'>눌러서 대표 이미지 추가</Text>
                 </Pressable>
               )}
 
@@ -395,102 +387,109 @@ const ProductDetailScreen: React.FC = () => {
             </View>
 
             <View className='px-[20px] pt-[20px]'>
-              <View className='flex-row items-center justify-between'>
+              {/* 밑줄과 연필로 고칠 수 있는 칸임을 보여 준다 */}
+              <View
+                className={`flex-row items-center justify-between border-b-[1px] ${savedField === 'title' ? 'border-b-[#10B981]' : isTitleFocused ? 'border-b-primary' : 'border-b-gray-200'}`}
+              >
                 <TextInput
+                  ref={titleInputRef}
                   value={localTitle}
                   onChangeText={setLocalTitle}
-                  className='flex-1 text-[22px] font-bold py-[8px] px-[10px] text-black border-[1px] border-[#E5E5E5] rounded-[8px] bg-white mr-[10px]'
+                  onFocus={() => setIsTitleFocused(true)}
+                  onBlur={() => setIsTitleFocused(false)}
+                  onEndEditing={handleEditTitle}
+                  className='flex-1 text-[22px] font-bold py-[4px] px-0 text-gray-900'
                   placeholder='제목을 입력하세요'
                   placeholderTextColor='#9CA3AF'
                   editable={!isSavingTitle}
+                  multiline
+                  blurOnSubmit
                 />
-                <TouchableOpacity
-                  className={`px-[12px] py-[8px] rounded-[6px] bg-[#E6E9FF] border-[1px] border-[#C5CCFF] ${isSavingTitle || localTitle === title ? 'opacity-[0.5]' : ''}`}
-                  onPress={handleEditTitle}
-                  disabled={isSavingTitle || localTitle === title}
-                >
-                  {isSavingTitle ? (
-                    <ActivityIndicator size='small' />
-                  ) : (
-                    <Text className='text-primary text-[14px] font-semibold'>저장</Text>
-                  )}
-                </TouchableOpacity>
+                {!isSavingTitle && (
+                  !isTitleFocused && (
+                    <TouchableOpacity
+                      className='p-[6px]'
+                      onPress={() => titleInputRef.current?.focus()}
+                      accessibilityLabel='제목 고치기'
+                    >
+                      <Ionicons name='pencil' size={18} color='#9CA3AF' />
+                    </TouchableOpacity>
+                  )
+                )}
               </View>
-              <View className='flex-row items-center mt-[6px]'>
-                <Ionicons name='location-outline' size={20} color='#6B7280' />
-                <Text className='text-[16px] ml-[8px] text-[#6B7280]'>
+              {isSavingTitle ? (
+                <Text className='text-[12px] text-gray-400 mt-[4px]'>저장 중…</Text>
+              ) : savedField === 'title' ? (
+                <Text className='text-[12px] text-[#10B981] mt-[4px]'>✓ 저장됨</Text>
+              ) : null}
+              <TouchableOpacity
+                className='flex-row items-center mt-[8px] py-[4px]'
+                onPress={() => router.push(`/guide/template/${id}/edit-regions`)}
+              >
+                <Ionicons name='location-outline' size={16} color='#6B7280' />
+                <Text className='flex-1 text-[14px] ml-[4px] text-gray-500'>
                   {regionIds
                     .map((regionId) => REGION_ID_TO_NAME_MAP[regionId])
-                    .join(', ')}
+                    .join(', ') || '지역을 선택해 주세요'}
                 </Text>
-              </View>
-              <View className='flex-row flex-wrap mt-[12px]'>
+                <Text className='text-[13px] text-primary font-medium'>지역 편집</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                className='flex-row flex-wrap items-center mt-[8px]'
+                onPress={() => router.push(`/guide/template/${id}/edit-tags`)}
+              >
                 {tagIds.map((tagId) => (
-                  <View key={tagId} className='border-lightgray border-[1px] rounded-[16px] px-[10px] py-[6px] mr-[8px] mb-[8px]'>
-                    <Text className='text-[14px] text-black'>
-                      # {TAG_ID_TO_NAME_MAP[tagId]}
+                  <View key={tagId} className='bg-gray-100 rounded-full px-[10px] py-[4px] mr-[6px] mb-[6px]'>
+                    <Text className='text-[13px] text-gray-700'>
+                      #{TAG_ID_TO_NAME_MAP[tagId]}
                     </Text>
                   </View>
                 ))}
-              </View>
-              <View className='flex-row items-center justify-between gap-[10px] mt-[8px]'>
-                <TouchableOpacity
-                  className='flex-1 py-[8px] rounded-[8px] items-center justify-center bg-[#E6E9FF] border-[1px] border-[#C5CCFF]'
-                  onPress={() =>
-                    router.push(`/guide/template/${id}/edit-regions`)
-                  }
-                >
-                  <Text className='text-primary text-[14px] font-semibold'>지역 편집</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  className='flex-1 py-[8px] rounded-[8px] items-center justify-center bg-[#E6E9FF] border-[1px] border-[#C5CCFF]'
-                  onPress={() => router.push(`/guide/template/${id}/edit-tags`)}
-                >
-                  <Text className='text-primary text-[14px] font-semibold'>관심사 편집</Text>
-                </TouchableOpacity>
-              </View>
+                <Text className='text-[13px] text-primary font-medium mb-[6px] ml-[2px]'>
+                  {tagIds.length > 0 ? '관심사 편집' : '관심사를 선택해 주세요'}
+                </Text>
+              </TouchableOpacity>
             </View>
 
-            <View className='h-[8px] bg-[#F4F4F4] mt-[20px]' />
+            <View className='h-[8px] bg-[#F3F4F6] mt-[20px]' />
 
             <View className='px-[20px] pt-[20px]'>
               <View className='flex-row items-center justify-between'>
                 <Text
-                  className='text-[20px] font-bold flex-1 mb-0'
+                  className='text-[17px] font-bold flex-1 mb-0 text-gray-900'
                 >
                   여행 소개
                 </Text>
-                <TouchableOpacity
-                  className={`px-[12px] py-[8px] rounded-[6px] bg-[#E6E9FF] border-[1px] border-[#C5CCFF] ${isSavingContent || localContent === content ? 'opacity-[0.5]' : ''}`}
-                  onPress={handleEditContent}
-                  disabled={isSavingContent || localContent === content}
-                >
-                  {isSavingContent ? (
-                    <ActivityIndicator size='small' />
-                  ) : (
-                    <Text className='text-primary text-[14px] font-semibold'>저장</Text>
-                  )}
-                </TouchableOpacity>
               </View>
               <TextInput
                 value={localContent}
                 onChangeText={setLocalContent}
-                className='mt-[6px] min-h-[100px] border-[1px] border-[#E5E5E5] rounded-[8px] p-[12px] text-[16px] text-black'
+                onEndEditing={handleEditContent}
+                className={`mt-[8px] min-h-[100px] bg-gray-50 rounded-[10px] p-[12px] text-[15px] text-gray-900 border-[1px] ${savedField === 'content' ? 'border-[#10B981]' : 'border-transparent'}`}
                 multiline
                 textAlignVertical='top'
                 placeholder='여행 소개를 입력하세요'
                 placeholderTextColor='#9CA3AF'
                 editable={!isSavingContent}
               />
+              {isSavingContent ? (
+                <Text className='text-[12px] text-gray-400 mt-[6px]'>저장 중…</Text>
+              ) : savedField === 'content' ? (
+                <Text className='text-[12px] text-[#10B981] mt-[6px]'>✓ 저장됨</Text>
+              ) : (
+                <Text className='text-[12px] text-gray-400 mt-[6px]'>
+                  제목과 소개는 입력을 마치면 자동으로 저장돼요
+                </Text>
+              )}
             </View>
 
-            <View className='h-[8px] bg-[#F4F4F4] mt-[20px]' />
+            <View className='h-[8px] bg-[#F3F4F6] mt-[20px]' />
 
             {/* 사진 섹션 */}
             <View className='px-[20px] pt-[20px]'>
               <View className='flex-row items-center justify-between'>
                 <Text
-                  className='text-[20px] font-bold flex-1 mb-0'
+                  className='text-[17px] font-bold flex-1 mb-0 text-gray-900'
                 >
                   사진
                 </Text>
@@ -499,7 +498,7 @@ const ProductDetailScreen: React.FC = () => {
                   disabled={isUploadingImages}
                 >
                   <View
-                    className={`px-[12px] py-[8px] rounded-[6px] bg-[#E6E9FF] border-[1px] border-[#C5CCFF] ${isUploadingImages ? 'opacity-[0.6]' : ''}`}
+                    className={`px-[4px] py-[4px] ${isUploadingImages ? 'opacity-[0.6]' : ''}`}
                   >
                     {isUploadingImages ? (
                       <View
@@ -513,7 +512,7 @@ const ProductDetailScreen: React.FC = () => {
                         <Text className='text-primary text-[14px] font-semibold'>업로드 중...</Text>
                       </View>
                     ) : (
-                      <Text className='text-primary text-[14px] font-semibold'>편집</Text>
+                      <Text className='text-primary text-[14px] font-medium'>편집</Text>
                     )}
                   </View>
                 </MultipleImagePicker>
@@ -536,29 +535,29 @@ const ProductDetailScreen: React.FC = () => {
                   ))}
                 </View>
               ) : (
-                <View className='items-center justify-center py-[40px] bg-[#F9FAFB] rounded-[12px] mt-[16px]'>
-                  <Ionicons name='images-outline' size={48} color='#9CA3AF' />
-                  <Text className='mt-[12px] text-[16px] text-[#9CA3AF] font-medium'>사진을 추가해보세요</Text>
+                <View className='items-center justify-center py-[28px] bg-[#F9FAFB] rounded-[12px] mt-[12px]'>
+                  <Ionicons name='images-outline' size={32} color='#9CA3AF' />
+                  <Text className='mt-[6px] text-[13px] text-[#9CA3AF]'>사진을 추가해 보세요</Text>
                 </View>
               )}
             </View>
 
-            <View className='h-[8px] bg-[#F4F4F4] mt-[20px]' />
+            <View className='h-[8px] bg-[#F3F4F6] mt-[20px]' />
 
             <View className='px-[20px] pt-[20px]'>
               <View className='flex-row items-center justify-between'>
                 <Text
-                  className='text-[20px] font-bold flex-1 mb-0'
+                  className='text-[17px] font-bold flex-1 mb-0 text-gray-900'
                 >
                   일정
                 </Text>
                 <TouchableOpacity
-                  className='px-[12px] py-[8px] rounded-[6px] bg-[#E6E9FF] border-[1px] border-[#C5CCFF]'
+                  className='px-[4px] py-[4px]'
                   onPress={() =>
                     router.push(`/guide/template/${id}/edit-itineraries`)
                   }
                 >
-                  <Text className='text-primary text-[14px] font-semibold'>편집</Text>
+                  <Text className='text-primary text-[14px] font-medium'>편집</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -587,11 +586,11 @@ const ProductDetailScreen: React.FC = () => {
                   {availableDays.map((dayNumber) => (
                     <TouchableOpacity
                       key={dayNumber}
-                      className={selectedDay === dayNumber ? 'py-[10px] px-[20px] rounded-[25px] border-primary border-[1px] mx-[5px] bg-primary' : 'py-[10px] px-[20px] rounded-[25px] border-lightgray border-[1px] mx-[5px]'}
+                      className={selectedDay === dayNumber ? 'py-[6px] px-[14px] rounded-full border-primary border-[1px] mx-[5px] bg-primary' : 'py-[6px] px-[14px] rounded-full border-lightgray border-[1px] mx-[5px]'}
                       onPress={() => setSelectedDay(dayNumber)}
                     >
                       <Text
-                        className={selectedDay === dayNumber ? 'text-[16px] text-white' : 'text-[16px] text-primary'}
+                        className={selectedDay === dayNumber ? 'text-[14px] text-white font-medium' : 'text-[14px] text-gray-700'}
                       >
                         {dayNumber}일차
                       </Text>
@@ -651,14 +650,14 @@ const ProductDetailScreen: React.FC = () => {
             {/* 삭제 버튼 */}
             <View className='flex-row items-center gap-[8px]'>
               <TouchableOpacity
-                className={`w-[36px] h-[36px] rounded-[18px] bg-[rgba(255,255,255,0.9)] items-center justify-center ml-[8px] border-[1px] border-[rgba(255,59,48,0.3)] ${isDeleting ? 'opacity-[0.5]' : ''}`}
+                className={`w-[36px] h-[36px] rounded-[18px] bg-[rgba(255,255,255,0.9)] items-center justify-center ml-[8px] ${isDeleting ? 'opacity-[0.5]' : ''}`}
                 onPress={handleDeleteTemplate}
                 disabled={isDeleting}
               >
                 {isDeleting ? (
                   <ActivityIndicator size='small' color='#FF3B30' />
                 ) : (
-                  <Ionicons name='trash-outline' size={20} color='#FF3B30' />
+                  <Ionicons name='trash-outline' size={20} color='#374151' />
                 )}
               </TouchableOpacity>
             </View>
@@ -717,16 +716,14 @@ const ProductDetailScreen: React.FC = () => {
 
       {/* 하단 버튼 - KeyboardAvoidingView 밖에 배치하여 키보드가 올라와도 고정 */}
       <View
-        className='absolute bottom-0 left-0 right-0 px-[20px] pt-[8px] bg-white border-t-[1px] border-t-[#E9E9E9] flex-row items-center gap-[10px]' style={{
-            paddingBottom: insets.bottom > 0 ? Math.min(insets.bottom, 24) : 24,
-          }}
+        className='absolute bottom-0 left-0 right-0 px-5 py-3 bg-white border-t border-[#E5E7EB] flex-row items-center'
       >
         <TouchableOpacity
-          className='h-[52px] rounded-[8px] items-center justify-center flex-row flex-1 bg-primary'
+          className='h-[52px] rounded-xl items-center justify-center flex-row flex-1 bg-primary'
           onPress={() => router.push(`/guide/template/${id}/start-recruitment`)}
         >
-          <Text className='text-white text-[18px] font-bold'>
-            이 여행 계획으로 모집 시작하기
+          <Text className='text-white text-[16px] font-semibold'>
+            이 계획으로 모집 시작하기
           </Text>
         </TouchableOpacity>
       </View>

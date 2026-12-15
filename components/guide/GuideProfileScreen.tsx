@@ -613,7 +613,6 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
     return (
       <View
         className='flex-1 bg-gray-50 justify-center items-center'
-        style={{ paddingTop: insets.top }}
       >
         <ActivityIndicator size='large' color='#5B67F5' />
         <Text className='text-gray-500 mt-4'>프로필을 불러오는 중...</Text>
@@ -626,7 +625,6 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
     return (
       <View
         className='flex-1 bg-gray-50 justify-center items-center px-5'
-        style={{ paddingTop: insets.top }}
       >
         <Ionicons name='alert-circle-outline' size={48} color='#EF4444' />
         <Text className='text-gray-900 text-lg font-semibold mt-4 text-center'>
@@ -634,7 +632,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
         </Text>
         {showBackButton && (
           <TouchableOpacity
-            className='mt-4 bg-purple-600 rounded-xl px-6 py-3'
+            className='mt-4 bg-primary rounded-xl px-6 py-3'
             onPress={() => router.back()}
           >
             <Text className='text-white font-semibold'>돌아가기</Text>
@@ -646,7 +644,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
 
   return (
     <CustomKeyboardAvoidingView>
-      <View className='flex-1 bg-gray-50' style={{ paddingTop: insets.top }}>
+      <View className='flex-1 bg-gray-50'>
         {/* 헤더 */}
         {showBackButton && (
           <ScreenHeader title='가이드 프로필' />
@@ -654,7 +652,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
 
         <ScrollView
           className='flex-1'
-          contentContainerStyle={{ paddingBottom: insets.bottom }}
+          contentContainerStyle={{ paddingBottom: 24 }}
           showsVerticalScrollIndicator={false}
           refreshControl={
             isOwnProfile ? (
@@ -773,7 +771,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
                     </TouchableOpacity>
                     <TouchableOpacity
                       onPress={handleSaveBio}
-                      className='bg-purple-600 px-4 py-2 rounded-lg'
+                      className='bg-primary px-4 py-2 rounded-lg'
                       activeOpacity={0.7}
                       disabled={isSavingBio}
                     >
@@ -1102,7 +1100,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
                 onImageSelected={handleImageSelected}
                 aspect={[4, 3]}
               >
-                <View className='bg-purple-600 rounded-xl px-6 py-3 items-center mb-3'>
+                <View className='bg-primary rounded-xl px-6 py-3 items-center mb-3'>
                   {isSavingImage ? (
                     <ActivityIndicator size='small' color='#fff' />
                   ) : (

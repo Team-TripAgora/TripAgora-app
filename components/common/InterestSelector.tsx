@@ -1,6 +1,7 @@
 import InterestTag from '@/components/InterestTag';
 import React, { useState } from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import BottomCTA from '@/components/common/BottomCTA';
+import { ScrollView, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 
 interface InterestSelectorProps {
@@ -56,12 +57,14 @@ const InterestSelector: React.FC<InterestSelectorProps> = ({
   };
 
   return (
-    <View
-      className={`flex-1 items-center bg-white ${noTopPadding ? '' : 'pt-20'}`}
-    >
+    <View className='flex-1 bg-white'>
+      <ScrollView
+        className='flex-1'
+        contentContainerClassName={`px-5 pb-6 ${noTopPadding ? 'pt-4' : 'pt-12'}`}
+      >
       {header}
 
-      <View className='flex-row flex-wrap justify-start w-4/5 mb-10'>
+      <View className='flex-row flex-wrap -mx-1'>
         {availableTags.map((tag) => (
           <InterestTag
             key={tag.id}
@@ -71,18 +74,9 @@ const InterestSelector: React.FC<InterestSelectorProps> = ({
           />
         ))}
       </View>
+      </ScrollView>
 
-      <TouchableOpacity
-        className='w-[390px] h-[52px] bg-primary rounded-md justify-center items-center absolute bottom-7'
-        onPress={handleSubmit}
-        disabled={isSaving}
-      >
-        {isSaving ? (
-          <ActivityIndicator color='#fff' />
-        ) : (
-          <Text className='text-xl font-bold text-white'>{buttonText}</Text>
-        )}
-      </TouchableOpacity>
+      <BottomCTA label={buttonText} onPress={handleSubmit} loading={isSaving} />
     </View>
   );
 };

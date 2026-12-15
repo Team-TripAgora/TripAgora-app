@@ -43,7 +43,7 @@ const SetProfileScreen: React.FC = () => {
     }
   };
   return (
-    <CustomSafeAreaView>
+    <CustomSafeAreaView edges={['top', 'left', 'right', 'bottom']}>
       <View className='flex-1 items-center bg-white pt-12'>
         <Text className='text-4xl text-center mb-1 font-normal'>환영합니다!</Text>
         <Text className='text-4xl text-center mb-10 font-normal'>

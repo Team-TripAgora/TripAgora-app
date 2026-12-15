@@ -194,7 +194,7 @@ const ReviewWriteScreen: React.FC = () => {
   };
 
   return (
-    <CustomSafeAreaView>
+    <CustomSafeAreaView edges={['top', 'left', 'right', 'bottom']}>
       <CustomKeyboardAvoidingView>
         <View className='flex-1 bg-white'>
           {/* 상단 네비게이션 바 */}

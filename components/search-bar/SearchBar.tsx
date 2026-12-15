@@ -48,7 +48,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
 
   return (
     <View
-      className={`flex-row items-center bg-white rounded-[24px] px-[16px] py-[12px] mx-[16px] mt-[4px] mb-[8px] border-[1.5px] ${isFocused ? 'border-primary' : 'border-[#E5E7EB]'}`}
+      className={`flex-row items-center bg-white rounded-[12px] px-[12px] py-[10px] mx-[20px] mt-[4px] mb-[8px] border-[1px] ${isFocused ? 'border-primary' : 'border-[#E5E7EB]'}`}
       style={{
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 1 },
@@ -71,7 +71,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
       </TouchableOpacity>
       <TextInput
         ref={inputRef}
-        className='flex-1 text-[16px] text-[#111827] py-0 px-0'
+        className='flex-1 text-[15px] text-[#111827] py-0 px-0'
         placeholder={placeholder}
         placeholderTextColor='#9CA3AF'
         value={query}

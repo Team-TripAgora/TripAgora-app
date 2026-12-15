@@ -44,14 +44,16 @@ const GuideTabLayout: React.FC = () => {
             elevation: 0,
           },
           default: {
-            height: 70 + bottom,
-            paddingTop: 5,
+            height: 60 + bottom,
+            paddingTop: 4,
             display: pagesToHide.includes(page) ? 'none' : 'flex',
             backgroundColor: Colors['light'].background,
-            borderTopWidth: 0,
+            borderTopWidth: 1,
+            borderTopColor: '#E5E7EB',
             elevation: 0,
           },
         }),
+        tabBarLabelStyle: { fontSize: 11, marginTop: 2 },
       }}
     >
       <Tabs.Screen
@@ -60,9 +62,9 @@ const GuideTabLayout: React.FC = () => {
           title: '홈',
           tabBarIcon: ({ focused, color }) =>
             focused ? (
-              <Ionicons name='home' size={26} color={color} />
+              <Ionicons name='home' size={24} color={color} />
             ) : (
-              <Ionicons name='home-outline' size={26} color={color} />
+              <Ionicons name='home-outline' size={24} color={color} />
             ),
         }}
       />
@@ -72,9 +74,9 @@ const GuideTabLayout: React.FC = () => {
           title: '여행 계획',
           tabBarIcon: ({ focused, color }) =>
             focused ? (
-              <AntDesign name='product' size={26} color={color} />
+              <AntDesign name='product' size={24} color={color} />
             ) : (
-              <AntDesign name='product' size={26} color={color} />
+              <AntDesign name='product' size={24} color={color} />
             ),
         }}
       />
@@ -85,7 +87,7 @@ const GuideTabLayout: React.FC = () => {
           tabBarIcon: ({ focused, color }) => (
             <MaterialIcons
               name={focused ? 'flight' : 'flight-takeoff'}
-              size={28}
+              size={26}
               color={'#fff'}
             />
           ),
@@ -99,10 +101,10 @@ const GuideTabLayout: React.FC = () => {
               <Pressable
                 {...filteredProps}
                 android_ripple={{ borderless: false, color: 'transparent' }}
-                className='-top-7 justify-center items-center'
+                className='-top-5 justify-center items-center'
               >
-                <View className='w-20 h-20 rounded-full bg-[#5B67F533] justify-center items-center shadow-lg'>
-                  <View className='w-16 h-16 rounded-full bg-[#5B67F5] justify-center items-center shadow-lg'>
+                <View className='w-[64px] h-[64px] rounded-full bg-[#5B67F533] justify-center items-center'>
+                  <View className='w-[52px] h-[52px] rounded-full bg-[#5B67F5] justify-center items-center shadow-md'>
                     {props.children}
                   </View>
                 </View>
@@ -118,9 +120,9 @@ const GuideTabLayout: React.FC = () => {
           title: '가이드',
           tabBarIcon: ({ focused, color }) =>
             focused ? (
-              <FontAwesome name='id-card' size={26} color={color} />
+              <FontAwesome name='id-card' size={24} color={color} />
             ) : (
-              <FontAwesome name='id-card-o' size={26} color={color} />
+              <FontAwesome name='id-card-o' size={24} color={color} />
             ),
         }}
       />
@@ -130,9 +132,9 @@ const GuideTabLayout: React.FC = () => {
           title: '마이',
           tabBarIcon: ({ focused, color }) =>
             focused ? (
-              <MaterialIcons name='person' size={26} color={color} />
+              <MaterialIcons name='person' size={24} color={color} />
             ) : (
-              <MaterialIcons name='person-outline' size={26} color={color} />
+              <MaterialIcons name='person-outline' size={24} color={color} />
             ),
         }}
       />

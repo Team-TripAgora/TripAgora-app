@@ -59,6 +59,15 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
   const [editingNoticeId, setEditingNoticeId] = useState<number | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  // 작성 칸은 '공지 쓰기'를 눌렀을 때(또는 수정할 때)만 펼친다
+  const [isComposerOpen, setIsComposerOpen] = useState(false);
+  const showComposer = isComposerOpen || editingNoticeId !== null;
+  // 발송·수정이 끝나 입력칸이 비면 작성 칸을 접는다
+  useEffect(() => {
+    if (!isSubmitting && !isUpdating && !announcementTitle && !announcement) {
+      setIsComposerOpen(false);
+    }
+  }, [isSubmitting, isUpdating]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 공지 목록 조회 (10개씩, 아래 '이전 공지 더보기' 로 이어서 불러옴)
   const noticeFetcher = useCallback(
@@ -278,6 +287,7 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
     setAnnouncementTitle('');
     setAnnouncement('');
     setEditingNoticeId(null);
+    setIsComposerOpen(false);
   };
 
   // 공지 삭제
@@ -319,7 +329,7 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
     <CustomSafeAreaView>
       <CustomKeyboardAvoidingView>
         <View className='flex-1 bg-white'>
-          <ScreenHeader title='일행에게 공지하기' />
+          <ScreenHeader title='공지' />
 
           <ScrollView
             className='flex-1'
@@ -327,12 +337,24 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
             showsVerticalScrollIndicator={false}
           >
             {/* 공지 작성 영역 - 가이드만 표시 */}
-            {!isTraveler && (
-              <View className='px-[20px] pt-[20px] pb-[20px] border-b-[8px] border-b-[#F4F4F4]'>
+            {!isTraveler && !showComposer && (
+              <View className='px-[20px] pt-[16px]'>
+                <TouchableOpacity
+                  className='h-[48px] rounded-xl border-[1px] border-primary flex-row items-center justify-center'
+                  onPress={() => setIsComposerOpen(true)}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons name='create-outline' size={18} color='#5B67F5' />
+                  <Text className='text-primary text-[15px] font-semibold ml-[6px]'>공지 쓰기</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+            {!isTraveler && showComposer && (
+              <View className='px-[20px] pt-[16px] pb-[16px] border-b-[8px] border-b-[#F3F4F6]'>
                 {/* 제목 입력 */}
-                <View className='bg-white rounded-[12px] border-[1px] border-[#E5E5E5] px-[16px] py-[12px] mb-[12px] relative min-h-[48px]'>
+                <View className='bg-gray-50 rounded-[12px] px-[14px] py-[12px] mb-[10px] relative min-h-[48px]'>
                   <TextInput
-                    className='text-[16px] leading-[22px] text-black pr-[60px]'
+                    className='text-[15px] leading-[22px] text-gray-900 pr-[60px]'
                     value={announcementTitle}
                     onChangeText={setAnnouncementTitle}
                     placeholder='제목을 입력하세요'
@@ -345,9 +367,9 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
                 </View>
 
                 {/* 내용 입력 */}
-                <View className='bg-white rounded-[12px] border-[1px] border-[#E5E5E5] p-[16px] min-h-[120px] relative'>
+                <View className='bg-gray-50 rounded-[12px] p-[14px] min-h-[120px] relative'>
                   <TextInput
-                    className='text-[16px] leading-[22px] text-black flex-1 min-h-[80px]'
+                    className='text-[15px] leading-[22px] text-gray-900 flex-1 min-h-[80px]'
                     value={announcement}
                     onChangeText={setAnnouncement}
                     placeholder='내용을 입력하세요...'
@@ -362,20 +384,18 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
                 </View>
 
                 {/* 발송/수정 버튼 */}
-                <View className='mt-[16px] px-0'>
-                  {editingNoticeId && (
-                    <TouchableOpacity
-                      className='bg-[#F3F4F6] rounded-[8px] py-[16px] items-center justify-center mb-[8px]'
-                      onPress={handleCancelEdit}
-                    >
-                      <Text className='text-[#374151] text-[16px] font-bold'>수정 취소</Text>
-                    </TouchableOpacity>
-                  )}
+                <View className='mt-[12px] flex-row gap-[8px]'>
+                  <TouchableOpacity
+                    className='w-[96px] h-[48px] rounded-xl border-[1px] border-gray-200 items-center justify-center'
+                    onPress={handleCancelEdit}
+                  >
+                    <Text className='text-gray-700 text-[15px] font-semibold'>취소</Text>
+                  </TouchableOpacity>
                   <TouchableOpacity
                     className={(!announcementTitle.trim() ||
                         !announcement.trim() ||
                         isSubmitting ||
-                        isUpdating) ? 'bg-[#E5E5E5] rounded-[8px] py-[16px] items-center justify-center' : 'bg-primary rounded-[8px] py-[16px] items-center justify-center'}
+                        isUpdating) ? 'flex-1 bg-gray-200 rounded-xl h-[48px] items-center justify-center' : 'flex-1 bg-primary rounded-xl h-[48px] items-center justify-center'}
                     onPress={handleSendAnnouncement}
                     disabled={
                       !announcementTitle.trim() ||
@@ -388,15 +408,15 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
                       className={(!announcementTitle.trim() ||
                           !announcement.trim() ||
                           isSubmitting ||
-                          isUpdating) ? 'text-[#9CA3AF] text-[16px] font-bold' : 'text-white text-[16px] font-bold'}
+                          isUpdating) ? 'text-gray-400 text-[15px] font-semibold' : 'text-white text-[15px] font-semibold'}
                     >
                       {isUpdating
                         ? '수정 중...'
                         : isSubmitting
                         ? '발송 중...'
                         : editingNoticeId
-                        ? '공지 수정하기'
-                        : '공지 발송하기'}
+                        ? '수정하기'
+                        : '발송하기'}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -431,22 +451,22 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
                 </View>
               ) : (
                 notices.map((notice) => (
-                  <View key={notice.noticeId} className='bg-white rounded-[12px] mb-[12px] border-[1px] border-[#E5E5E5] overflow-hidden'>
+                  <View key={notice.noticeId} className='bg-white rounded-[12px] mb-[8px] border-[1px] border-[#E5E7EB] overflow-hidden'>
                     <View className='flex-row items-center justify-between'>
                       <TouchableOpacity
-                        className='flex-row items-center p-[16px] flex-1'
+                        className='flex-row items-center p-[14px] flex-1'
                         onPress={() => toggleNotice(notice.noticeId)}
                         activeOpacity={0.7}
                       >
-                        <View className='mr-[12px] w-[40px] h-[40px] rounded-[20px] bg-[#F3F4F6] items-center justify-center'>
+                        <View className='mr-[10px] w-[32px] h-[32px] rounded-full bg-[#EEF0FF] items-center justify-center'>
                           <Ionicons
                             name='megaphone'
-                            size={20}
+                            size={16}
                             color='#5B67F5'
                           />
                         </View>
                         <View className='flex-1 justify-center'>
-                          <Text className='text-[16px] leading-[22px] text-black'>
+                          <Text className='text-[15px] leading-[21px] font-medium text-gray-900' numberOfLines={2}>
                             {notice.title}
                           </Text>
                           <Text className='text-[12px] text-[#9CA3AF] mt-[4px]'>
@@ -474,37 +494,10 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
                           />
                         </View>
                       </TouchableOpacity>
-                      {/* 수정/삭제 버튼 - 가이드만 표시 */}
-                      {!isTraveler && (
-                        <View className='flex-row items-center pr-[8px] gap-[8px]'>
-                          <TouchableOpacity
-                            className='w-[36px] h-[36px] rounded-[18px] bg-[#F3F4F6] items-center justify-center mx-[4px]'
-                            onPress={() => handleEditNotice(notice.noticeId)}
-                            disabled={isDeleting || !!editingNoticeId}
-                          >
-                            <Ionicons
-                              name='create-outline'
-                              size={18}
-                              color='#5B67F5'
-                            />
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            className='w-[36px] h-[36px] rounded-[18px] bg-[#F3F4F6] items-center justify-center mx-[4px]'
-                            onPress={() => handleDeleteNotice(notice.noticeId)}
-                            disabled={isDeleting || !!editingNoticeId}
-                          >
-                            <Ionicons
-                              name='trash-outline'
-                              size={18}
-                              color='#EF4444'
-                            />
-                          </TouchableOpacity>
-                        </View>
-                      )}
                     </View>
 
                     {expandedNoticeId === notice.noticeId && (
-                      <View className='border-t-[1px] border-t-[#F3F4F6] p-[16px] bg-[#FAFAFA]'>
+                      <View className='border-t-[1px] border-t-[#F3F4F6] p-[14px] bg-[#F9FAFB]'>
                         {loadingDetails.has(notice.noticeId) ? (
                           <View className='p-[20px] items-center'>
                             <Text className='text-[14px] text-[#9CA3AF]'>
@@ -512,10 +505,29 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
                             </Text>
                           </View>
                         ) : (
-                          <Text className='text-[16px] leading-[24px] text-[#374151]' style={{ includeFontPadding: false, textAlignVertical: 'top' }} numberOfLines={0}>
+                          <Text className='text-[15px] leading-[23px] text-[#374151]' style={{ includeFontPadding: false, textAlignVertical: 'top' }} numberOfLines={0}>
                             {noticeDetails[notice.noticeId] ||
                               '상세 내용을 불러올 수 없습니다.'}
                           </Text>
+                        )}
+                        {/* 수정/삭제 - 가이드만, 펼친 공지에서 */}
+                        {!isTraveler && (
+                          <View className='flex-row justify-end mt-[8px] -mb-[6px]'>
+                            <TouchableOpacity
+                              className='px-[10px] py-[6px]'
+                              onPress={() => handleEditNotice(notice.noticeId)}
+                              disabled={isDeleting || !!editingNoticeId}
+                            >
+                              <Text className='text-[14px] text-gray-600'>수정</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                              className='px-[10px] py-[6px]'
+                              onPress={() => handleDeleteNotice(notice.noticeId)}
+                              disabled={isDeleting || !!editingNoticeId}
+                            >
+                              <Text className='text-[14px] text-red-500'>삭제</Text>
+                            </TouchableOpacity>
+                          </View>
                         )}
                       </View>
                     )}

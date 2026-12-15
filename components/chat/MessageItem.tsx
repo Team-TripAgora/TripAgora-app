@@ -1,4 +1,5 @@
 import { format } from 'date-fns';
+import { ko } from 'date-fns/locale';
 import { toZonedTime } from 'date-fns-tz';
 import { Image } from 'expo-image';
 import * as Localization from 'expo-localization';
@@ -18,7 +19,8 @@ const MessageItem: React.FC<MessageItemProps> = ({ item, isMyMessage, onLongPres
   const zonedDate = toZonedTime(item.sentAt, deviceTimeZone);
   const formattedTime = format(
     toZonedTime(zonedDate, deviceTimeZone),
-    'hh:mm a'
+    'a h:mm',
+    { locale: ko }
   );
 
   if (isMyMessage) {
@@ -49,7 +51,7 @@ const MessageItem: React.FC<MessageItemProps> = ({ item, isMyMessage, onLongPres
             {item.senderNickname}
           </Text>
           {item.senderRole === 'GUIDE' && (
-            <View className='ml-2 px-2 py-1 bg-blue-500 rounded-full'>
+            <View className='ml-2 px-2 py-1 bg-primary rounded-full'>
               <Text className='text-white text-xs font-bold'>가이드</Text>
             </View>
           )}

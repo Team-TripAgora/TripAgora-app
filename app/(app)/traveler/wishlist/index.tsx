@@ -1,4 +1,5 @@
 import CustomSafeAreaView from '@/components/CustomSafeAreaView';
+import TabHeader from '@/components/common/TabHeader';
 import ProductList from '@/components/traveler/explore/TravelerProductList';
 import { REGION_ID_TO_NAME_MAP } from '@/constants/Regions';
 import { usePaginatedList } from '@/hooks/usePaginatedList';
@@ -15,7 +16,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const fetchWishlistPage = async (page: number) => {
   const response = await getWishlist(page);
@@ -23,7 +23,6 @@ const fetchWishlistPage = async (page: number) => {
 };
 
 const WishListScreen: React.FC = () => {
-  const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = React.useState('product');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const {
@@ -78,13 +77,11 @@ const WishListScreen: React.FC = () => {
   }, [sessions, formatDate]);
 
   return (
-    <CustomSafeAreaView>
-      <View className='flex-1 pt-6 bg-white'>
-        <View className='pb-4 px-6'>
-          <Text className='text-3xl font-bold text-gray-900'>나의 찜 목록</Text>
-        </View>
+    <CustomSafeAreaView style={{ backgroundColor: '#F9FAFB' }}>
+      <View className='flex-1'>
+        <TabHeader title='나의 찜 목록' />
 
-        <View className='flex-1 bg-gray-50 p-4 pb-0'>
+        <View className='flex-1 px-5'>
           {activeTab === 'product' ? (
             <>
               {error ? (
@@ -140,7 +137,7 @@ const WishListScreen: React.FC = () => {
                   }
                   contentContainerStyle={{
                     flexGrow: 1,
-                    paddingBottom: 100 + insets.bottom,
+                    paddingBottom: 24,
                   }}
                   ListFooterComponent={
                     isLoading && sessions.length > 0 ? (

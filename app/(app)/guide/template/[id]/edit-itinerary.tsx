@@ -174,7 +174,7 @@ const EditTemplateItineraryScreen: React.FC = () => {
     Platform.OS === 'ios' ? insets.top + headerHeight : headerHeight;
 
   return (
-    <CustomSafeAreaView>
+    <CustomSafeAreaView edges={['top', 'left', 'right', 'bottom']}>
       <CustomKeyboardAvoidingView
         keyboardVerticalOffset={keyboardVerticalOffset}
       >

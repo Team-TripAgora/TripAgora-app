@@ -361,13 +361,13 @@ const EditTemplateItinerariesScreen: React.FC = () => {
           selectedItineraryId={selectedItineraryId}
         />
 
-        <View className='absolute bottom-0 left-0 right-0 px-[20px] py-[20px] bg-[#F9FAFB]'>
+        <View className='absolute bottom-0 left-0 right-0 px-5 py-3 bg-white border-t border-[#E5E7EB]'>
           <TouchableOpacity
-            className='flex-row items-center justify-center bg-primary rounded-[12px] py-[16px] px-[20px] border-t-[1px] border-t-[#E9E9E9]'
+            className='flex-row items-center justify-center bg-primary rounded-xl h-[52px]'
             onPress={handleAdd}
           >
-            <Ionicons name='add-circle' size={24} color='#fff' />
-            <Text className='text-[16px] text-white font-semibold ml-[8px]'>일정 추가</Text>
+            <Ionicons name='add' size={20} color='#fff' />
+            <Text className='text-[16px] text-white font-semibold ml-1'>일정 추가</Text>
           </TouchableOpacity>
         </View>
       </View>

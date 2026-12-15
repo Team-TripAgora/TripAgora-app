@@ -47,30 +47,30 @@ const renderTravelerProductItemContent = (item: Product) => {
     <>
       <Image
         source={{ uri: item.imageUrl }}
-        style={{ width: 80, height: 80, borderRadius: 12, marginRight: 16 }}
+        style={{ width: 64, height: 64, borderRadius: 10, marginRight: 12, backgroundColor: '#F3F4F6' }}
         contentFit='cover'
       />
       <View className='flex-1'>
-        <Text className='text-lg font-semibold text-gray-900 mb-1'>
+        <Text className='text-[15px] font-semibold text-gray-900 mb-1' numberOfLines={2}>
           {title}
         </Text>
-        <Text className='text-gray-600 mb-2'>{item.date}</Text>
+        <Text className='text-[13px] text-gray-500 mb-1'>{item.date}</Text>
         <View className='flex-row items-start'>
           <MaterialIcons
             name='person-outline'
-            size={16}
-            color='#6B7280'
+            size={14}
+            color='#9CA3AF'
             style={{ marginTop: 2 }}
           />
-          <Text className='text-gray-600 ml-1 mr-4'>{item.participants}</Text>
+          <Text className='text-[13px] text-gray-500 ml-1 mr-4'>{item.participants}</Text>
           <Ionicons
             name='location-outline'
-            size={16}
-            color='#6B7280'
+            size={14}
+            color='#9CA3AF'
             style={{ marginTop: 2 }}
           />
           <Text
-            className='text-gray-600 ml-1 mr-4'
+            className='text-[13px] text-gray-500 ml-1 mr-4'
             numberOfLines={1}
             ellipsizeMode='tail'
           >
@@ -80,7 +80,7 @@ const renderTravelerProductItemContent = (item: Product) => {
         {item.rating !== '-' && (
           <View className='flex-row items-center mt-1'>
             <Ionicons name='star' size={14} color='#FBBF24' />
-            <Text className='text-gray-600 text-sm ml-1'>{item.rating}</Text>
+            <Text className='text-[13px] text-gray-500 ml-1'>{item.rating}</Text>
           </View>
         )}
       </View>

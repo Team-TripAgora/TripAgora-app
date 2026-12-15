@@ -1,4 +1,5 @@
 import CustomSafeAreaView from '@/components/CustomSafeAreaView';
+import TabHeader from '@/components/common/TabHeader';
 import GuideSessionList from '@/components/guide/session/GuideSessionList';
 import { REGION_ID_TO_NAME_MAP } from '@/constants/Regions';
 import { useSessionList } from '@/hooks/sessions/useSessionList';
@@ -16,6 +17,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  ScrollView,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -143,50 +145,51 @@ const GuideTripListScreen: React.FC = () => {
           .join(', ') || '지역 정보 없음';
 
       return (
-        <View className='bg-white rounded-2xl mb-2 shadow-sm border border-gray-100 overflow-hidden'>
+        <View className='bg-white rounded-xl mb-2 border border-gray-100 overflow-hidden'>
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={() => {
               router.push(`/guide/session/${session.tripId}` as any);
             }}
           >
-            <View className='p-5'>
+            <View className='p-3'>
               <View className='flex-row items-center'>
                 <Image
                   source={{ uri: session.firstImageUrl }}
                   style={{
-                    width: 80,
-                    height: 80,
-                    borderRadius: 12,
-                    marginRight: 16,
+                    width: 64,
+                    height: 64,
+                    borderRadius: 10,
+                    marginRight: 12,
+                    backgroundColor: '#F3F4F6',
                   }}
                   contentFit='cover'
                 />
                 <View className='flex-1'>
-                  <Text className='text-lg font-semibold text-gray-900 mb-1'>
+                  <Text className='text-[15px] font-semibold text-gray-900 mb-1' numberOfLines={2}>
                     {session.title?.trim() || '제목 없음'}
                   </Text>
-                  <Text className='text-gray-600 mb-2'>
+                  <Text className='text-[13px] text-gray-500 mb-1'>
                     {session.startDate} ~ {session.endDate}
                   </Text>
                   <View className='flex-row items-start'>
                     <MaterialIcons
                       name='person-outline'
-                      size={16}
-                      color='#6B7280'
+                      size={14}
+                      color='#9CA3AF'
                       style={{ marginTop: 2 }}
                     />
-                    <Text className='text-gray-600 ml-1 mr-4'>
+                    <Text className='text-[13px] text-gray-500 ml-1 mr-4'>
                       {session.currentParticipants}/{session.maxParticipants}명
                     </Text>
                     <Ionicons
                       name='location-outline'
-                      size={16}
-                      color='#6B7280'
+                      size={14}
+                      color='#9CA3AF'
                       style={{ marginTop: 2 }}
                     />
                     <Text
-                      className='text-gray-600 ml-1 flex-1'
+                      className='text-[13px] text-gray-500 ml-1 flex-1'
                       numberOfLines={2}
                       ellipsizeMode='tail'
                     >
@@ -195,11 +198,11 @@ const GuideTripListScreen: React.FC = () => {
                   </View>
                 </View>
                 <View
-                  className='px-3 py-1 rounded-full'
+                  className='px-2 py-0.5 rounded-full'
                   style={{ backgroundColor: badgeStyle.backgroundColor }}
                 >
                   <Text
-                    className='text-sm font-medium'
+                    className='text-[12px] font-medium'
                     style={{ color: badgeStyle.textColor }}
                   >
                     {badgeStyle.label}
@@ -210,14 +213,14 @@ const GuideTripListScreen: React.FC = () => {
           </TouchableOpacity>
 
           {/* 완료된 세션 하단 삭제 버튼 */}
-          <View className='px-5 pb-5 border-t border-gray-100'>
+          <View className='flex-row justify-end px-3 py-1 border-t border-gray-100'>
             <TouchableOpacity
-              className='bg-red-500 rounded-xl py-3 flex-row items-center justify-center'
+              className='flex-row items-center px-3 py-2'
               onPress={() => handleDeleteSession(session.tripId)}
               activeOpacity={0.8}
             >
-              <Ionicons name='trash-outline' size={20} color='#fff' />
-              <Text className='text-white font-semibold text-base ml-2'>
+              <Ionicons name='trash-outline' size={16} color='#9CA3AF' />
+              <Text className='text-gray-500 text-[14px] ml-1'>
                 여행 기록 삭제
               </Text>
             </TouchableOpacity>
@@ -239,163 +242,173 @@ const GuideTripListScreen: React.FC = () => {
     return null;
   };
 
-  return (
-    <CustomSafeAreaView>
-      <View className='flex-1 bg-gray-50'>
-        {/* 헤더 */}
-        <View className='bg-white pt-6 pb-4 px-6'>
-          <Text className='text-3xl font-bold text-gray-900'>
-            나의 여행 목록
-          </Text>
-        </View>
+  // 제목·진행 중 여행·탭도 목록과 함께 스크롤되게 목록 머리로 둔다
+  const listHeader = (
+    <View className='-mx-5'>
+          <TabHeader title='나의 여행 목록' />
 
-        {/* 현재 진행 중인 여행 섹션 */}
-        {currentSession && (
-          <View className='px-6 py-4'>
-            <Text className='text-xl font-semibold text-gray-800 mb-3'>
-              현재 진행 중인 여행
-            </Text>
+          {/* 현재 진행 중인 여행 섹션 */}
+          {currentSession && (
+            <View className='px-5 pt-1 pb-3'>
+              <Text className='text-[15px] font-semibold text-gray-900 mb-2'>
+                현재 진행 중인 여행
+              </Text>
 
-            <TouchableOpacity
-              className='rounded-2xl p-5 border-2 border-primary bg-[#F0F2FF]'
-              onPress={() => {
-                const roomIdParam = currentSession.roomId
-                  ? `?roomId=${currentSession.roomId}`
-                  : '';
-                router.push(
-                  `/guide/session/${currentSession.tripId.toString()}/session-room/${roomIdParam}` as any
-                );
-              }}
-            >
-              <View className='flex-row items-center'>
-                <Image
-                  source={{ uri: currentSession.firstImageUrl }}
-                  style={{
-                    width: 80,
-                    height: 80,
-                    borderRadius: 12,
-                    marginRight: 16,
-                  }}
-                  contentFit='cover'
-                />
-                <View className='flex-1'>
-                  <View className='flex-row items-center mb-2 gap-2'>
-                    <View
-                      className='px-3 py-1 rounded-full bg-[#E6E9FF]'
-                    >
-                      <Text
-                        className='text-sm font-semibold text-primary'
+              <TouchableOpacity
+                className='rounded-xl p-4 border border-primary/40 bg-[#F0F2FF]'
+                onPress={() => {
+                  const roomIdParam = currentSession.roomId
+                    ? `?roomId=${currentSession.roomId}`
+                    : '';
+                  router.push(
+                    `/guide/session/${currentSession.tripId.toString()}/session-room/${roomIdParam}` as any
+                  );
+                }}
+              >
+                <View className='flex-row items-center'>
+                  <Image
+                    source={{ uri: currentSession.firstImageUrl }}
+                    style={{
+                      width: 64,
+                      height: 64,
+                      borderRadius: 10,
+                      marginRight: 12,
+                      backgroundColor: '#F3F4F6',
+                    }}
+                    contentFit='cover'
+                  />
+                  <View className='flex-1'>
+                    <View className='flex-row items-center mb-2 gap-2'>
+                      <View
+                        className='px-2 py-0.5 rounded-full bg-[#E6E9FF]'
                       >
-                        진행중
+                        <Text
+                          className='text-[12px] font-semibold text-primary'
+                        >
+                          진행중
+                        </Text>
+                      </View>
+                      <View
+                        className='px-2 py-0.5 rounded-full bg-[#E6E9FF]'
+                      >
+                        <Text
+                          className='text-[12px] font-medium text-primary'
+                        >
+                          가이드
+                        </Text>
+                      </View>
+                    </View>
+                    <Text className='text-[16px] font-bold text-gray-900 mb-1' numberOfLines={2}>
+                      {currentSession.title?.trim() || '제목 없음'}
+                    </Text>
+                    <Text className='text-[13px] text-gray-500 mb-1'>
+                      {currentSession.startDate} ~ {currentSession.endDate}
+                    </Text>
+                    <View className='flex-row items-start'>
+                      <MaterialIcons
+                        name='person-outline'
+                        size={14}
+                        color='#5B67F5'
+                        style={{ marginTop: 2 }}
+                      />
+                      <Text className='text-[13px] text-gray-600 ml-1 mr-4'>
+                        {currentSession.currentParticipants}명
+                      </Text>
+                      <Ionicons
+                        name='location-outline'
+                        size={14}
+                        color='#5B67F5'
+                        style={{ marginTop: 2 }}
+                      />
+                      <Text
+                        className='text-[13px] text-gray-600 ml-1 flex-1'
+                        numberOfLines={2}
+                        ellipsizeMode='tail'
+                      >
+                        {(Array.isArray(currentSession.regionIds) &&
+                        currentSession.regionIds.length > 0
+                          ? currentSession.regionIds.map(
+                              (id: number) => REGION_ID_TO_NAME_MAP[id]
+                            )
+                          : (currentSession as any).regionNames || []
+                        )
+                          .filter(Boolean)
+                          .join(', ') || '지역 정보 없음'}
                       </Text>
                     </View>
-                    <View
-                      className='px-3 py-1 rounded-full bg-[#E6E9FF]'
-                    >
-                      <Text
-                        className='text-xs font-medium text-primary'
-                      >
-                        가이드
-                      </Text>
-                    </View>
-                  </View>
-                  <Text className='text-xl font-bold text-gray-900 mb-1'>
-                    {currentSession.title?.trim() || '제목 없음'}
-                  </Text>
-                  <Text className='text-gray-600 mb-2'>
-                    {currentSession.startDate} ~ {currentSession.endDate}
-                  </Text>
-                  <View className='flex-row items-start'>
-                    <MaterialIcons
-                      name='person-outline'
-                      size={16}
-                      color='#5B67F5'
-                      style={{ marginTop: 2 }}
-                    />
-                    <Text className='text-gray-700 ml-1 mr-4'>
-                      {currentSession.currentParticipants}명
-                    </Text>
-                    <Ionicons
-                      name='location-outline'
-                      size={16}
-                      color='#5B67F5'
-                      style={{ marginTop: 2 }}
-                    />
-                    <Text
-                      className='text-gray-700 ml-1 flex-1'
-                      numberOfLines={2}
-                      ellipsizeMode='tail'
-                    >
-                      {(Array.isArray(currentSession.regionIds) &&
-                      currentSession.regionIds.length > 0
-                        ? currentSession.regionIds.map(
-                            (id: number) => REGION_ID_TO_NAME_MAP[id]
-                          )
-                        : (currentSession as any).regionNames || []
-                      )
-                        .filter(Boolean)
-                        .join(', ') || '지역 정보 없음'}
-                    </Text>
                   </View>
                 </View>
-              </View>
-            </TouchableOpacity>
-          </View>
-        )}
+              </TouchableOpacity>
+            </View>
+          )}
 
-        {/* 탭 메뉴 */}
-        <View className='bg-white px-6 py-2 border-b border-gray-200'>
-          <View className='flex-row bg-gray-100 rounded-xl p-1'>
-            <TouchableOpacity
-              className={`flex-1 py-3 rounded-lg ${
-                activeTab === 'ongoing' ? 'bg-white' : ''
-              }`}
-              onPress={() => handleTabChange('ongoing')}
-            >
-              <Text
-                className={`text-center font-medium ${
-                  activeTab === 'ongoing' ? 'text-gray-900' : 'text-gray-500'
+          {/* 탭 메뉴 */}
+          <View className='px-5 pt-1 pb-3'>
+            <View className='flex-row bg-gray-200/60 rounded-lg p-1'>
+              <TouchableOpacity
+                className={`flex-1 py-2 rounded-md ${
+                  activeTab === 'ongoing' ? 'bg-white' : ''
                 }`}
+                onPress={() => handleTabChange('ongoing')}
               >
-                모집 중
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              className={`flex-1 py-3 rounded-lg ${
-                activeTab === 'completed' ? 'bg-white' : ''
-              }`}
-              onPress={() => handleTabChange('completed')}
-            >
-              <Text
-                className={`text-center font-medium ${
-                  activeTab === 'completed' ? 'text-gray-900' : 'text-gray-500'
+                <Text
+                  className={`text-center text-[14px] font-medium ${
+                    activeTab === 'ongoing' ? 'text-gray-900' : 'text-gray-500'
+                  }`}
+                >
+                  모집 중
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                className={`flex-1 py-2 rounded-md ${
+                  activeTab === 'completed' ? 'bg-white' : ''
                 }`}
+                onPress={() => handleTabChange('completed')}
               >
-                완료
-              </Text>
-            </TouchableOpacity>
+                <Text
+                  className={`text-center text-[14px] font-medium ${
+                    activeTab === 'completed' ? 'text-gray-900' : 'text-gray-500'
+                  }`}
+                >
+                  완료
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
+    </View>
+  );
 
+  return (
+    <CustomSafeAreaView style={{ backgroundColor: '#F9FAFB' }}>
+      <View className='flex-1'>
         {/* 여행 목록 */}
-        <View className='flex-1 px-6 pt-4'>
+        <View className='flex-1'>
           {isLoading && filteredSessions.length === 0 ? (
-            <View className='flex-1 items-center justify-center py-20'>
-              <ActivityIndicator size='large' color='#5B67F5' />
-              <Text className='text-gray-500 text-lg mt-4'>로딩 중...</Text>
-            </View>
+            <ScrollView contentContainerStyle={{ paddingHorizontal: 20 }}>
+              {listHeader}
+              <View className='items-center justify-center py-20'>
+                <ActivityIndicator size='large' color='#5B67F5' />
+                <Text className='text-gray-500 text-lg mt-4'>로딩 중...</Text>
+              </View>
+            </ScrollView>
           ) : error ? (
-            <View className='flex-1 items-center justify-center py-20'>
-              <Text className='text-red-500 text-lg'>오류가 발생했습니다.</Text>
-            </View>
+            <ScrollView contentContainerStyle={{ paddingHorizontal: 20 }}>
+              {listHeader}
+              <View className='items-center justify-center py-20'>
+                <Text className='text-red-500 text-lg'>오류가 발생했습니다.</Text>
+              </View>
+            </ScrollView>
           ) : filteredSessions.length === 0 ? (
-            <View className='flex-1 items-center justify-center py-20'>
-              <Text className='text-gray-500 text-lg'>
-                {activeTab === 'ongoing'
-                  ? '모집 중인 여행이 없습니다.'
-                  : '완료된 여행이 없습니다.'}
-              </Text>
-            </View>
+            <ScrollView contentContainerStyle={{ paddingHorizontal: 20 }}>
+              {listHeader}
+              <View className='items-center justify-center py-20'>
+                <Text className='text-gray-500 text-lg'>
+                  {activeTab === 'ongoing'
+                    ? '모집 중인 여행이 없습니다.'
+                    : '완료된 여행이 없습니다.'}
+                </Text>
+              </View>
+            </ScrollView>
           ) : activeTab === 'completed' ? (
             // 완료 탭일 때는 삭제 버튼이 있는 직접 렌더링
             <FlatList
@@ -407,7 +420,8 @@ const GuideTripListScreen: React.FC = () => {
                 loadMore(['COMPLETED']);
               }}
               onEndReachedThreshold={0.5}
-              ListFooterComponent={renderFooter}
+              ListHeaderComponent={listHeader}
+                ListFooterComponent={renderFooter}
               refreshControl={
                 <RefreshControl
                   refreshing={isLoading && filteredSessions.length > 0}
@@ -416,7 +430,7 @@ const GuideTripListScreen: React.FC = () => {
                   }}
                 />
               }
-              contentContainerStyle={{ paddingBottom: bottom }}
+              contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: bottom }}
             />
           ) : (
             // 모집 중 탭일 때는 기존 GuideSessionList 사용
@@ -427,7 +441,8 @@ const GuideTripListScreen: React.FC = () => {
                 loadMore(['RECRUITING', 'RECRUITMENT_CLOSED', 'IN_PROGRESS']);
               }}
               onEndReachedThreshold={0.5}
-              ListFooterComponent={renderFooter}
+              ListHeaderComponent={listHeader}
+                ListFooterComponent={renderFooter}
               refreshControl={
                 <RefreshControl
                   refreshing={isLoading && filteredSessions.length > 0}
@@ -440,7 +455,7 @@ const GuideTripListScreen: React.FC = () => {
                   }}
                 />
               }
-              contentContainerStyle={{ paddingBottom: bottom }}
+              contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: bottom }}
             />
           )}
         </View>

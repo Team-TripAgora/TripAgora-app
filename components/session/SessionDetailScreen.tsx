@@ -52,7 +52,6 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
 }) => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const bottomActionPadding = Math.min(Math.max(insets.bottom, 16), 24);
   const segments = useSegments();
   const { id, fromProfile } = useLocalSearchParams<{
     id: string;
@@ -226,7 +225,6 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
   const [isImageViewerVisible, setIsImageViewerVisible] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [scrollViewRef, setScrollViewRef] = useState<ScrollView | null>(null);
 
   // 섹션 네비게이션 관련 상태
   const sectionRefs = {
@@ -540,14 +538,15 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
     [] // sectionRefs는 ref 객체이므로 안정적이어서 의존성 배열에 포함할 필요 없음
   );
 
-  // 맨 위로 스크롤
+  // 맨 위로: 한 화면 넘게 내려갔을 때만 버튼을 보인다
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const handleMainScroll = useCallback((event: any) => {
+    const next =
+      event.nativeEvent.contentOffset.y > Dimensions.get('window').height;
+    setShowScrollTop((prev) => (prev === next ? prev : next));
+  }, []);
   const scrollToTop = useCallback(() => {
-    if (mainScrollViewRef.current) {
-      mainScrollViewRef.current.scrollTo({
-        y: 0,
-        animated: true,
-      });
-    }
+    mainScrollViewRef.current?.scrollTo({ y: 0, animated: true });
   }, []);
 
   // 이미지 관련 함수들
@@ -574,21 +573,6 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
     setSelectedImageIndex(index);
   };
 
-  const goToNextImage = () => {
-    if (imageUrls.length <= 1) return;
-    const nextIndex = (currentImageIndex + 1) % imageUrls.length;
-    scrollViewRef?.scrollTo({ x: nextIndex * SCREEN_WIDTH, animated: true });
-    setCurrentImageIndex(nextIndex);
-  };
-
-  const goToPreviousImage = () => {
-    if (imageUrls.length <= 1) return;
-    const prevIndex =
-      currentImageIndex === 0 ? imageUrls.length - 1 : currentImageIndex - 1;
-    scrollViewRef?.scrollTo({ x: prevIndex * SCREEN_WIDTH, animated: true });
-    setCurrentImageIndex(prevIndex);
-  };
-
   // 이미지 관련 useEffect
   useEffect(() => {
     if (imageUrls.length > 0) {
@@ -605,6 +589,8 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
     <View className='flex-1 bg-white'>
       <ScrollView
         ref={mainScrollViewRef}
+        onScroll={handleMainScroll}
+        scrollEventThrottle={100}
         contentContainerClassName='pb-[100px]'
         refreshControl={
           userType === 'guide' ? (
@@ -617,7 +603,6 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
           {imageUrls.length > 0 ? (
             <>
               <ScrollView
-                ref={setScrollViewRef}
                 horizontal
                 pagingEnabled
                 showsHorizontalScrollIndicator={false}
@@ -635,28 +620,11 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
                 ))}
               </ScrollView>
 
-              {/* 좌우 네비게이션 버튼 */}
-              {imageUrls.length > 1 && (
-                <>
-                  <TouchableOpacity
-                    className='absolute top-[50%] left-[16px] w-[40px] h-[40px] rounded-[20px] bg-[rgba(0,0,0,0.5)] items-center justify-center' style={{ transform: [{ translateY: -20 }] }}
-                    onPress={goToPreviousImage}
-                  >
-                    <Ionicons name='chevron-back' size={24} color='#fff' />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    className='absolute top-[50%] w-[40px] h-[40px] rounded-[20px] bg-[rgba(0,0,0,0.5)] items-center justify-center right-[16px]' style={{ left: undefined, transform: [{ translateY: -20 }] }}
-                    onPress={goToNextImage}
-                  >
-                    <Ionicons name='chevron-forward' size={24} color='#fff' />
-                  </TouchableOpacity>
-                </>
-              )}
             </>
           ) : (
             <View className='w-[100%] h-[100%] bg-[#F3F4F6] items-center justify-center'>
-              <Ionicons name='image-outline' size={48} color='#9CA3AF' />
-              <Text className='mt-[8px] text-[16px] text-[#9CA3AF]'>대표 이미지 없음</Text>
+              <Ionicons name='image-outline' size={32} color='#9CA3AF' />
+              <Text className='mt-[6px] text-[13px] text-[#9CA3AF]'>대표 이미지 없음</Text>
             </View>
           )}
 
@@ -859,7 +827,7 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
         </View>
 
         {/* 구분선 */}
-        <View className='h-[8px] bg-[#F4F4F4]' />
+        <View className='h-[8px] bg-[#F3F4F6]' />
 
         {/* 섹션 네비게이션 */}
         <View className='bg-white border-b-[1px] border-b-[#E5E7EB]'>
@@ -901,22 +869,22 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
         </View>
 
         {/* 구분선 */}
-        <View className='h-[8px] bg-[#F4F4F4]' />
+        <View className='h-[8px] bg-[#F3F4F6]' />
 
         {/* 여행 소개 섹션 */}
         <View ref={sectionRefs.info} className='px-[20px] py-[20px]'>
-          <Text className='text-[20px] font-bold'>여행 소개</Text>
+          <Text className='text-[17px] font-bold text-gray-900'>여행 소개</Text>
           <Text className='text-[16px] leading-[22px] text-black mt-[10px]'>
             {content?.trim() || '내용 없음'}
           </Text>
         </View>
 
         {/* 구분선 */}
-        <View className='h-[8px] bg-[#F4F4F4]' />
+        <View className='h-[8px] bg-[#F3F4F6]' />
 
         {/* 사진 섹션 */}
         <View className='px-[20px] py-[20px]'>
-          <Text className='text-[20px] font-bold'>사진</Text>
+          <Text className='text-[17px] font-bold text-gray-900'>사진</Text>
 
           {imageUrls.length > 0 ? (
             <View className='flex-row flex-wrap mt-[16px]'>
@@ -942,12 +910,12 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
         </View>
 
         {/* 구분선 */}
-        <View className='h-[8px] bg-[#F4F4F4]' />
+        <View className='h-[8px] bg-[#F3F4F6]' />
 
         {/* 일정 섹션 */}
         <View ref={sectionRefs.itinerary} className='px-[20px] py-[20px]'>
           <View className='flex-row items-center justify-between'>
-            <Text className='text-[20px] font-bold'>일정</Text>
+            <Text className='text-[17px] font-bold text-gray-900'>일정</Text>
             {availableDays.length > 0 && userType === 'traveler' && (
               <TouchableOpacity
                 onPress={() => {
@@ -1021,10 +989,10 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
           </>
         )}
 
-        <View className='h-[8px] bg-[#F4F4F4]' />
+        <View className='h-[8px] bg-[#F3F4F6]' />
         {/* 리뷰 섹션 */}
         <View ref={sectionRefs.review} className='px-[20px] py-[20px]'>
-          <Text className='text-[20px] font-bold'>리뷰</Text>
+          <Text className='text-[17px] font-bold text-gray-900'>리뷰</Text>
 
           {isLoadingReviews ? (
             <View className='items-center justify-center py-[40px]'>
@@ -1124,7 +1092,7 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
         </View>
 
         {/* 구분선 */}
-        <View className='h-[8px] bg-[#F4F4F4]' />
+        <View className='h-[8px] bg-[#F3F4F6]' />
 
         {/* 참여자 목록 섹션 */}
         {(() => {
@@ -1134,7 +1102,7 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
           return travelers.length > 0 ? (
             <>
               <View ref={sectionRefs.participants} className='px-[20px] py-[20px]'>
-                <Text className='text-[20px] font-bold'>참여자 목록</Text>
+                <Text className='text-[17px] font-bold text-gray-900'>참여자 목록</Text>
                 <View className='mt-[16px] gap-[8px]'>
                   {travelers.map((participant, index) => (
                     <View key={index} className='flex-row items-center py-[6px]'>
@@ -1156,7 +1124,7 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
           ) : participants.length > 0 ? (
             <>
               <View ref={sectionRefs.participants} className='px-[20px] py-[20px]'>
-                <Text className='text-[20px] font-bold'>참여자 목록</Text>
+                <Text className='text-[17px] font-bold text-gray-900'>참여자 목록</Text>
                 <View className='items-center justify-center py-[40px]'>
                   <Ionicons name='people-outline' size={48} color='#9CA3AF' />
                   <Text className='mt-[12px] text-[16px] text-[#9CA3AF]'>
@@ -1171,42 +1139,44 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
         <View className='h-[40px]' />
       </ScrollView>
 
-      {/* 맨 위로 스크롤 버튼 */}
-      <TouchableOpacity
-        className='absolute right-[20px] w-[48px] h-[48px] rounded-[24px] bg-primary items-center justify-center'
-        style={{
-          bottom: insets.bottom + 12, // 하단 액션 버튼 위에 위치
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.25,
-          shadowRadius: 3.84,
-          elevation: 5,
-        }}
-        onPress={scrollToTop}
-        activeOpacity={0.8}
-      >
-        <Ionicons name='arrow-up' size={24} color='#FFFFFF' />
-      </TouchableOpacity>
+      {showScrollTop && (
+        <TouchableOpacity
+          className='absolute right-[20px] w-[44px] h-[44px] rounded-full bg-white border-[1px] border-gray-200 items-center justify-center'
+          style={{
+            // 하단 버튼 바(위아래 12 + 버튼 52) 바로 위. 탭바가 하단 안전 영역을 맡는다
+            bottom: 12 + 52 + 12 + 12,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.12,
+            shadowRadius: 4,
+            elevation: 3,
+          }}
+          onPress={scrollToTop}
+          activeOpacity={0.8}
+          accessibilityLabel='맨 위로'
+        >
+          <Ionicons name='arrow-up' size={20} color='#374151' />
+        </TouchableOpacity>
+      )}
 
       {/* 하단 액션 버튼 */}
       <View
-        className='absolute bottom-0 left-0 right-0 flex-row px-[20px] py-[16px] bg-white border-t-[1px] border-t-[#E5E7EB] gap-[12px]' style={{ paddingBottom: bottomActionPadding, bottom: -insets.bottom }}
+        className='absolute bottom-0 left-0 right-0 flex-row px-5 py-3 bg-white border-t border-[#E5E7EB] gap-[8px]'
       >
         {status === 'COMPLETED' ? (
           // 완료된 세션
           userType === 'guide' ? (
             // 가이드: 완료된 여행입니다 (비활성화)
-            <TouchableOpacity
-              className='flex-1 py-[16px] rounded-[12px] items-center justify-center flex-row gap-[8px] bg-[#F3F4F6] border-[1px] border-[#D1D5DB]'
-              disabled={true}
+            <View
+              className='flex-1 h-[52px] rounded-xl items-center justify-center bg-gray-50'
             >
-              <Text className='text-[#9CA3AF] text-[16px] font-semibold text-center'>완료된 여행입니다</Text>
-            </TouchableOpacity>
+              <Text className='text-gray-500 text-[15px] font-medium text-center'>완료된 여행입니다</Text>
+            </View>
           ) : (
             // 여행자: 세션 룸과 리뷰 작성 버튼
             <>
               <TouchableOpacity
-                className='flex-1 py-[16px] rounded-[12px] items-center justify-center flex-row gap-[8px] bg-[#E6E9FF] border-[1px] border-[#C5CCFF]'
+                className='flex-1 h-[52px] rounded-xl items-center justify-center flex-row gap-[8px] bg-white border-[1px] border-gray-200'
                 onPress={() => {
                   const sessionRoomPath = segments.join('/').includes('/trip/')
                     ? `/traveler/trip/${id}/session-room`
@@ -1214,10 +1184,10 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
                   router.push(sessionRoomPath as any);
                 }}
               >
-                <Text className='text-primary text-[16px] font-semibold text-center'>여행 룸</Text>
+                <Text className='text-gray-700 text-[16px] font-semibold text-center'>여행 룸</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                className='flex-1 py-[16px] rounded-[12px] items-center justify-center flex-row gap-[8px] bg-primary'
+                className='flex-1 h-[52px] rounded-xl items-center justify-center flex-row gap-[8px] bg-primary'
                 onPress={() => {
                   router.push({
                     pathname: '/ReviewWriteScreen',
@@ -1231,24 +1201,23 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
           )
         ) : status === 'IN_PROGRESS' ? (
           // 진행 중인 세션: 여행 삭제/참여 취소 불가
-          <TouchableOpacity
-            className='flex-1 py-[16px] rounded-[12px] items-center justify-center flex-row gap-[8px] bg-[#F3F4F6] border-[1px] border-[#D1D5DB]'
-            disabled={true}
+          <View
+            className='flex-1 h-[52px] rounded-xl items-center justify-center bg-gray-50'
           >
-            <Text className='text-[#9CA3AF] text-[16px] font-semibold text-center'>여행이 진행중입니다</Text>
-          </TouchableOpacity>
+            <Text className='text-gray-500 text-[15px] font-medium text-center'>여행이 진행중입니다</Text>
+          </View>
         ) : userType === 'guide' ? (
           // 가이드: 일반 상태
           <>
             <TouchableOpacity
-              className='flex-1 py-[16px] rounded-[12px] items-center justify-center flex-row gap-[8px] bg-[#E6E9FF] border-[1px] border-[#C5CCFF]'
+              className='flex-1 h-[52px] rounded-xl items-center justify-center flex-row gap-[8px] bg-white border-[1px] border-gray-200'
               onPress={handleDeleteSession}
             >
-              <Text className='text-primary text-[16px] font-semibold text-center'>여행 삭제</Text>
+              <Text className='text-gray-700 text-[16px] font-semibold text-center'>여행 삭제</Text>
             </TouchableOpacity>
             {status === 'RECRUITING' && (
               <TouchableOpacity
-                className='flex-1 py-[16px] rounded-[12px] items-center justify-center flex-row gap-[8px] bg-primary'
+                className='flex-1 h-[52px] rounded-xl items-center justify-center flex-row gap-[8px] bg-primary'
                 onPress={handleCloseRecruitment}
               >
                 <Text className='text-white text-[16px] font-semibold text-center'>모집 마감</Text>
@@ -1257,18 +1226,17 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
           </>
         ) : isMySession ? (
           // 여행자: 자신이 개설한 세션
-          <TouchableOpacity
-            className='flex-1 py-[16px] rounded-[12px] items-center justify-center flex-row gap-[8px] bg-[#F3F4F6] border-[1px] border-[#D1D5DB]'
-            disabled={true}
+          <View
+            className='flex-1 h-[52px] rounded-xl items-center justify-center bg-gray-50'
           >
-            <Text className='text-[#9CA3AF] text-[16px] font-semibold text-center'>
+            <Text className='text-gray-500 text-[15px] font-medium text-center'>
               내가 개설한 여행입니다
             </Text>
-          </TouchableOpacity>
+          </View>
         ) : isParticipating ? (
           // 여행자: 참여 중인 세션 (위시리스트 버튼 없음)
           <TouchableOpacity
-            className={`flex-1 py-[16px] rounded-[12px] items-center justify-center flex-row gap-[8px] border-[1px] border-[#EF4444] ${isSubmitting ? 'bg-[#9CA3AF]' : 'bg-white'}`}
+            className={`flex-1 h-[52px] rounded-xl items-center justify-center flex-row gap-[8px] border-[1px] border-[#EF4444] ${isSubmitting ? 'bg-[#9CA3AF]' : 'bg-white'}`}
             onPress={handleCancelParticipation}
             disabled={isSubmitting}
           >
@@ -1281,7 +1249,7 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
           <>
             {/* 여행자용 하트 버튼 */}
             <TouchableOpacity
-              className='w-[78px] h-[52px] rounded-[12px] bg-white border-[1px] border-[#E5E7EB] items-center justify-center'
+              className='w-[56px] h-[52px] rounded-xl bg-white border-[1px] border-[#E5E7EB] items-center justify-center'
               onPress={handleToggleWishlist}
               disabled={isWishlistSubmitting}
             >
@@ -1292,12 +1260,12 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
               />
             </TouchableOpacity>
             <TouchableOpacity
-              className={`flex-1 py-[16px] rounded-[12px] items-center justify-center flex-row gap-[8px] ${isSubmitting ? 'bg-[#9CA3AF]' : 'bg-primary'}`}
+              className={`flex-1 h-[52px] rounded-xl items-center justify-center flex-row gap-[8px] ${isSubmitting ? 'bg-[#9CA3AF]' : 'bg-primary'}`}
               onPress={handleParticipation}
               disabled={isSubmitting}
             >
               <Text className='text-white text-[16px] font-semibold text-center'>
-                {isSubmitting ? '신청 중...' : '여행에 참여 신청하기'}
+                {isSubmitting ? '신청 중...' : '참여 신청하기'}
               </Text>
             </TouchableOpacity>
           </>

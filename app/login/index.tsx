@@ -23,7 +23,7 @@ const LoginScreen: React.FC = () => {
   };
 
   return (
-    <CustomSafeAreaView>
+    <CustomSafeAreaView edges={['top', 'left', 'right', 'bottom']} style={{ backgroundColor: '#F0FAFF' }}>
       <View className='flex-1 items-center justify-center bg-[#F0FAFF]'>
         {/* 로고 */}
         <View className='items-center mb-16'>

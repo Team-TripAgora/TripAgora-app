@@ -166,7 +166,7 @@ const EditSessionItineraryScreen: React.FC = () => {
   };
 
   return (
-    <CustomSafeAreaView>
+    <CustomSafeAreaView edges={['top', 'left', 'right', 'bottom']}>
       <CustomKeyboardAvoidingView>
         <View className='flex-1 bg-white'>
           {!isMapExpanded && (

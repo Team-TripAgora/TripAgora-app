@@ -1,4 +1,5 @@
 import CustomSafeAreaView from '@/components/CustomSafeAreaView';
+import TabHeader from '@/components/common/TabHeader';
 import { useAuth } from '@/hooks/useAuth';
 import { searchSessions } from '@/services/sessions';
 import { SessionInfo } from '@/types/sessions';
@@ -65,83 +66,64 @@ const TravelerHomeScreen: React.FC = () => {
   }, [user?.tagIds]);
 
   return (
-    <CustomSafeAreaView>
-      <View className='flex-1 bg-gray-50'>
-        {/* 헤더 */}
-        <View className='bg-white pt-6 pb-4 px-6'>
-          <TouchableOpacity
-            className='flex-row items-center'
-            onPress={() => router.push('/traveler/my-page')}
-            activeOpacity={0.7}
-          >
-            <View className='w-10 h-10 rounded-full bg-gray-200 justify-center items-center'>
-              {user?.profileImageUrl ? (
-                <RNImage
-                  source={{ uri: user.profileImageUrl }}
-                  className='w-[40px] h-[40px] rounded-[20px]'
-                />
-              ) : (
-                <Ionicons
-                  name='person-circle-outline'
-                  size={36}
-                  color='#6B7280'
-                />
-              )}
-            </View>
-            <Text className='text-xl font-bold ml-3 text-gray-900'>
-              {user?.nickname || '닉네임 없음'}
-            </Text>
-          </TouchableOpacity>
-        </View>
+    <CustomSafeAreaView style={{ backgroundColor: '#F9FAFB' }}>
+      <View className='flex-1'>
+        <TabHeader
+          title={user?.nickname ? `${user.nickname}님, 반가워요` : '반가워요'}
+          subtitle='태그와 일정으로 나에게 맞는 여행을 찾아보세요'
+          right={
+            <TouchableOpacity
+              className='flex-row items-center'
+              onPress={() => router.push('/traveler/my-page')}
+              activeOpacity={0.7}
+            >
+              <View className='w-10 h-10 rounded-full bg-gray-200 justify-center items-center'>
+                {user?.profileImageUrl ? (
+                  <RNImage
+                    source={{ uri: user.profileImageUrl }}
+                    className='w-[40px] h-[40px] rounded-[20px]'
+                  />
+                ) : (
+                  <Ionicons
+                    name='person-circle-outline'
+                    size={36}
+                    color='#6B7280'
+                  />
+                )}
+              </View>
+            </TouchableOpacity>
+          }
+        />
 
         <ScrollView contentContainerClassName='pb-24'>
-          {/* 환영 배너 */}
-          <View className='mx-6 mt-6'>
-            <View className='bg-white rounded-2xl p-6 border border-gray-200'>
-              <View className='flex-row items-center'>
-                <View className='bg-blue-100 w-14 h-14 rounded-full items-center justify-center mr-4'>
-                  <Ionicons name='airplane-outline' size={28} color='#3B82F6' />
-                </View>
-                <View className='flex-1'>
-                  <Text className='text-2xl font-bold text-gray-900 mb-1'>
-                    여행을 떠나보아요!
-                  </Text>
-                  <Text className='text-gray-600 text-base'>
-                    태그와 일정을 통해 나에게 딱 맞는 여행을 찾아보세요
-                  </Text>
-                </View>
-              </View>
-            </View>
-          </View>
-
           {/* 추천 여행 상품 섹션 */}
-          <View className='mt-8 px-6'>
-            <View className='flex-row items-center justify-between mb-4'>
-              <Text className='text-3xl font-bold text-gray-900'>
+          <View className='mt-3'>
+            <View className='flex-row items-center justify-between px-5 mb-3'>
+              <Text className='text-[17px] font-bold text-gray-900'>
                 맞춤 여행 추천
               </Text>
               <TouchableOpacity
                 onPress={() => router.push('/traveler/explore')}
               >
-                <Text className='text-blue-600 font-semibold'>더보기</Text>
+                <Text className='text-[13px] font-medium text-gray-500'>더보기</Text>
               </TouchableOpacity>
             </View>
 
             {isLoadingRecommended ? (
               <View className='py-8 items-center'>
-                <ActivityIndicator size='large' color='#3B82F6' />
+                <ActivityIndicator size='large' color='#5B67F5' />
               </View>
             ) : recommendedSessions.length > 0 ? (
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                contentContainerClassName='pr-2'
+                contentContainerClassName='px-5'
               >
                 {/* 추천 상품 리스트 */}
                 {recommendedSessions.map((session) => (
                   <TouchableOpacity
                     key={session.tripId}
-                    className='bg-white rounded-2xl mr-3 overflow-hidden shadow-sm border border-gray-100 w-[180px]'
+                    className='bg-white rounded-2xl mr-3 overflow-hidden shadow-sm border border-gray-100 w-[160px]'
                     onPress={() =>
                       router.push(
                         `/traveler/explore/${session.tripId}` as any
@@ -149,12 +131,12 @@ const TravelerHomeScreen: React.FC = () => {
                     }
                   >
                     <View
-                      className='bg-gray-200 w-[100%] h-[120px]'
+                      className='bg-gray-200 w-[100%] h-[108px]'
                     >
                       {session.firstImageUrl ? (
                         <Image
                           source={{ uri: session.firstImageUrl }}
-                          style={{ width: '100%', height: 120 }}
+                          style={{ width: '100%', height: 108 }}
                           contentFit='cover'
                         />
                       ) : (
@@ -167,9 +149,9 @@ const TravelerHomeScreen: React.FC = () => {
                         </View>
                       )}
                     </View>
-                    <View className='p-4'>
+                    <View className='p-3'>
                       <Text
-                        className='text-lg font-semibold text-gray-900 mb-2'
+                        className='text-[15px] font-semibold text-gray-900 mb-1.5'
                         numberOfLines={2}
                       >
                         {session.title}
@@ -177,10 +159,10 @@ const TravelerHomeScreen: React.FC = () => {
                       <View className='flex-row items-center'>
                         <Ionicons
                           name='calendar-outline'
-                          size={14}
+                          size={13}
                           color='#6B7280'
                         />
-                        <Text className='text-sm text-gray-600 ml-1'>
+                        <Text className='text-[12px] text-gray-500 ml-1'>
                           {formatDateForDisplay(session.startDate)}
                         </Text>
                       </View>

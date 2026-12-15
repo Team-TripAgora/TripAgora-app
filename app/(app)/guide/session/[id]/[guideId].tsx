@@ -1,3 +1,4 @@
+import CustomSafeAreaView from '@/components/CustomSafeAreaView';
 import GuideProfileScreen from '@/components/guide/GuideProfileScreen';
 import { useLocalSearchParams } from 'expo-router';
 import React from 'react';
@@ -11,10 +12,12 @@ const SessionGuideProfileScreen: React.FC = () => {
   const guideProfileId = guideId ? parseInt(guideId) : undefined;
 
   return (
-    <GuideProfileScreen
-      guideProfileId={guideProfileId}
-      showBackButton={true}
-    />
+    <CustomSafeAreaView>
+      <GuideProfileScreen
+        guideProfileId={guideProfileId}
+        showBackButton={true}
+      />
+    </CustomSafeAreaView>
   );
 };
 

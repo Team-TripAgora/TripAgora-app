@@ -3,6 +3,7 @@ import {
   InteractiveMapViewRef,
 } from '@/components/map/InteractiveMapView';
 import FullScreenLoader from '@/components/ui/FullScreenLoader';
+import ScreenHeader from '@/components/common/ScreenHeader';
 import { useSessionDetails } from '@/hooks/sessions/useSessionDetails';
 import { sendSOS } from '@/services/sos';
 import { SessionItinerary } from '@/types/sessions';
@@ -336,7 +337,7 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
   const actionCards = isGuide
     ? [
         {
-          title: '일행 확인하기',
+          title: '일행 위치',
           subtitle: '참여자들의 현재 위치를 확인하세요',
           icon: 'location' as const,
           disabled: false,
@@ -344,7 +345,7 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
           variant: 'primary' as const,
         },
         {
-          title: '채팅하기',
+          title: '채팅',
           subtitle: '일행과 채팅을 나눠보세요',
           icon: 'chatbubbles' as const,
           disabled: !roomId,
@@ -352,7 +353,7 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
           variant: 'primary' as const,
         },
         {
-          title: '공지하기',
+          title: '공지',
           subtitle: '일행에게 공지를 발송할 수 있어요',
           icon: 'notifications' as const,
           disabled: !roomId,
@@ -362,7 +363,7 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
       ]
     : [
         {
-          title: '일행 확인하기',
+          title: '일행 위치',
           subtitle: '참여자들의 현재 위치를 확인하세요',
           icon: 'location' as const,
           disabled: false,
@@ -370,7 +371,7 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
           variant: 'primary' as const,
         },
         {
-          title: '채팅하기',
+          title: '채팅',
           subtitle: '일행과 채팅을 나눠보세요',
           icon: 'chatbubbles' as const,
           disabled: !roomId,
@@ -378,7 +379,7 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
           variant: 'primary' as const,
         },
         {
-          title: '공지 목록',
+          title: '공지',
           subtitle: '가이드가 보낸 공지를 확인하세요',
           icon: 'megaphone' as const,
           disabled: !roomId,
@@ -389,65 +390,56 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
 
   return (
     <View className='flex-1 bg-white'>
-      <View className='absolute top-0 left-0 right-0 flex-row items-center justify-between px-[20px] pt-[16px] pb-[16px] z-[20]'>
-        <TouchableOpacity
-          className='w-[44px] h-[44px] rounded-[22px] bg-white border-[1px] border-[#E5E7EB] items-center justify-center'
-          onPress={() => router.back()}
-        >
-          <Ionicons name='arrow-back' size={24} color='#000' />
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          className='w-[44px] h-[44px] rounded-[22px] bg-white border-[1px] border-[#E5E7EB] items-center justify-center'
-          onPress={handleGoToDetail}
-        >
-          <Ionicons name='information-circle-outline' size={24} color='#000' />
-        </TouchableOpacity>
-      </View>
+      <ScreenHeader
+        title='여행 룸'
+        right={
+          <TouchableOpacity
+            className='w-[44px] h-[44px] items-center justify-center'
+            onPress={handleGoToDetail}
+            accessibilityLabel='여행 상세 보기'
+          >
+            <Ionicons name='information-circle-outline' size={24} color='#111827' />
+          </TouchableOpacity>
+        }
+      />
 
       <ScrollView
-        className='flex-1 pt-[80px]'
-        contentContainerClassName='pb-[100px]'
+        className='flex-1'
+        contentContainerClassName='pt-[16px] pb-[40px]'
         showsVerticalScrollIndicator={false}
       >
-        <View className='mx-[20px] mb-[20px] p-[20px] rounded-[20px] bg-[#F8F9FF] border-[1px] border-[#E0E7FF]'>
-          <Text className='text-[13px] font-semibold text-primary mb-[8px]'>
+        <View className='mx-[20px] mb-[16px] p-[16px] rounded-[14px] bg-[#F5F6FF]'>
+          <Text className='text-[12px] font-semibold text-primary mb-[4px]'>
             {isGuide ? '현재 진행 중' : '나의 여행'}
           </Text>
-          <Text className='text-[22px] font-bold text-[#111827] mb-[4px]'>{title || '여행 일정'}</Text>
-          <Text className='text-[16px] text-[#6B7280] mb-[4px]'>
+          <Text className='text-[18px] font-bold text-[#111827] mb-[2px]' numberOfLines={2}>{title || '여행 일정'}</Text>
+          <Text className='text-[14px] text-[#6B7280] mb-[2px]'>
             {formatDate(startDate)} - {formatDate(endDate)}
           </Text>
-          {summaryMeta && <Text className='text-[14px] text-[#4B5563] mb-[16px]'>{summaryMeta}</Text>}
+          {summaryMeta && <Text className='text-[13px] text-[#4B5563]'>{summaryMeta}</Text>}
           <TouchableOpacity
-            className='border-[1px] border-[#C5CCFF] rounded-[12px] py-[12px] items-center'
+            className='mt-[12px] bg-white rounded-[10px] py-[10px] items-center'
             onPress={isGuide ? handleEditItinerary : handleGoToDetail}
           >
-            <Text className='text-[15px] font-semibold text-primary'>
+            <Text className='text-[14px] font-semibold text-primary'>
               {isGuide ? '일정 편집하기' : '여행 상세 보기'}
             </Text>
           </TouchableOpacity>
         </View>
 
-        <View className='px-[20px] gap-[12px] mb-[20px]'>
-          {actionCards.map((card, index) => (
+        <View className='flex-row px-[20px] gap-[8px] mb-[16px]'>
+          {actionCards.map((card) => (
             <TouchableOpacity
               key={card.title}
-              className={`flex-row items-center py-[16px] px-[18px] rounded-[18px] border-[1px] gap-[14px] ${card.variant === 'secondary' ? 'border-[#F3E8FF] bg-[#FBF8FF]' : 'border-[#E0E7FF] bg-white'} ${card.disabled ? 'opacity-[0.6]' : ''}`}
+              className={`flex-1 items-center py-[14px] rounded-[14px] bg-[#F9FAFB] border-[1px] border-[#E5E7EB] ${card.disabled ? 'opacity-50' : ''}`}
               onPress={card.onPress}
               disabled={card.disabled}
               activeOpacity={0.85}
             >
-              <View
-                className={card.variant === 'secondary' ? 'w-[44px] h-[44px] rounded-[14px] items-center justify-center bg-[#F1ECFF]' : 'w-[44px] h-[44px] rounded-[14px] items-center justify-center bg-[#E6E9FF]'}
-              >
+              <View className='w-[40px] h-[40px] rounded-full items-center justify-center bg-[#EEF0FF] mb-[6px]'>
                 <Ionicons name={card.icon} size={20} color='#5B67F5' />
               </View>
-              <View className='flex-1'>
-                <Text className='text-[16px] font-semibold text-[#111827] mb-[4px]'>{card.title}</Text>
-                <Text className='text-[13px] text-[#6B7280]'>{card.subtitle}</Text>
-              </View>
-              <Ionicons name='chevron-forward' size={20} color='#9CA3AF' />
+              <Text className='text-[13px] font-semibold text-[#111827]'>{card.title}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -459,22 +451,22 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
               onPress={handleSendSOS}
               activeOpacity={0.8}
             >
-              <Ionicons name='alert-circle' size={24} color='#fff' />
-              <Text className='text-white text-[18px] font-bold ml-[8px]'>SOS 보내기</Text>
+              <Ionicons name='alert-circle' size={20} color='#fff' />
+              <Text className='text-white text-[16px] font-semibold ml-[6px]'>SOS 보내기</Text>
             </TouchableOpacity>
           </View>
         )}
 
-        <View className='mx-[20px] mb-[20px] p-[20px] rounded-[20px] bg-white border-[1px] border-[#E5E7EB]'>
-          <View className='flex-row items-center justify-between mb-[16px]'>
-            <Text className='text-[18px] font-bold text-[#111827]'>다음 일정 미리보기</Text>
+        <View className='mx-[20px] mb-[16px]'>
+          <View className='flex-row items-center justify-between mb-[10px]'>
+            <Text className='text-[16px] font-bold text-[#111827]'>다음 일정 미리보기</Text>
             <Text className='text-[14px] text-[#6B7280]'>
               {selectedDayItineraries.length > 0
                 ? `${selectedDayItineraries.length}개의 일정`
                 : '일정 없음'}
             </Text>
           </View>
-          <View className='h-[300px] rounded-[16px] overflow-hidden bg-[#F9FAFB]'>
+          <View className='h-[220px] rounded-[14px] overflow-hidden bg-[#F9FAFB]'>
             {selectedDayItineraries.length > 0 ? (
               <InteractiveMapView
                 ref={mapViewRef}
@@ -487,9 +479,8 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
               />
             ) : (
               <View className='flex-1 items-center justify-center bg-[#F3F4F6]'>
-                <Ionicons name='map' size={48} color='#9CA3AF' />
-                <Text className='text-[18px] font-semibold text-[#9CA3AF] mt-[12px]'>지도 영역</Text>
-                <Text className='text-[14px] text-[#9CA3AF] mt-[4px]'>일정이 없습니다</Text>
+                <Ionicons name='map-outline' size={32} color='#9CA3AF' />
+                <Text className='text-[13px] text-[#9CA3AF] mt-[6px]'>표시할 일정이 없어요</Text>
               </View>
             )}
           </View>
@@ -497,8 +488,8 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
 
         {availableDays.length > 0 && (
           <View className='px-[20px] mb-[20px]'>
-            <View className='flex-row items-center justify-between mb-[16px]'>
-              <Text className='text-[18px] font-bold text-[#111827]'>일정 보기</Text>
+            <View className='flex-row items-center justify-between mb-[10px]'>
+              <Text className='text-[16px] font-bold text-[#111827]'>일정 보기</Text>
               <Text className='text-[14px] text-[#6B7280]'>
                 {`총 ${selectedDayItineraries.length}개의 일정`}
               </Text>
@@ -507,11 +498,11 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
               {availableDays.map((dayNumber) => (
                 <TouchableOpacity
                   key={dayNumber}
-                  className={selectedDay === dayNumber ? 'py-[10px] px-[20px] rounded-[25px] border-[1px] border-primary bg-primary' : 'py-[10px] px-[20px] rounded-[25px] border-[1px] border-[#C5CCFF] bg-white'}
+                  className={selectedDay === dayNumber ? 'py-[6px] px-[14px] rounded-full border-[1px] border-primary bg-primary' : 'py-[6px] px-[14px] rounded-full border-[1px] border-[#C5CCFF] bg-white'}
                   onPress={() => setSelectedDay(dayNumber)}
                 >
                   <Text
-                    className={selectedDay === dayNumber ? 'text-[16px] text-white font-normal' : 'text-[16px] text-primary font-normal'}
+                    className={selectedDay === dayNumber ? 'text-[14px] text-white font-medium' : 'text-[14px] text-gray-700'}
                   >
                     {dayNumber}일차
                   </Text>
@@ -527,18 +518,17 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
               const isSelected = item.id === selectedItineraryId;
               return (
                 <View key={item.id} className='flex-row items-start gap-[12px]'>
-                  <View className='w-[72px] py-[8px] rounded-[12px] bg-[#E6E9FF] items-center'>
-                    <Text className='text-[15px] font-bold text-primary'>
+                  <View className='w-[56px] pt-[12px]'>
+                    <Text className='text-[14px] font-semibold text-primary'>
                       {item.startTime.substring(0, 5)}
                     </Text>
                   </View>
                   <TouchableOpacity
-                    className={`flex-1 p-[16px] rounded-[16px] border-[1px] bg-white ${isSelected ? 'border-primary' : 'border-[#E5E7EB]'}`}
-                    style={{ shadowColor: '#000', shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2, shadowOpacity: isSelected ? 0.15 : 0.05 }}
+                    className={`flex-1 p-[12px] rounded-[12px] border-[1px] bg-white ${isSelected ? 'border-primary' : 'border-[#E5E7EB]'}`}
                     onPress={() => handleItemPress(item)}
                     activeOpacity={0.8}
                   >
-                    <Text className='text-[16px] font-semibold text-black mb-[4px]'>{item.location}</Text>
+                    <Text className='text-[15px] font-semibold text-[#111827] mb-[2px]'>{item.location}</Text>
                     {item.content ? (
                       <Text className='text-[14px] text-[#6B7280] leading-[20px]'>
                         {item.content}
@@ -563,8 +553,7 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
           )}
         </View>
 
-        <View className='h-[60px]' />
-      </ScrollView>
+              </ScrollView>
     </View>
   );
 };

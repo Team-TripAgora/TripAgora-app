@@ -35,7 +35,7 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   const router = useRouter();
 
   return (
-    <View className='h-[56px] flex-row items-center justify-between px-[8px] bg-white border-b-[1px] border-b-[#F0F0F0]'>
+    <View className='h-[56px] flex-row items-center justify-between px-[8px] bg-white border-b-[1px] border-b-[#E5E7EB]'>
       <TouchableOpacity
         className='w-[44px] h-[44px] items-center justify-center'
         onPress={onBack ?? (() => router.back())}

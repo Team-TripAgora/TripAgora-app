@@ -1,4 +1,5 @@
 import CustomSafeAreaView from '@/components/CustomSafeAreaView';
+import BottomCTA from '@/components/common/BottomCTA';
 import {
   Region,
   REGION_DATA,
@@ -10,7 +11,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -86,13 +86,13 @@ const EditTemplateRegionsScreen: React.FC = () => {
   };
 
   return (
-    <CustomSafeAreaView>
+    <CustomSafeAreaView edges={['top', 'left', 'right', 'bottom']}>
       <View className='flex-1 bg-white'>
         {/* Top bar */}
         <ScreenHeader title='지역 선택' />
 
         {/* 선택된 태그 표시 */}
-        <View className='flex-row flex-wrap px-5 py-3 gap-2 border-b border-[#E9E9E9]'>
+        <View className='flex-row flex-wrap px-5 py-3 gap-2 border-b border-[#E5E7EB]'>
           {selectedRegions.map((region) => (
             <View
               key={region.id}
@@ -111,7 +111,7 @@ const EditTemplateRegionsScreen: React.FC = () => {
         {/* Content */}
         <View className='flex-1 flex-row'>
           {/* Parents */}
-          <ScrollView className='w-1/3 border-r border-[#F0F0F0]'>
+          <ScrollView className='w-1/3 border-r border-[#E5E7EB]'>
             <View className='py-2'>
               {parents.map((p) => {
                 const active = p === selectedParent;
@@ -167,22 +167,12 @@ const EditTemplateRegionsScreen: React.FC = () => {
           </ScrollView>
         </View>
 
-        {/* Bottom action */}
-        <View className='px-5 pb-6 pt-3 border-t border-[#E9E9E9] bg-white'>
-          <TouchableOpacity
-            className={`w-full h-[52px] rounded-md items-center justify-center ${
-              selectedRegionIds.length > 0 ? 'bg-primary' : 'bg-[#E5E5EA]'
-            }`}
-            onPress={handleSave}
-            disabled={selectedRegionIds.length === 0 || isSaving}
-          >
-            {isSaving ? (
-              <ActivityIndicator color='#fff' />
-            ) : (
-              <Text className='text-white text-base font-bold'>저장</Text>
-            )}
-          </TouchableOpacity>
-        </View>
+        <BottomCTA
+          label='저장'
+          onPress={handleSave}
+          loading={isSaving}
+          disabled={selectedRegionIds.length === 0}
+        />
       </View>
     </CustomSafeAreaView>
   );

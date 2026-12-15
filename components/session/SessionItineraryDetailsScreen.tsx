@@ -23,14 +23,12 @@ import {
   View,
 } from 'react-native';
 import ScreenHeader from '@/components/common/ScreenHeader';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /**
  * 세션 일정 상세보기 화면 컴포넌트
  * SessionDetailsProvider로 감싸져 있어야 합니다.
  */
 export const SessionItineraryDetailsContent: React.FC = () => {
-  const insets = useSafeAreaInsets();
   const { itineraries, isLoading, refetch } = useSessionDetails();
 
   const [selectedDay, setSelectedDay] = useState<number>(1);
@@ -115,7 +113,7 @@ export const SessionItineraryDetailsContent: React.FC = () => {
 
       <ScrollView
         contentContainerClassName='grow'
-        contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}
+        contentContainerStyle={{ paddingBottom: 40 }}
       >
         <View className='w-[100%] h-[260px] bg-secondary'>
           <InteractiveMapView

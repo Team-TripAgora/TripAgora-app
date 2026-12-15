@@ -1,5 +1,6 @@
 import CustomKeyboardAvoidingView from '@/components/CustomKeyboardAvoidingView';
 import CustomSafeAreaView from '@/components/CustomSafeAreaView';
+import BottomCTA from '@/components/common/BottomCTA';
 import { REGION_ID_TO_NAME_MAP } from '@/constants/Regions';
 import { SessionDetailsProvider } from '@/contexts/SessionDetailsProvider';
 import { useSessionDetails } from '@/hooks/sessions/useSessionDetails';
@@ -18,7 +19,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import ScreenHeader from '@/components/common/ScreenHeader';
 
@@ -29,8 +29,6 @@ import ScreenHeader from '@/components/common/ScreenHeader';
 const EditRecruitmentContent: React.FC = () => {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const insets = useSafeAreaInsets();
-  const bottomActionPadding = Math.min(Math.max(insets.bottom, 12), 18);
   const sessionDetails = useSessionDetails();
   const {
     title = '',
@@ -157,37 +155,37 @@ const EditRecruitmentContent: React.FC = () => {
       <ScrollView
         className='flex-1'
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: bottomActionPadding + 90 }}
+        contentContainerStyle={{ paddingBottom: 24 }}
       >
         {/* 메인 제목 */}
         <View className='px-5 mb-5 pt-5'>
-          <Text className='text-xl font-bold text-[#5B67F5]'>
+          <Text className='text-[20px] font-bold text-gray-900'>
             모집 정보를 수정해요
           </Text>
         </View>
 
         {/* 여행 정보 섹션 */}
         <View className='px-5 mb-5'>
-          <View className='flex-row items-center bg-white rounded-lg p-4'>
-            <View className='w-20 h-20 rounded-lg mr-6'>
+          <View className='flex-row items-center bg-gray-50 rounded-xl p-3'>
+            <View className='w-16 h-16 rounded-lg mr-3'>
               {hasImageError || !imageUrls || imageUrls.length === 0 ? (
-                <View className='w-20 h-20 rounded-lg bg-gray-300 items-center justify-center'>
+                <View className='w-16 h-16 rounded-lg bg-gray-200 items-center justify-center'>
                   <Ionicons name='image-outline' size={24} color='#9CA3AF' />
                 </View>
               ) : (
                 <Image
                   source={{ uri: imageUrls[0] }}
-                  style={{ width: 80, height: 80, borderRadius: 8 }}
+                  style={{ width: 64, height: 64, borderRadius: 8 }}
                   contentFit='cover'
                   onError={() => setHasImageError(true)}
                 />
               )}
             </View>
             <View className='flex-1'>
-              <Text className='text-lg font-bold text-black mb-2'>{title}</Text>
+              <Text className='text-[16px] font-semibold text-gray-900 mb-1' numberOfLines={2}>{title}</Text>
               <View className='flex-row items-center'>
                 <Ionicons name='location-outline' size={16} color='#999' />
-                <Text className='text-base text-black ml-2'>{regionNames}</Text>
+                <Text className='text-[13px] text-gray-500 ml-1'>{regionNames}</Text>
               </View>
             </View>
           </View>
@@ -195,19 +193,19 @@ const EditRecruitmentContent: React.FC = () => {
 
         {/* 현재 모집 정보 표시 */}
         <View className='px-5 mb-6'>
-          <Text className='text-lg font-bold text-[#5B67F5] mb-4'>
+          <Text className='text-[15px] font-semibold text-gray-900 mb-3'>
             현재 모집 정보
           </Text>
-          <View className='bg-[#F8F9FA] rounded-2xl p-4'>
+          <View className='bg-gray-50 rounded-xl p-3'>
             <View className='flex-row items-center mb-3'>
               <Ionicons name='people-outline' size={20} color='#5B67F5' />
-              <Text className='text-base text-black ml-3'>
+              <Text className='text-[14px] text-gray-700 ml-2'>
                 모집 인원 : {maxParticipants}명
               </Text>
             </View>
             <View className='flex-row items-center'>
               <Ionicons name='calendar-outline' size={20} color='#5B67F5' />
-              <Text className='text-base text-black ml-3'>
+              <Text className='text-[14px] text-gray-700 ml-2'>
                 시작 날짜:{' '}
                 {startDate ? formatDate(new Date(startDate)) : '날짜 정보 없음'}
               </Text>
@@ -217,48 +215,48 @@ const EditRecruitmentContent: React.FC = () => {
 
         {/* 모집 인원 수정 */}
         <View className='px-5 mb-8'>
-          <Text className='text-lg font-bold text-[#5B67F5] mb-4'>
+          <Text className='text-[15px] font-semibold text-gray-900 mb-3'>
             모집 인원 (가이드 제외)
           </Text>
-          <View className='flex-row items-center justify-center gap-5'>
+          <View className='flex-row items-center gap-3'>
             <TouchableOpacity
-              className='w-12 h-12 rounded-full bg-[#E6E9FF] items-center justify-center'
+              className='w-10 h-10 rounded-full border border-gray-200 bg-white items-center justify-center'
               onPress={handleDecreaseMembers}
             >
-              <Ionicons name='remove' size={24} color='#5B67F5' />
+              <Ionicons name='remove' size={20} color='#374151' />
             </TouchableOpacity>
             <TextInput
-              className='text-lg font-semibold text-black min-w-[60px] text-center border border-gray-300 rounded-lg py-2'
+              className='text-[16px] font-semibold text-gray-900 min-w-[56px] h-10 text-center border border-gray-200 rounded-lg py-0'
               value={memberCount.toString()}
               onChangeText={handleMemberCountChange}
               keyboardType='numeric'
               selectTextOnFocus
             />
             <TouchableOpacity
-              className='w-12 h-12 rounded-full bg-[#E6E9FF] items-center justify-center'
+              className='w-10 h-10 rounded-full border border-gray-200 bg-white items-center justify-center'
               onPress={handleIncreaseMembers}
             >
-              <Ionicons name='add' size={24} color='#5B67F5' />
+              <Ionicons name='add' size={20} color='#374151' />
             </TouchableOpacity>
           </View>
         </View>
 
         {/* 날짜 수정 */}
-        <View className='px-5 mb-[100px]'>
-          <Text className='text-lg font-bold text-[#5B67F5] mb-4'>
+        <View className='px-5 mb-6'>
+          <Text className='text-[15px] font-semibold text-gray-900 mb-3'>
             시작 날짜
           </Text>
           <TouchableOpacity
-            className='bg-[#E6E9FF] rounded-2xl border border-[#C5CCFF] mt-5'
+            className='bg-white rounded-xl border border-gray-200'
             onPress={showDatePickerModal}
           >
             <View className='flex-row items-center p-4'>
-              <Ionicons name='calendar-outline' size={24} color='#5B67F5' />
+              <Ionicons name='calendar-outline' size={20} color='#374151' />
               <View className='flex-1 ml-3'>
-                <Text className='text-sm text-[#5B67F5] font-medium mb-1'>
+                <Text className='text-[12px] text-gray-500 mb-0.5'>
                   여행 날짜
                 </Text>
-                <Text className='text-base text-black font-semibold'>
+                <Text className='text-[15px] text-gray-900 font-semibold'>
                   {formatDate(selectedDate)}
                 </Text>
               </View>
@@ -279,29 +277,7 @@ const EditRecruitmentContent: React.FC = () => {
         />
       )}
 
-      {/* 하단 버튼 */}
-      <View
-        className='absolute bottom-0 left-0 right-0 px-5 border-t border-[#E9E9E9]'
-        style={{
-          paddingTop: 8,
-          paddingBottom: bottomActionPadding,
-          bottom: -insets.bottom,
-        }}
-      >
-        <TouchableOpacity
-          className={`h-[52px] rounded-lg items-center justify-center ${
-            isUpdating ? 'bg-gray-400' : 'bg-[#5B67F5]'
-          }`}
-          onPress={handleSaveChanges}
-          disabled={isUpdating}
-        >
-          {isUpdating ? (
-            <ActivityIndicator color='white' />
-          ) : (
-            <Text className='text-lg font-bold text-white'>수정 완료하기!</Text>
-          )}
-        </TouchableOpacity>
-      </View>
+      <BottomCTA label='수정 완료' onPress={handleSaveChanges} loading={isUpdating} />
     </View>
   );
 };

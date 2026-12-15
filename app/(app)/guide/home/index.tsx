@@ -1,4 +1,5 @@
 import CustomSafeAreaView from '@/components/CustomSafeAreaView';
+import TabHeader from '@/components/common/TabHeader';
 import { useAuth } from '@/hooks/useAuth';
 import { useSessionList } from '@/hooks/sessions/useSessionList';
 import { SessionInfo } from '@/types/sessions';
@@ -55,95 +56,76 @@ const GuideHomeScreen: React.FC = () => {
     return sortedSessions.slice(0, 4);
   }, [sessions]);
   return (
-    <CustomSafeAreaView>
-      <View className='bg-gray-50'>
-        {/* 헤더 */}
-        <View className='bg-white pt-6 pb-4 px-6'>
-          <TouchableOpacity
-            className='flex-row items-center'
-            onPress={() => router.push('/guide/my-page')}
-            activeOpacity={0.7}
-          >
-            <View className='w-10 h-10 rounded-full bg-gray-200 justify-center items-center'>
-              {user?.profileImageUrl ? (
-                <Image
-                  source={{ uri: user.profileImageUrl }}
-                  style={{ width: 40, height: 40, borderRadius: 20 }}
-                  contentFit='cover'
-                />
-              ) : (
-                <Ionicons
-                  name='person-circle-outline'
-                  size={36}
-                  color='#6B7280'
-                />
-              )}
-            </View>
-            <Text className='text-xl font-bold ml-3 text-gray-900'>
-              {user?.nickname || '닉네임 없음'}
-            </Text>
-          </TouchableOpacity>
-        </View>
+    <CustomSafeAreaView style={{ backgroundColor: '#F9FAFB' }}>
+      <View className='flex-1'>
+        <TabHeader
+          title={user?.nickname ? `${user.nickname}님, 반가워요` : '반가워요'}
+          subtitle='일정과 모집글을 작성해 여행객을 모집해 보세요'
+          right={
+            <TouchableOpacity
+              className='flex-row items-center'
+              onPress={() => router.push('/guide/my-page')}
+              activeOpacity={0.7}
+            >
+              <View className='w-10 h-10 rounded-full bg-gray-200 justify-center items-center'>
+                {user?.profileImageUrl ? (
+                  <Image
+                    source={{ uri: user.profileImageUrl }}
+                    style={{ width: 40, height: 40, borderRadius: 20 }}
+                    contentFit='cover'
+                  />
+                ) : (
+                  <Ionicons
+                    name='person-circle-outline'
+                    size={36}
+                    color='#6B7280'
+                  />
+                )}
+              </View>
+            </TouchableOpacity>
+          }
+        />
 
         <ScrollView contentContainerStyle={{ paddingBottom: 70 + bottom + 24 }}>
-          {/* 환영 배너 */}
-          <View className='mx-6 mt-6'>
-            <View className='bg-white rounded-2xl p-6 border border-gray-200'>
-              <View className='flex-row items-center'>
-                <View className='bg-purple-100 w-14 h-14 rounded-full items-center justify-center mr-4'>
-                  <Ionicons name='rocket-outline' size={28} color='#8130FF' />
-                </View>
-                <View className='flex-1'>
-                  <Text className='text-2xl font-bold text-gray-900 mb-1'>
-                    가이드님, 반갑습니다!
-                  </Text>
-                  <Text className='text-gray-600 text-base'>
-                    일정과 모집글을 작성해 여행객을 모집해보세요
-                  </Text>
-                </View>
-              </View>
-            </View>
-          </View>
-
           {/* 내 여행 상품 섹션 */}
-          <View className='mt-8 px-6'>
-            <View className='flex-row items-center justify-between mb-4'>
-              <Text className='text-3xl font-bold text-gray-900'>
+          <View className='mt-3'>
+            <View className='flex-row items-center justify-between px-5 mb-3'>
+              <Text className='text-[17px] font-bold text-gray-900'>
                 내 여행 모집
               </Text>
               <TouchableOpacity
                 onPress={() => router.push('/guide/session')}
               >
-                <Text className='text-purple-600 font-semibold'>더보기</Text>
+                <Text className='text-[13px] font-medium text-gray-500'>더보기</Text>
               </TouchableOpacity>
             </View>
 
             {isLoading ? (
               <View className='py-8 items-center'>
-                <ActivityIndicator size='large' color='#8130FF' />
+                <ActivityIndicator size='large' color='#5B67F5' />
               </View>
             ) : displayedSessions.length > 0 ? (
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                contentContainerClassName='pr-2'
+                contentContainerClassName='px-5'
               >
                 {/* 가이드 상품 리스트 */}
                 {displayedSessions.map((session) => (
                   <TouchableOpacity
                     key={session.tripId}
-                    className='bg-white rounded-2xl mr-3 overflow-hidden shadow-sm border border-gray-100 w-[180px]'
+                    className='bg-white rounded-2xl mr-3 overflow-hidden shadow-sm border border-gray-100 w-[160px]'
                     onPress={() =>
                       router.push(
                         `/guide/session/${session.tripId}` as any
                       )
                     }
                   >
-                    <View className='bg-gray-200 w-[100%] h-[120px]'>
+                    <View className='bg-gray-200 w-[100%] h-[108px]'>
                       {session.firstImageUrl ? (
                         <Image
                           source={{ uri: session.firstImageUrl }}
-                          style={{ width: '100%', height: 120 }}
+                          style={{ width: '100%', height: 108 }}
                           contentFit='cover'
                         />
                       ) : (
@@ -152,9 +134,9 @@ const GuideHomeScreen: React.FC = () => {
                         </View>
                       )}
                     </View>
-                    <View className='p-4'>
+                    <View className='p-3'>
                       <Text
-                        className='text-lg font-semibold text-gray-900 mb-2'
+                        className='text-[15px] font-semibold text-gray-900 mb-1.5'
                         numberOfLines={2}
                       >
                         {session.title || '제목 없음'}
@@ -163,16 +145,16 @@ const GuideHomeScreen: React.FC = () => {
                         <View className='flex-row items-center'>
                           <Ionicons
                             name='calendar-outline'
-                            size={14}
+                            size={13}
                             color='#6B7280'
                           />
-                          <Text className='text-sm text-gray-600 ml-1'>
+                          <Text className='text-[12px] text-gray-500 ml-1'>
                             {formatDateForDisplay(session.startDate)}
                           </Text>
                         </View>
                         {session.currentParticipants === session.maxParticipants && (
-                          <View className='px-2 py-0.5 rounded-full bg-purple-100'>
-                            <Text className='text-xs font-semibold text-purple-600'>
+                          <View className='px-2 py-0.5 rounded-full bg-[#EEF0FF]'>
+                            <Text className='text-xs font-semibold text-primary'>
                               모집완료
                             </Text>
                           </View>

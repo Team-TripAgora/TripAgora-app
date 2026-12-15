@@ -1,4 +1,5 @@
 import CustomSafeAreaView from '@/components/CustomSafeAreaView';
+import TabHeader from '@/components/common/TabHeader';
 import InterestTag from '@/components/InterestTag';
 import SearchWithAutoComplete from '@/components/search-bar/SearchWithAutoComplete';
 import TravelerProductList from '@/components/traveler/explore/TravelerProductList';
@@ -7,7 +8,7 @@ import { INTEREST_TAGS } from '@/constants/Tags';
 import { usePaginatedList } from '@/hooks/usePaginatedList';
 import { searchSessions } from '@/services/sessions';
 import { SessionInfo } from '@/types/sessions';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import React, {
   useCallback,
@@ -27,11 +28,9 @@ import {
 } from 'react-native';
 import {
   SafeAreaView,
-  useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 
 const TravelerExploreScreen: React.FC = () => {
-  const insets = useSafeAreaInsets();
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [submittedQuery, setSubmittedQuery] = useState<string>('');
 
@@ -212,8 +211,9 @@ const TravelerExploreScreen: React.FC = () => {
   }, [selectedParentRegion]);
 
   return (
-    <CustomSafeAreaView>
-      <View className='bg-gray-50 pt-6 relative'>
+    <CustomSafeAreaView style={{ backgroundColor: '#F9FAFB' }}>
+      <View className='flex-1 relative'>
+        <TabHeader title='여행 찾기' />
         <SearchWithAutoComplete
           query={searchQuery}
           onQueryChange={handleQueryChange}
@@ -222,144 +222,40 @@ const TravelerExploreScreen: React.FC = () => {
           placeholder='여행을 검색해보세요!'
         />
 
-        {/* 필터 버튼들 */}
-        <View className='px-5 mb-4 pt-1'>
-          {/* 날짜 선택 - 시작일과 종료일 */}
-          <View className='flex-row justify-between mb-3'>
-            <TouchableOpacity
-              className={`flex-1 flex-row items-center justify-center py-3 px-3 rounded-2xl border mr-2 ${
-                searchStartDate
-                  ? 'border-primary bg-primary/10'
-                  : 'border-gray-300 bg-white'
-              }`}
-              onPress={() => openDatePicker('start')}
-              activeOpacity={0.7}
-            >
-              <MaterialCommunityIcons
-                name='calendar-start'
-                size={18}
-                color={searchStartDate ? '#5B67F5' : '#6B7280'}
-              />
-              <View className='ml-2 flex-1'>
-                <Text className='text-xs text-gray-500 mb-0.5'>이 날부터</Text>
-                <Text
-                  className={`text-sm ${
-                    searchStartDate
-                      ? 'text-primary font-medium'
-                      : 'text-gray-600'
-                  }`}
-                >
-                  {searchStartDate
-                    ? formatDateForDisplay(searchStartDate)
-                    : '선택'}
-                </Text>
-              </View>
-              {searchStartDate && (
-                <TouchableOpacity
-                  onPress={(e) => {
-                    e.stopPropagation();
-                    setSearchStartDate(undefined);
-                  }}
-                  className='ml-2'
-                >
-                  <Ionicons name='close-circle' size={16} color='#5B67F5' />
-                </TouchableOpacity>
-              )}
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              className={`flex-1 flex-row items-center justify-center py-3 px-3 rounded-2xl border ${
-                searchEndDate
-                  ? 'border-primary bg-primary/10'
-                  : 'border-gray-300 bg-white'
-              }`}
-              onPress={() => openDatePicker('end')}
-              activeOpacity={0.7}
-            >
-              <MaterialCommunityIcons
-                name='calendar-end'
-                size={18}
-                color={searchEndDate ? '#5B67F5' : '#6B7280'}
-              />
-              <View className='ml-2 flex-1'>
-                <Text className='text-xs text-gray-500 mb-0.5'>이 날까지</Text>
-                <Text
-                  className={`text-sm ${
-                    searchEndDate ? 'text-primary font-medium' : 'text-gray-600'
-                  }`}
-                >
-                  {searchEndDate ? formatDateForDisplay(searchEndDate) : '선택'}
-                </Text>
-              </View>
-              {searchEndDate && (
-                <TouchableOpacity
-                  onPress={(e) => {
-                    e.stopPropagation();
-                    setSearchEndDate(undefined);
-                  }}
-                  className='ml-2'
-                >
-                  <Ionicons name='close-circle' size={16} color='#5B67F5' />
-                </TouchableOpacity>
-              )}
-            </TouchableOpacity>
-          </View>
-
-          {/* 지역 선택과 관심사 선택 */}
-          <View className='flex-row justify-between'>
-            <TouchableOpacity
-              className={`flex-1 flex-row items-center justify-center py-3 px-4 rounded-2xl border mr-2 ${
-                selectedRegionIds.length > 0
-                  ? 'border-primary bg-primary/10'
-                  : 'border-gray-300 bg-white'
-              }`}
-              onPress={() => setShowRegionModal(true)}
-              activeOpacity={0.7}
-            >
-              <Ionicons
-                name='location'
-                size={18}
-                color={selectedRegionIds.length > 0 ? '#5B67F5' : '#6B7280'}
-              />
-              <Text
-                className={`text-sm ml-2 ${
-                  selectedRegionIds.length > 0
-                    ? 'text-primary'
-                    : 'text-gray-600'
-                }`}
-              >
-                {selectedRegionIds.length > 0
-                  ? `지역 ${selectedRegionIds.length}개`
-                  : '지역 선택'}
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              className={`flex-1 flex-row items-center justify-center py-3 px-4 rounded-2xl border ${
-                selectedTagIds.length > 0
-                  ? 'border-primary bg-primary/10'
-                  : 'border-gray-300 bg-white'
-              }`}
-              onPress={() => setShowTagModal(true)}
-              activeOpacity={0.7}
-            >
-              <Ionicons
-                name='pricetag'
-                size={18}
-                color={selectedTagIds.length > 0 ? '#5B67F5' : '#6B7280'}
-              />
-              <Text
-                className={`text-sm ml-2 ${
-                  selectedTagIds.length > 0 ? 'text-primary' : 'text-gray-600'
-                }`}
-              >
-                {selectedTagIds.length > 0
-                  ? `관심사 ${selectedTagIds.length}개`
-                  : '관심사 선택'}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+        {/* 필터: 한 줄 칩 */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerClassName='px-5 pb-3 gap-2'
+          className='grow-0'
+        >
+          <FilterChip
+            icon='calendar-outline'
+            label={searchStartDate ? `${formatDateForDisplay(searchStartDate)}부터` : '시작일'}
+            active={!!searchStartDate}
+            onPress={() => openDatePicker('start')}
+            onClear={() => setSearchStartDate(undefined)}
+          />
+          <FilterChip
+            icon='calendar-outline'
+            label={searchEndDate ? `${formatDateForDisplay(searchEndDate)}까지` : '종료일'}
+            active={!!searchEndDate}
+            onPress={() => openDatePicker('end')}
+            onClear={() => setSearchEndDate(undefined)}
+          />
+          <FilterChip
+            icon='location-outline'
+            label={selectedRegionIds.length > 0 ? `지역 ${selectedRegionIds.length}` : '지역'}
+            active={selectedRegionIds.length > 0}
+            onPress={() => setShowRegionModal(true)}
+          />
+          <FilterChip
+            icon='pricetag-outline'
+            label={selectedTagIds.length > 0 ? `관심사 ${selectedTagIds.length}` : '관심사'}
+            active={selectedTagIds.length > 0}
+            onPress={() => setShowTagModal(true)}
+          />
+        </ScrollView>
 
         {/* 날짜 선택 모달 */}
         {showDatePicker && (
@@ -549,10 +445,7 @@ const TravelerExploreScreen: React.FC = () => {
           </View>
         </Modal>
 
-        <View
-          className='bg-gray-50 rounded-2xl p-4'
-          style={{ marginBottom: 200 + insets.bottom }}
-        >
+        <View className='flex-1 px-5'>
           {error ? (
             <View className='flex-1 items-center justify-center py-20'>
               <Ionicons name='alert-circle-outline' size={48} color='#EF4444' />
@@ -613,7 +506,7 @@ const TravelerExploreScreen: React.FC = () => {
                   </View>
                 ) : undefined
               }
-              contentContainerStyle={{ paddingBottom: insets.bottom + 160 }}
+              contentContainerStyle={{ paddingBottom: 24 }}
             />
           )}
         </View>
@@ -621,5 +514,31 @@ const TravelerExploreScreen: React.FC = () => {
     </CustomSafeAreaView>
   );
 };
+
+const FilterChip: React.FC<{
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  label: string;
+  active: boolean;
+  onPress: () => void;
+  onClear?: () => void;
+}> = ({ icon, label, active, onPress, onClear }) => (
+  <TouchableOpacity
+    className={`flex-row items-center h-[34px] px-3 rounded-full border ${
+      active ? 'border-primary bg-[#EEF0FF]' : 'border-gray-200 bg-white'
+    }`}
+    onPress={onPress}
+    activeOpacity={0.7}
+  >
+    <Ionicons name={icon} size={15} color={active ? '#5B67F5' : '#6B7280'} />
+    <Text className={`text-[13px] ml-1 ${active ? 'text-primary font-medium' : 'text-gray-700'}`}>
+      {label}
+    </Text>
+    {active && onClear && (
+      <TouchableOpacity onPress={onClear} hitSlop={8} className='ml-1'>
+        <Ionicons name='close-circle' size={15} color='#5B67F5' />
+      </TouchableOpacity>
+    )}
+  </TouchableOpacity>
+);
 
 export default TravelerExploreScreen;
