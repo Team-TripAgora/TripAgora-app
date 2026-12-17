@@ -19,6 +19,7 @@ import {
   ActivityIndicator,
   Alert,
   Dimensions,
+  Keyboard,
   Modal,
   Platform,
   Pressable,
@@ -168,16 +169,12 @@ const ProductDetailScreen: React.FC = () => {
     if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
   }, []);
 
-  const showErrorToast = (error: unknown) => {
-    const message =
-      error instanceof Error && typeof error.message === 'string'
-        ? error.message
-        : '오류가 발생했습니다.';
-
+  // 실패는 무엇을 못 했는지 + 다시 시도 안내 (서버 원문 메시지는 콘솔에만 남긴다)
+  const showErrorToast = (text1: string) => {
     Toast.show({
       type: 'error',
-      text1: '요청 실패',
-      text2: message,
+      text1,
+      text2: '잠시 후 다시 시도해 주세요.',
     });
   };
 
@@ -212,7 +209,7 @@ const ProductDetailScreen: React.FC = () => {
       flashSaved('title');
     } catch (error) {
       console.error(error);
-      showErrorToast(error);
+      showErrorToast('제목을 저장하지 못했어요');
     } finally {
       setIsSavingTitle(false);
     }
@@ -233,7 +230,7 @@ const ProductDetailScreen: React.FC = () => {
       flashSaved('content');
     } catch (error) {
       console.error(error);
-      showErrorToast(error);
+      showErrorToast('소개를 저장하지 못했어요');
     } finally {
       setIsSavingContent(false);
     }
@@ -260,10 +257,11 @@ const ProductDetailScreen: React.FC = () => {
             setIsDeleting(true);
             try {
               await deleteTemplate(_id);
+              Toast.show({ type: 'success', text1: '여행 계획을 지웠어요' });
               router.back();
             } catch (error) {
               console.error(error);
-              showErrorToast(error);
+              showErrorToast('여행 계획을 지우지 못했어요');
             } finally {
               setIsDeleting(false);
             }
@@ -280,15 +278,14 @@ const ProductDetailScreen: React.FC = () => {
         const newImageUrls = await setTemplateImageUrls(_id, uris);
         if (newImageUrls) {
           setImageUrls(newImageUrls);
-          console.log(newImageUrls);
           Toast.show({
             type: 'success',
-            text1: '이미지가 업로드되었습니다.',
+            text1: '사진을 올렸어요',
           });
         }
       } catch (error) {
         console.error(error);
-        showErrorToast(error);
+        showErrorToast('사진을 올리지 못했어요');
       } finally {
         setIsUploadingImages(false);
       }
@@ -330,10 +327,14 @@ const ProductDetailScreen: React.FC = () => {
         <View className='flex-1 bg-white'>
           <ScrollView
             contentContainerClassName='pb-[120px]'
+            keyboardShouldPersistTaps='handled'
             refreshControl={
               <RefreshControl refreshing={isLoading} onRefresh={refetch} />
             }
           >
+            {/* 빈 곳을 누르면 키보드를 직접 닫는다. ScrollView 기본 동작은 '키보드 열림' 신호에 의존해서
+                안드로이드에서 닫히지 않을 때가 있었다. 버튼은 'handled' 라 한 번에 눌린다 */}
+            <Pressable onPress={Keyboard.dismiss} accessible={false}>
             <View className='w-[100%] h-[280px] bg-secondary'>
               {/* 배경 이미지 캐러셀 */}
               {imageUrls.length > 0 ? (
@@ -625,6 +626,7 @@ const ProductDetailScreen: React.FC = () => {
             )}
 
             <View className='h-[40px]' />
+            </Pressable>
           </ScrollView>
 
           {/* Fixed top action bar */}
@@ -635,18 +637,6 @@ const ProductDetailScreen: React.FC = () => {
             >
               <Ionicons name='arrow-back' size={24} color='#000' />
             </TouchableOpacity>
-            {/** 공유 및 찜 버튼은 여행자 쪽에서 세션을 볼 때 있어야 하는 아이콘입니다.
-             * 여행자 쪽에서 보는 양식을 참고하기 위해 추가해 둔 것으로, 이후 여행자 쪽 화면으로 옮길 예정입니다.
-             */}
-            {/* <View className='flex-row items-center gap-[8px]'>
-          <TouchableOpacity className='w-[36px] h-[36px] rounded-[18px] bg-[rgba(255,255,255,0.9)] items-center justify-center ml-[8px]'>
-            <Ionicons name='share-outline' size={20} color='#000' />
-          </TouchableOpacity>
-          <TouchableOpacity className='w-[36px] h-[36px] rounded-[18px] bg-[rgba(255,255,255,0.9)] items-center justify-center ml-[8px]'>
-            <Ionicons name='heart-outline' size={20} color='#000' />
-          </TouchableOpacity>
-        </View> */}
-
             {/* 삭제 버튼 */}
             <View className='flex-row items-center gap-[8px]'>
               <TouchableOpacity

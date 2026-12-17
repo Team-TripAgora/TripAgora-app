@@ -1,3 +1,4 @@
+import SignupStep from '@/components/common/SignupStep';
 import CustomSafeAreaView from '@/components/CustomSafeAreaView';
 import { useAuth } from '@/hooks/useAuth';
 import React from 'react';
@@ -19,7 +20,7 @@ const SetInterestsScreen: React.FC = () => {
       router.replace('/(app)/traveler/home');
     } catch (error) {
       console.error('태그 업데이트 실패:', error);
-      Toast.show({ type: 'error', text1: '태그 업데이트 실패' });
+      Toast.show({ type: 'error', text1: '관심사를 저장하지 못했어요' });
     }
   };
 
@@ -28,6 +29,7 @@ const SetInterestsScreen: React.FC = () => {
       <InterestSelector
         header={
           <>
+            <SignupStep step={2} />
             <Text className='text-[22px] font-bold text-gray-900 leading-[30px]'>
               좋아하는 컨텐츠나{'\n'}분위기를 골라 주세요
             </Text>

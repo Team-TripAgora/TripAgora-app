@@ -2,13 +2,13 @@ import CustomSafeAreaView from '@/components/CustomSafeAreaView';
 import TabHeader from '@/components/common/TabHeader';
 import { useAuth } from '@/hooks/useAuth';
 import { useSessionList } from '@/hooks/sessions/useSessionList';
-import { SessionInfo } from '@/types/sessions';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
-import React, { useMemo } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import React, { useCallback, useMemo } from 'react';
 import {
   ActivityIndicator,
+  RefreshControl,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -19,7 +19,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const GuideHomeScreen: React.FC = () => {
   const { user } = useAuth();
   const { bottom } = useSafeAreaInsets();
-  const { sessions, isLoading } = useSessionList();
+  const { sessions, isLoading, refetch } = useSessionList();
+
+  // 탭 화면은 계속 살아 있으므로, 들어올 때마다 새로 불러온다 (다른 탭에서 모집을 만들거나 지운 뒤)
+  useFocusEffect(
+    useCallback(() => {
+      refetch();
+    }, [refetch])
+  );
 
   // 날짜를 표시용 형식으로 변환 (예: 2024.01.15)
   const formatDateForDisplay = (dateString: string): string => {
@@ -86,7 +93,15 @@ const GuideHomeScreen: React.FC = () => {
           }
         />
 
-        <ScrollView contentContainerStyle={{ paddingBottom: 70 + bottom + 24 }}>
+        <ScrollView
+          contentContainerStyle={{ paddingBottom: 70 + bottom + 24 }}
+          refreshControl={
+            <RefreshControl
+              refreshing={isLoading && sessions.length > 0}
+              onRefresh={() => refetch()}
+            />
+          }
+        >
           {/* 내 여행 상품 섹션 */}
           <View className='mt-3'>
             <View className='flex-row items-center justify-between px-5 mb-3'>
@@ -100,7 +115,8 @@ const GuideHomeScreen: React.FC = () => {
               </TouchableOpacity>
             </View>
 
-            {isLoading ? (
+            {/* 처음 불러올 때만 로딩 표시: 다시 불러오는 동안은 기존 목록을 그대로 보여 준다 */}
+            {isLoading && sessions.length === 0 ? (
               <View className='py-8 items-center'>
                 <ActivityIndicator size='large' color='#5B67F5' />
               </View>

@@ -2,7 +2,7 @@ import ProductList from '@/components/common/ProductList';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import React from 'react';
-import { FlatListProps, RefreshControlProps, Text, View } from 'react-native';
+import { RefreshControlProps, Text, View } from 'react-native';
 
 export interface Product {
   id: string;
@@ -13,20 +13,6 @@ export interface Product {
   guide: string;
   rating: string | '-';
   imageUrl: string;
-}
-
-/**
- * @interface SessionListProps
- * @extends Omit<FlatListProps<SessionInfo>, 'data' | 'renderItem' | 'keyExtractor'> `FlatList`의 props를 상속받지만, 내부적으로 처리되는 props는 제외합니다.
- *
- * SessionList 컴포넌트에 전달되는 props입니다.
- */
-interface ProductListProps
-  extends Omit<FlatListProps<Product>, 'data' | 'renderItem' | 'keyExtractor'> {
-  /**
-   * 리스트에 표시될 세션 데이터 배열입니다.
-   */
-  products: Product[];
 }
 
 interface TravelerProductListProps {

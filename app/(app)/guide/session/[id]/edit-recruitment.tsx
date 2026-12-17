@@ -96,7 +96,7 @@ const EditRecruitmentContent: React.FC = () => {
     if (!id) {
       Toast.show({
         type: 'error',
-        text1: '여행 ID가 없습니다.',
+        text1: '여행 정보를 불러오지 못했어요',
       });
       return;
     }
@@ -115,20 +115,20 @@ const EditRecruitmentContent: React.FC = () => {
       if (success) {
         Toast.show({
           type: 'success',
-          text1: '모집 정보가 수정되었습니다.',
+          text1: '모집 정보를 고쳤어요',
         });
         router.back();
       } else {
         Toast.show({
           type: 'error',
-          text1: '모집 정보 수정에 실패했습니다.',
+          text1: '모집 정보를 고치지 못했어요',
         });
       }
     } catch (error) {
       console.error('여행 수정 에러:', error);
       Toast.show({
         type: 'error',
-        text1: '모집 정보 수정에 실패했습니다.',
+        text1: '모집 정보를 고치지 못했어요',
       });
     } finally {
       setIsUpdating(false);

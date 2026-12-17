@@ -1,3 +1,4 @@
+import AppToast from '@/components/common/AppToast';
 import { reviewsApi } from '@/api/reviews';
 import CustomKeyboardAvoidingView from '@/components/CustomKeyboardAvoidingView';
 import CustomImagePicker from '@/components/ui/ImagePicker';
@@ -323,14 +324,14 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
         setIsEditingBio(false);
         Toast.show({
           type: 'success',
-          text1: '소개글이 수정되었습니다.',
+          text1: '소개글을 저장했어요',
         });
       }
     } catch (error) {
       console.error('소개글 수정 실패:', error);
       Toast.show({
         type: 'error',
-        text1: '소개글 수정에 실패했습니다.',
+        text1: '소개글을 저장하지 못했어요',
       });
     } finally {
       setIsSavingBio(false);
@@ -369,7 +370,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
           setIsEditingImage(false);
           Toast.show({
             type: 'success',
-            text1: '이미지가 변경되었습니다.',
+            text1: '사진을 바꿨어요',
           });
         }
       }
@@ -377,7 +378,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
       console.error('이미지 변경 실패:', error);
       Toast.show({
         type: 'error',
-        text1: '이미지 변경에 실패했습니다.',
+        text1: '사진을 바꾸지 못했어요',
       });
     } finally {
       setIsSavingImage(false);
@@ -519,14 +520,14 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
         setIsEditingPortfolios(false);
         Toast.show({
           type: 'success',
-          text1: '포트폴리오가 수정되었습니다.',
+          text1: '포트폴리오를 저장했어요',
         });
       }
     } catch (error) {
       console.error('포트폴리오 수정 실패:', error);
       Toast.show({
         type: 'error',
-        text1: '포트폴리오 수정에 실패했습니다.',
+        text1: '포트폴리오를 저장하지 못했어요',
       });
     } finally {
       setIsSavingPortfolios(false);
@@ -576,8 +577,8 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
       console.error('포트폴리오 링크 열기 실패:', error);
       Toast.show({
         type: 'error',
-        text1: '링크를 열 수 없습니다',
-        text2: '열 수 없는 URL이 설정되어 있습니다.',
+        text1: '링크를 열지 못했어요',
+        text2: '링크 주소를 확인해 주세요.',
       });
     }
   };
@@ -712,9 +713,9 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
           </View>
 
           {/* 프로필 정보 */}
-          <View className='bg-white mx-5 mt-5 rounded-2xl p-6 shadow-sm'>
+          <View className='bg-white mx-5 mt-5 rounded-2xl p-5 border border-gray-100'>
             <View className='flex-row items-center mb-4'>
-              <View className='w-16 h-16 rounded-full bg-gray-100 justify-center items-center shadow-sm mr-3'>
+              <View className='w-16 h-16 rounded-full bg-gray-100 justify-center items-center mr-3'>
                 {guideInfo.profileImageUrl ? (
                   <Image
                     source={{ uri: guideInfo.profileImageUrl }}
@@ -729,7 +730,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
                   />
                 )}
               </View>
-              <Text className='text-2xl font-bold text-gray-900'>
+              <Text className='text-[20px] font-bold text-gray-900'>
                 {guideInfo.nickname}
               </Text>
             </View>
@@ -737,7 +738,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
             {/* 가이드 소개 */}
             <View className='mb-4'>
               <View className='flex-row items-center justify-between mb-2'>
-                <Text className='text-lg font-semibold text-gray-900'>
+                <Text className='text-[15px] font-semibold text-gray-900'>
                   가이드 소개
                 </Text>
                 {isOwnProfile && !isEditingBio && (
@@ -794,7 +795,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
             {/* 관심사 태그 */}
             {guideInfo.tags && guideInfo.tags.length > 0 && (
               <View className='mb-4'>
-                <Text className='text-lg font-semibold text-gray-900 mb-2'>
+                <Text className='text-[15px] font-semibold text-gray-900 mb-2'>
                   관심사
                 </Text>
                 <View className='flex-row flex-wrap'>
@@ -817,7 +818,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
             {/* 포트폴리오 링크 */}
             <View className='border-t border-gray-100 pt-4'>
               <View className='flex-row items-center justify-between mb-2'>
-                <Text className='text-lg font-semibold text-gray-900'>
+                <Text className='text-[15px] font-semibold text-gray-900'>
                   포트폴리오
                 </Text>
                 {isOwnProfile && !isEditingPortfolios && (
@@ -863,13 +864,13 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
           {/* 모집 중인 세션 목록 */}
           <View className='mx-5 mt-5 mb-5'>
             <View className='flex-row items-center justify-between mb-4'>
-              <Text className='text-2xl font-bold text-gray-900'>
+              <Text className='text-[17px] font-bold text-gray-900'>
                 모집 중인 여행
               </Text>
             </View>
 
             {recruitingSessions.length > 0 ? (
-              <View className='bg-white rounded-2xl shadow-sm overflow-hidden'>
+              <View className='bg-white rounded-2xl border border-gray-100 overflow-hidden'>
                 {recruitingSessions.map((session) => (
                   <TouchableOpacity
                     key={session.tripId}
@@ -889,7 +890,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
                     />
                     <View className='flex-1'>
                       <Text
-                        className='text-lg font-semibold text-gray-900 mb-1'
+                        className='text-[15px] font-semibold text-gray-900 mb-1'
                         numberOfLines={1}
                       >
                         {session.title?.trim() || '제목 없음'}
@@ -930,7 +931,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
                 )}
               </View>
             ) : (
-              <View className='bg-white rounded-2xl p-6 items-center justify-center shadow-sm'>
+              <View className='bg-white rounded-2xl p-6 items-center justify-center border border-gray-100'>
                 <Ionicons name='calendar-outline' size={48} color='#9CA3AF' />
                 <Text className='text-gray-500 mt-2 text-base'>
                   모집 중인 여행이 없습니다
@@ -943,11 +944,11 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
           {guideProfileId && (
             <View className='mx-5 mb-5'>
               <View className='flex-row items-center justify-between mb-4'>
-                <Text className='text-2xl font-bold text-gray-900'>리뷰</Text>
+                <Text className='text-[17px] font-bold text-gray-900'>리뷰</Text>
               </View>
 
               {isLoadingReviews ? (
-                <View className='bg-white rounded-2xl p-6 items-center justify-center shadow-sm border border-gray-200'>
+                <View className='bg-white rounded-2xl p-6 items-center justify-center border border-gray-100'>
                   <ActivityIndicator size='small' color='#5B67F5' />
                   <Text className='text-gray-500 mt-2 text-sm'>
                     리뷰를 불러오는 중...
@@ -969,7 +970,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
                   </View>
 
                   {/* 리뷰 목록 */}
-                  <View className='bg-white rounded-2xl shadow-sm overflow-hidden'>
+                  <View className='bg-white rounded-2xl border border-gray-100 overflow-hidden'>
                     {reviews.review.map((review, index) => {
                       const hasValidProfile =
                         review.authorProfile &&
@@ -1069,7 +1070,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
                   </View>
                 </>
               ) : (
-                <View className='bg-white rounded-2xl p-6 items-center justify-center shadow-sm border border-gray-200'>
+                <View className='bg-white rounded-2xl p-6 items-center justify-center border border-gray-100'>
                   <Ionicons
                     name='chatbubbles-outline'
                     size={48}
@@ -1093,7 +1094,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
         >
           <View className='flex-1 bg-black/50 justify-center items-center px-5'>
             <View className='bg-white rounded-2xl p-6 w-full max-w-sm'>
-              <Text className='text-xl font-bold text-gray-900 mb-4 text-center'>
+              <Text className='text-[18px] font-bold text-gray-900 mb-4 text-center'>
                 프로필 이미지 변경
               </Text>
               <CustomImagePicker
@@ -1119,6 +1120,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
               </TouchableOpacity>
             </View>
           </View>
+          <AppToast />
         </Modal>
 
         {/* 포트폴리오 편집 모달 */}
@@ -1142,7 +1144,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
                 style={{ paddingBottom: insets.bottom + 20 }}
               >
                 <View className='flex-row items-center justify-between mb-4'>
-                  <Text className='text-2xl font-bold text-gray-900'>
+                  <Text className='text-[18px] font-bold text-gray-900'>
                     포트폴리오 편집
                   </Text>
                   <TouchableOpacity
@@ -1428,6 +1430,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
               </View>
             </View>
           </KeyboardAvoidingView>
+          <AppToast />
         </Modal>
       </View>
     </CustomKeyboardAvoidingView>

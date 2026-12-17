@@ -61,6 +61,8 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
   const [isDeleting, setIsDeleting] = useState(false);
   // 작성 칸은 '공지 쓰기'를 눌렀을 때(또는 수정할 때)만 펼친다
   const [isComposerOpen, setIsComposerOpen] = useState(false);
+  // 입력 확인은 토스트 대신 칸 아래 빨간 글씨로
+  const [fieldError, setFieldError] = useState<{ title?: string; content?: string }>({});
   const showComposer = isComposerOpen || editingNoticeId !== null;
   // 발송·수정이 끝나 입력칸이 비면 작성 칸을 접는다
   useEffect(() => {
@@ -114,8 +116,8 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
         console.error('공지 상세 조회 에러:', err);
         Toast.show({
           type: 'error',
-          text1: '공지 상세 조회 실패',
-          text2: '다시 시도해주세요.',
+          text1: '공지 내용을 불러오지 못했어요',
+          text2: '잠시 후 다시 시도해 주세요.',
         });
       } finally {
         setLoadingDetails((prev) => {
@@ -143,26 +145,19 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
 
   // 공지 발송 처리
   const handleSendAnnouncement = async () => {
-    if (!announcementTitle.trim()) {
-      Toast.show({
-        type: 'error',
-        text1: '공지 제목을 입력해주세요',
-      });
-      return;
-    }
-
-    if (!announcement.trim()) {
-      Toast.show({
-        type: 'error',
-        text1: '공지 내용을 입력해주세요',
-      });
+    const nextError = {
+      title: announcementTitle.trim() ? undefined : '제목을 입력해 주세요',
+      content: announcement.trim() ? undefined : '내용을 입력해 주세요',
+    };
+    setFieldError(nextError);
+    if (nextError.title || nextError.content) {
       return;
     }
 
     if (!id) {
       Toast.show({
         type: 'error',
-        text1: '여행 정보를 찾을 수 없습니다',
+        text1: '여행 정보를 불러오지 못했어요',
       });
       return;
     }
@@ -196,14 +191,14 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
 
               Toast.show({
                 type: 'success',
-                text1: '공지가 수정되었습니다',
+                text1: '공지를 고쳤어요',
               });
             } catch (error) {
               console.error('공지 수정 에러:', error);
               Toast.show({
                 type: 'error',
-                text1: '공지 수정 실패',
-                text2: '다시 시도해주세요.',
+                text1: '공지를 고치지 못했어요',
+                text2: '잠시 후 다시 시도해 주세요.',
               });
             } finally {
               setIsUpdating(false);
@@ -242,16 +237,16 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
 
               Toast.show({
                 type: 'success',
-                text1: '공지가 발송되었습니다',
-                text2: '일행들에게 공지사항이 전달되었습니다.',
+                text1: '공지를 보냈어요',
+                text2: '일행 모두에게 전달됐어요.',
               });
             }
           } catch (error) {
             console.error('공지 발송 에러:', error);
             Toast.show({
               type: 'error',
-              text1: '공지 발송 실패',
-              text2: '다시 시도해주세요.',
+              text1: '공지를 보내지 못했어요',
+              text2: '잠시 후 다시 시도해 주세요.',
             });
           } finally {
             setIsSubmitting(false);
@@ -277,7 +272,7 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
       console.error('공지 상세 조회 에러:', error);
       Toast.show({
         type: 'error',
-        text1: '공지 정보를 불러오는데 실패했습니다',
+        text1: '공지를 불러오지 못했어요',
       });
     }
   };
@@ -288,6 +283,7 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
     setAnnouncement('');
     setEditingNoticeId(null);
     setIsComposerOpen(false);
+    setFieldError({});
   };
 
   // 공지 삭제
@@ -308,14 +304,14 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
             await fetchNotices();
             Toast.show({
               type: 'success',
-              text1: '공지가 삭제되었습니다',
+              text1: '공지를 지웠어요',
             });
           } catch (error) {
             console.error('공지 삭제 에러:', error);
             Toast.show({
               type: 'error',
-              text1: '공지 삭제 실패',
-              text2: '다시 시도해주세요.',
+              text1: '공지를 지우지 못했어요',
+              text2: '잠시 후 다시 시도해 주세요.',
             });
           } finally {
             setIsDeleting(false);
@@ -356,7 +352,10 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
                   <TextInput
                     className='text-[15px] leading-[22px] text-gray-900 pr-[60px]'
                     value={announcementTitle}
-                    onChangeText={setAnnouncementTitle}
+                    onChangeText={(text) => {
+                      setAnnouncementTitle(text);
+                      if (fieldError.title) setFieldError((e) => ({ ...e, title: undefined }));
+                    }}
                     placeholder='제목을 입력하세요'
                     placeholderTextColor='#999999'
                     maxLength={50}
@@ -365,13 +364,19 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
                     {announcementTitle.length}/50
                   </Text>
                 </View>
+                {fieldError.title && (
+                  <Text className='text-[12px] text-red-500 -mt-[6px] mb-[10px]'>{fieldError.title}</Text>
+                )}
 
                 {/* 내용 입력 */}
                 <View className='bg-gray-50 rounded-[12px] p-[14px] min-h-[120px] relative'>
                   <TextInput
                     className='text-[15px] leading-[22px] text-gray-900 flex-1 min-h-[80px]'
                     value={announcement}
-                    onChangeText={setAnnouncement}
+                    onChangeText={(text) => {
+                      setAnnouncement(text);
+                      if (fieldError.content) setFieldError((e) => ({ ...e, content: undefined }));
+                    }}
                     placeholder='내용을 입력하세요...'
                     placeholderTextColor='#999999'
                     multiline
@@ -382,6 +387,9 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
                     {announcement.length}/500
                   </Text>
                 </View>
+                {fieldError.content && (
+                  <Text className='text-[12px] text-red-500 mt-[4px]'>{fieldError.content}</Text>
+                )}
 
                 {/* 발송/수정 버튼 */}
                 <View className='mt-[12px] flex-row gap-[8px]'>
@@ -392,23 +400,12 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
                     <Text className='text-gray-700 text-[15px] font-semibold'>취소</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    className={(!announcementTitle.trim() ||
-                        !announcement.trim() ||
-                        isSubmitting ||
-                        isUpdating) ? 'flex-1 bg-gray-200 rounded-xl h-[48px] items-center justify-center' : 'flex-1 bg-primary rounded-xl h-[48px] items-center justify-center'}
+                    className={(isSubmitting || isUpdating) ? 'flex-1 bg-gray-200 rounded-xl h-[48px] items-center justify-center' : 'flex-1 bg-primary rounded-xl h-[48px] items-center justify-center'}
                     onPress={handleSendAnnouncement}
-                    disabled={
-                      !announcementTitle.trim() ||
-                      !announcement.trim() ||
-                      isSubmitting ||
-                      isUpdating
-                    }
+                    disabled={isSubmitting || isUpdating}
                   >
                     <Text
-                      className={(!announcementTitle.trim() ||
-                          !announcement.trim() ||
-                          isSubmitting ||
-                          isUpdating) ? 'text-gray-400 text-[15px] font-semibold' : 'text-white text-[15px] font-semibold'}
+                      className={(isSubmitting || isUpdating) ? 'text-gray-400 text-[15px] font-semibold' : 'text-white text-[15px] font-semibold'}
                     >
                       {isUpdating
                         ? '수정 중...'

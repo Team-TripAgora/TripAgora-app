@@ -1,3 +1,4 @@
+import Toast from 'react-native-toast-message';
 import CustomSafeAreaView from '@/components/CustomSafeAreaView';
 import TabHeader from '@/components/common/TabHeader';
 import GuideSessionList from '@/components/guide/session/GuideSessionList';
@@ -107,8 +108,8 @@ const GuideTripListScreen: React.FC = () => {
                 await cancelParticipation(sessionId);
                 // 삭제 성공 시 목록 새로고침
                 refetch(['COMPLETED']);
-              } catch (error) {
-                Alert.alert('오류', '여행 기록 삭제에 실패했습니다.');
+              } catch {
+                Toast.show({ type: 'error', text1: '여행 기록을 지우지 못했어요', text2: '잠시 후 다시 시도해 주세요.' });
               }
             },
           },

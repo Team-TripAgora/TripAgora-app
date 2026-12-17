@@ -29,11 +29,11 @@ const EditTemplateTagsScreen: React.FC = () => {
       await setTemplateTags(_id, selectedTags);
       setTagIds(selectedTags);
 
-      console.log(`Saved tags for template ${id}:`, selectedTags);
+      Toast.show({ type: 'success', text1: '관심사를 저장했어요' });
       router.back();
     } catch (error) {
       console.error('태그 업데이트 실패:', error);
-      Toast.show({ type: 'error', text1: '태그 업데이트 실패' });
+      Toast.show({ type: 'error', text1: '관심사를 저장하지 못했어요' });
     } finally {
       setIsSaving(false);
     }

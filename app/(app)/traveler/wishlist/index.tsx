@@ -23,7 +23,6 @@ const fetchWishlistPage = async (page: number) => {
 };
 
 const WishListScreen: React.FC = () => {
-  const [activeTab, setActiveTab] = React.useState('product');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const {
     items: sessions,
@@ -82,8 +81,6 @@ const WishListScreen: React.FC = () => {
         <TabHeader title='나의 찜 목록' />
 
         <View className='flex-1 px-5'>
-          {activeTab === 'product' ? (
-            <>
               {error ? (
                 <View className='flex-1 items-center justify-center py-20'>
                   <Text className='text-red-500 text-lg'>
@@ -151,18 +148,6 @@ const WishListScreen: React.FC = () => {
                   }
                 />
               )}
-            </>
-          ) : (
-            <View className='flex-1 items-center justify-center py-20'>
-              <Ionicons name='people-outline' size={64} color='#D1D5DB' />
-              <Text className='text-gray-500 text-lg mt-4'>
-                찜한 가이드가 없습니다.
-              </Text>
-              <Text className='text-gray-400 text-sm mt-2'>
-                가이드를 찜해보세요!
-              </Text>
-            </View>
-          )}
         </View>
       </View>
     </CustomSafeAreaView>

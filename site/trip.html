@@ -1,0 +1,61 @@
+<!doctype html>
+<!--
+  앱 안의 '공유하기'가 보내는 링크(https://tripagora.kr/trip.html?id=여행ID)의 도착지.
+  메신저는 https 주소만 링크로 만들어 주므로, 이 페이지가 받아서 앱 주소(tripagora://)로 넘긴다.
+  앱이 없으면 출시 알림 신청으로 안내한다.
+  ponytail: 앱이 있는지 미리 알 방법이 없어 '열기 시도 + 버튼' 방식. 매끄럽게 하려면 안드로이드 앱 링크(assetlinks.json)를 더한다.
+-->
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Trip Agora에서 여행 보기</title>
+    <meta property="og:title" content="Trip Agora에서 이 여행을 확인해 보세요" />
+    <meta property="og:description" content="가이드와 함께하는 소규모 여행, Trip Agora" />
+    <meta property="og:image" content="https://tripagora.kr/og-image.png" />
+    <link rel="icon" href="/favicon-32x32.png" sizes="32x32" />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/landing.css" />
+    <style>
+      .open { max-width: 520px; margin: 0 auto; padding: 120px 20px; text-align: center; }
+      .open h1 { font-size: 26px; margin-top: 20px; }
+      .open p { margin-top: 12px; color: var(--text-secondary); }
+      .open .btn { margin-top: 28px; }
+      .open .sub { display: inline-block; margin-top: 20px; font-size: 14px; color: var(--text-secondary); text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <main class="open">
+      <a class="logo" href="/"><img src="/logo-mark.svg" alt="" width="30" height="30" />Trip Agora</a>
+      <h1>앱에서 여행을 여는 중이에요</h1>
+      <p>앱이 열리지 않으면 아래 버튼을 눌러 주세요.</p>
+      <a id="open-app" class="btn btn-primary" href="/">Trip Agora 앱에서 열기</a>
+      <br />
+      <a class="sub" href="/#download">앱이 없나요? 출시 알림 받기</a>
+    </main>
+    <script>
+      (function () {
+        var id = new URLSearchParams(location.search).get('id') || '';
+        var button = document.getElementById('open-app');
+        // 숫자 id 만 받는다. 아니면 메인으로 돌아가는 버튼만 남긴다
+        if (!/^\d+$/.test(id)) {
+          document.querySelector('h1').textContent = '여행 주소가 올바르지 않아요';
+          document.querySelector('.open p').textContent = '링크가 잘렸을 수 있어요. 보낸 분께 다시 받아 주세요.';
+          button.textContent = '메인으로 가기';
+          return;
+        }
+        var path = 'traveler/explore/' + id;
+        var isAndroid = /android/i.test(navigator.userAgent);
+        // 안드로이드 크롬·카카오톡 브라우저는 intent 주소가 더 잘 열린다. 앱이 없으면 출시 알림 안내로
+        var url = isAndroid
+          ? 'intent://' + path + '#Intent;scheme=tripagora;package=com.tripagora.app;S.browser_fallback_url=' +
+            encodeURIComponent('https://tripagora.kr/#download') + ';end'
+          : 'tripagora://' + path;
+        button.href = url;
+        // 바로 한 번 열어 본다. 사용자 동작 없이 막는 브라우저가 있어 버튼도 남겨 둔다
+        location.href = url;
+      })();
+    </script>
+  </body>
+</html>

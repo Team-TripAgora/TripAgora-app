@@ -75,7 +75,7 @@ const StartRecruitmentContent: React.FC = () => {
 
   const handleStartRecruitment = async () => {
     if (!id) {
-      showErrorToast('여행 계획 ID가 없습니다.');
+      showErrorToast('여행 계획 정보를 불러오지 못했어요.');
       return;
     }
 
@@ -83,7 +83,7 @@ const StartRecruitmentContent: React.FC = () => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     if (selectedDate < today) {
-      showErrorToast('시작 날짜는 오늘 이후여야 합니다.');
+      showErrorToast('시작일은 오늘 이후로 골라 주세요.');
       return;
     }
 
@@ -93,17 +93,10 @@ const StartRecruitmentContent: React.FC = () => {
       const templateId = parseInt(id);
       const startDate = formatDateForAPI(selectedDate);
 
-      console.log('모집 시작 요청:', {
-        templateId,
-        maxParticipants: memberCount,
-        startDate,
-      });
-
       const sessionId = await createSession(templateId, memberCount, startDate);
 
       if (sessionId) {
         showSuccessToast();
-        console.log('세션 생성 성공:', sessionId);
 
         // 성공 시 세션 목록 페이지로 이동
         router.replace('/guide/session');
@@ -113,7 +106,7 @@ const StartRecruitmentContent: React.FC = () => {
     } catch (error) {
       console.error('모집 시작 에러:', error);
       showErrorToast(
-        '이미 해당 날짜에 여행을 모집하고 있지 않은지 확인해 주세요.'
+        '같은 날짜에 모집 중인 여행이 있는지 확인해 주세요.'
       );
     } finally {
       setIsCreating(false);
@@ -159,7 +152,7 @@ const StartRecruitmentContent: React.FC = () => {
   const showErrorToast = (message: string) => {
     Toast.show({
       type: 'error',
-      text1: '모집 시작 실패',
+      text1: '모집을 시작하지 못했어요',
       text2: message,
     });
   };
@@ -167,8 +160,8 @@ const StartRecruitmentContent: React.FC = () => {
   const showSuccessToast = () => {
     Toast.show({
       type: 'success',
-      text1: '모집이 시작되었습니다!',
-      text2: '여행자들이 참여할 수 있습니다.',
+      text1: '모집을 시작했어요',
+      text2: '이제 여행객이 참여 신청할 수 있어요.',
     });
   };
 

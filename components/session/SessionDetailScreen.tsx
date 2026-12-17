@@ -29,6 +29,7 @@ import {
   Modal,
   RefreshControl,
   ScrollView,
+  Share,
   Text,
   TouchableOpacity,
   View,
@@ -327,15 +328,15 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
               refetch(); // 세션 정보 새로고침
               Toast.show({
                 type: 'success',
-                text1: '참여 신청 완료',
-                text2: '여행에 성공적으로 참여 신청되었습니다.',
+                text1: '참여 신청했어요',
+                text2: '여행 목록에서 확인할 수 있어요.',
               });
             }
           } catch (error) {
             console.error('참여 신청 에러:', error);
             Toast.show({
               type: 'error',
-              text1: '참여 신청 실패',
+              text1: '참여 신청하지 못했어요',
               text2: '다른 날짜에 참여 중인 여행이 있는지 확인해 주세요.',
             });
           } finally {
@@ -347,6 +348,19 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
   }, [id, refetch, isInWishlist, setIsInWishlist]);
 
   // 여행자용 위시리스트 토글 처리
+  // 폰 기본 공유 창으로 제목과 링크를 보낸다.
+  // 메신저는 https 주소만 링크로 만들어 주므로, 웹 중간 페이지(site/trip.html)가 받아서 앱으로 넘긴다.
+  const handleShare = useCallback(async () => {
+    const link = `https://tripagora.kr/trip.html?id=${id}`;
+    try {
+      await Share.share({
+        message: `${title?.trim() || 'TripAgora 여행'}\n${link}`,
+      });
+    } catch (error) {
+      console.error('공유 실패:', error);
+    }
+  }, [id, title]);
+
   const handleToggleWishlist = useCallback(async () => {
     if (!id || isWishlistSubmitting) return;
 
@@ -376,8 +390,8 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
       console.error('위시리스트 업데이트 에러:', error);
       Toast.show({
         type: 'error',
-        text1: '위시리스트 업데이트 실패',
-        text2: '잠시 후 다시 시도해주세요.',
+        text1: '찜 목록을 바꾸지 못했어요',
+        text2: '잠시 후 다시 시도해 주세요.',
       });
     } finally {
       setIsWishlistSubmitting(false);
@@ -406,16 +420,15 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
               refetch(); // 세션 정보 새로고침
               Toast.show({
                 type: 'success',
-                text1: '참여 취소 완료',
-                text2: '여행 참여 신청이 취소되었습니다.',
+                text1: '참여 신청을 취소했어요',
               });
             }
           } catch (error) {
             console.error('참여 취소 에러:', error);
             Toast.show({
               type: 'error',
-              text1: '참여 취소 실패',
-              text2: '잠시 후 다시 시도해주세요.',
+              text1: '참여 신청을 취소하지 못했어요',
+              text2: '잠시 후 다시 시도해 주세요.',
             });
           } finally {
             setIsSubmitting(false);
@@ -442,21 +455,21 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
             if (success) {
               Toast.show({
                 type: 'success',
-                text1: '모집이 마감되었습니다.',
+                text1: '모집을 마감했어요',
               });
               refetch();
             } else {
               Toast.show({
                 type: 'error',
-                text1: '모집 마감에 실패했습니다.',
+                text1: '모집을 마감하지 못했어요',
               });
             }
           } catch (error) {
             console.error('세션 모집 마감 에러:', error);
             Toast.show({
               type: 'error',
-              text1: '모집 마감 중 오류가 발생했습니다.',
-              text2: '잠시 후 다시 시도해주세요.',
+              text1: '모집을 마감하지 못했어요',
+              text2: '잠시 후 다시 시도해 주세요.',
             });
           }
         },
@@ -485,7 +498,7 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
               if (success) {
                 Toast.show({
                   type: 'success',
-                  text1: '여행이 삭제되었습니다.',
+                  text1: '여행을 지웠어요',
                 });
                 // 공통 네비게이션 핸들러 사용
                 const handled = handleNavigateBack();
@@ -495,15 +508,15 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
               } else {
                 Toast.show({
                   type: 'error',
-                  text1: '여행 삭제에 실패했습니다.',
+                  text1: '여행을 지우지 못했어요',
                 });
               }
             } catch (error) {
               console.error('여행 삭제 에러:', error);
               Toast.show({
                 type: 'error',
-                text1: '여행 삭제 중 오류가 발생했습니다.',
-                text2: '잠시 후 다시 시도해주세요.',
+                text1: '여행을 지우지 못했어요',
+                text2: '잠시 후 다시 시도해 주세요.',
               });
             }
           },
@@ -662,7 +675,11 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
           {/* 가이드용 우측 아이콘들 */}
           {userType === 'guide' && (
             <View className='flex-row items-center gap-[8px]'>
-              <TouchableOpacity className='w-[36px] h-[36px] rounded-[18px] bg-[rgba(255,255,255,0.9)] items-center justify-center'>
+              <TouchableOpacity
+                className='w-[36px] h-[36px] rounded-[18px] bg-[rgba(255,255,255,0.9)] items-center justify-center'
+                onPress={handleShare}
+                accessibilityLabel='공유하기'
+              >
                 <Ionicons name='share-outline' size={20} color='#000' />
               </TouchableOpacity>
               {status === 'RECRUITING' && (
@@ -681,9 +698,30 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
             </View>
           )}
 
-          {/* 여행자용 신고 */}
+          {/* 여행자용 공유·찜·신고: 참여·모집 상태와 상관없이 늘 보이게 위에 둔다 */}
           {userType !== 'guide' && (
             <View className='flex-row items-center gap-[8px]'>
+              <TouchableOpacity
+                className='w-[36px] h-[36px] rounded-[18px] bg-[rgba(255,255,255,0.9)] items-center justify-center'
+                onPress={handleShare}
+                accessibilityLabel='공유하기'
+              >
+                <Ionicons name='share-outline' size={20} color='#000' />
+              </TouchableOpacity>
+              {!isMySession && (
+                <TouchableOpacity
+                  className='w-[36px] h-[36px] rounded-[18px] bg-[rgba(255,255,255,0.9)] items-center justify-center'
+                  onPress={handleToggleWishlist}
+                  disabled={isWishlistSubmitting}
+                  accessibilityLabel={isInWishlist ? '찜 해제' : '찜하기'}
+                >
+                  <Ionicons
+                    name={isInWishlist ? 'heart' : 'heart-outline'}
+                    size={20}
+                    color={isInWishlist ? '#5B67F5' : '#000'}
+                  />
+                </TouchableOpacity>
+              )}
               <TouchableOpacity
                 className='w-[36px] h-[36px] rounded-[18px] bg-[rgba(255,255,255,0.9)] items-center justify-center'
                 onPress={() => openReportMail(`[신고] 여행 #${id}`)}
@@ -1234,7 +1272,7 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
             </Text>
           </View>
         ) : isParticipating ? (
-          // 여행자: 참여 중인 세션 (위시리스트 버튼 없음)
+          // 여행자: 참여 중인 세션
           <TouchableOpacity
             className={`flex-1 h-[52px] rounded-xl items-center justify-center flex-row gap-[8px] border-[1px] border-[#EF4444] ${isSubmitting ? 'bg-[#9CA3AF]' : 'bg-white'}`}
             onPress={handleCancelParticipation}
@@ -1247,18 +1285,6 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
         ) : (
           // 여행자: 참여 신청 가능한 세션
           <>
-            {/* 여행자용 하트 버튼 */}
-            <TouchableOpacity
-              className='w-[56px] h-[52px] rounded-xl bg-white border-[1px] border-[#E5E7EB] items-center justify-center'
-              onPress={handleToggleWishlist}
-              disabled={isWishlistSubmitting}
-            >
-              <Ionicons
-                name={isInWishlist ? 'heart' : 'heart-outline'}
-                size={24}
-                color={isInWishlist ? '#5B67F5' : '#000'}
-              />
-            </TouchableOpacity>
             <TouchableOpacity
               className={`flex-1 h-[52px] rounded-xl items-center justify-center flex-row gap-[8px] ${isSubmitting ? 'bg-[#9CA3AF]' : 'bg-primary'}`}
               onPress={handleParticipation}

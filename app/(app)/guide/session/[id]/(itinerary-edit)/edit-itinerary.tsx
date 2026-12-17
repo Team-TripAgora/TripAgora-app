@@ -20,7 +20,6 @@ import {
   View,
 } from 'react-native';
 import ScreenHeader from '@/components/common/ScreenHeader';
-import Toast from 'react-native-toast-message';
 
 if (
   Platform.OS === 'android' &&
@@ -52,6 +51,8 @@ const EditSessionItineraryScreen: React.FC = () => {
   };
 
   const [location, setLocation] = useState(params.location || '');
+  // 빠진 칸은 토스트 대신 그 자리에 빨간 글씨로 알린다 (시간·일차는 기본값이 있어 사실상 장소만 빈다)
+  const [locationError, setLocationError] = useState(false);
   const dayValue = useMemo(() => parseDay(params.day), [params.day]);
   const [content, setContent] = useState(params.content || '');
   const [startTime, setStartTime] = useState(params.startTime || '09:00');
@@ -128,10 +129,7 @@ const EditSessionItineraryScreen: React.FC = () => {
 
   const handleEditSchedule = () => {
     if (!dayValue || !location || !startTime || !latitude || !longitude) {
-      Toast.show({
-        type: 'error',
-        text1: '모든 필드를 채워주세요.',
-      });
+      setLocationError(true);
       return;
     }
     const newSchedule: TemplateItinerary = {
@@ -162,6 +160,7 @@ const EditSessionItineraryScreen: React.FC = () => {
     setLatitude(place.latitude.toString());
     setLongitude(place.longitude.toString());
     setLocation(place.name);
+    setLocationError(false);
     toggleMapExpansion(false);
   };
 
@@ -211,60 +210,61 @@ const EditSessionItineraryScreen: React.FC = () => {
 
           {!isMapExpanded && (
             <ScrollView contentContainerClassName='px-[20px] pt-[20px] pb-[20px]'>
-              <View className='flex-row items-center justify-between mb-[24px] gap-[16px]'>
-                <View className='shrink-0'>
-                  <View className='flex-row items-center self-start px-[16px] py-[10px] rounded-[14px] bg-transparent border-[1px] border-[#C5CCFF]'>
-                    <Ionicons
-                      name='calendar-outline'
-                      size={18}
-                      color='#5B67F5'
-                      style={{ marginRight: 8 }}
-                    />
-                    <Text className='text-[14px] font-semibold text-primary tracking-[0.2px]'>{dayValue}일차</Text>
-                  </View>
-                </View>
-                <View className='flex-1 flex-row items-center px-[16px] py-[10px] rounded-[14px] bg-transparent border-[1px] border-[#C5CCFF]'>
-                  <Ionicons
-                    name='location-outline'
-                    size={18}
-                    color='#5B67F5'
-                    style={{ marginRight: 8 }}
-                  />
-                  <Text className='text-[14px] font-semibold text-primary mr-[8px] tracking-[0.2px]'>장소</Text>
-                  <Text
-                    className='flex-1 text-[14px] font-medium text-[#1E1E1E] tracking-[0.2px]'
-                    numberOfLines={1}
-                    ellipsizeMode='tail'
-                  >
-                    {location || '장소를 선택하세요'}
-                  </Text>
-                </View>
+              {/* 일차는 고칠 수 없는 정보라 작은 배지로만 */}
+              <View className='self-start flex-row items-center h-[28px] px-[10px] rounded-full bg-[#EEF0FF] mb-[16px]'>
+                <Ionicons name='calendar-outline' size={14} color='#5B67F5' />
+                <Text className='text-[13px] font-semibold text-primary ml-[4px]'>{dayValue}일차</Text>
               </View>
 
               <View className='mb-[20px]'>
-                <Text className='text-[14px] font-semibold mb-[8px] text-black'>일정 내용</Text>
+                <Text className='text-[14px] font-semibold mb-[8px] text-gray-900'>장소</Text>
+                {/* 칸을 눌러도 지도를 펼쳐 장소를 고를 수 있게 */}
+                <TouchableOpacity
+                  className={`flex-row items-center h-[48px] bg-gray-50 rounded-xl px-[14px] border ${locationError ? 'border-red-500' : 'border-transparent'}`}
+                  onPress={() => toggleMapExpansion(true)}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons name='location-outline' size={18} color='#6B7280' style={{ marginRight: 8 }} />
+                  <Text
+                    className={`flex-1 text-[15px] ${location ? 'text-gray-900' : 'text-gray-400'}`}
+                    numberOfLines={1}
+                    ellipsizeMode='tail'
+                  >
+                    {location || '눌러서 지도에서 장소를 골라 주세요'}
+                  </Text>
+                  <Ionicons name='chevron-forward' size={16} color='#9CA3AF' />
+                </TouchableOpacity>
+                {locationError && (
+                  <Text className='text-[12px] text-red-500 mt-[6px]'>
+                    지도에서 장소를 골라 주세요
+                  </Text>
+                )}
+              </View>
+
+              <View className='mb-[20px]'>
+                <Text className='text-[14px] font-semibold mb-[8px] text-gray-900'>일정 내용</Text>
                 <TextInput
                   value={content}
                   onChangeText={setContent}
                   placeholder='설명을 입력하세요'
-                  placeholderTextColor={'#9A9A9A'}
-                  className='border-[1px] border-[#E5E5E5] rounded-[8px] px-[12px] py-[12px] text-[14px] text-black bg-white min-h-[100px]'
+                  placeholderTextColor={'#9CA3AF'}
+                  className='bg-gray-50 rounded-xl px-[14px] py-[12px] text-[15px] text-gray-900 min-h-[100px]'
                   multiline
                   textAlignVertical='top'
                 />
               </View>
 
               <View className='mb-[20px]'>
-                <Text className='text-[14px] font-semibold mb-[8px] text-black'>시작 시간</Text>
+                <Text className='text-[14px] font-semibold mb-[8px] text-gray-900'>시작 시간</Text>
                 <TouchableOpacity
                   onPress={() => setShowPicker(true)}
-                  className='border-[1px] border-[#E5E5E5] rounded-[8px] px-[12px] py-[12px] text-[14px] text-black bg-white'
+                  className='bg-gray-50 rounded-xl px-[14px] h-[48px] justify-center'
                 >
                   <View className='flex-row justify-between items-center'>
-                    <Text className='text-[14px] text-black'>
+                    <Text className='text-[15px] text-gray-900'>
                       {startTime.substring(0, 5)}
                     </Text>
-                    <Ionicons name='time-outline' size={20} color='#5B67F5' />
+                    <Ionicons name='time-outline' size={18} color='#6B7280' />
                   </View>
                 </TouchableOpacity>
                 {showPicker && (

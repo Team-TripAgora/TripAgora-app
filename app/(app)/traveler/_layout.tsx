@@ -5,7 +5,6 @@ import { Platform, Pressable, View } from 'react-native';
 import TabBarBackground from '@/components/ui/TabBarBackground';
 import { resetTabOnBlur } from '@/lib/resetTabOnBlur';
 import { Colors } from '@/constants/Colors';
-import { useColorScheme } from '@/hooks/useColorScheme';
 
 // symbols
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -14,7 +13,6 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const TravelerTabLayout: React.FC = () => {
-  const colorScheme = useColorScheme();
   const { bottom } = useSafeAreaInsets();
   const router = useRouter();
 

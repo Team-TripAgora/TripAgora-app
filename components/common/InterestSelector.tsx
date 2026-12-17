@@ -1,8 +1,7 @@
 import InterestTag from '@/components/InterestTag';
 import React, { useState } from 'react';
 import BottomCTA from '@/components/common/BottomCTA';
-import { ScrollView, View } from 'react-native';
-import Toast from 'react-native-toast-message';
+import { ScrollView, Text, View } from 'react-native';
 
 interface InterestSelectorProps {
   header?: React.ReactNode;
@@ -29,8 +28,11 @@ const InterestSelector: React.FC<InterestSelectorProps> = ({
 }) => {
   const [selectedTags, setSelectedTags] =
     useState<number[]>(initialSelectedTags);
+  // 개수 확인은 토스트 대신 버튼 바로 위 빨간 글씨로
+  const [countError, setCountError] = useState('');
 
   const handleToggleTag = (tagId: number) => {
+    setCountError('');
     setSelectedTags((prev) =>
       prev.includes(tagId) ? prev.filter((t) => t !== tagId) : [...prev, tagId]
     );
@@ -40,17 +42,11 @@ const InterestSelector: React.FC<InterestSelectorProps> = ({
     if (isSaving) return;
 
     if (minSelection && selectedTags.length < minSelection) {
-      Toast.show({
-        type: 'error',
-        text1: `태그를 ${minSelection}개 이상 선택해 주세요.`,
-      });
+      setCountError(`${minSelection}개 이상 골라 주세요`);
       return;
     }
     if (maxSelection && selectedTags.length > maxSelection) {
-      Toast.show({
-        type: 'error',
-        text1: `태그는 ${maxSelection}개까지 선택할 수 있습니다.`,
-      });
+      setCountError(`${maxSelection}개까지만 고를 수 있어요`);
       return;
     }
     onSubmit(selectedTags);
@@ -76,6 +72,11 @@ const InterestSelector: React.FC<InterestSelectorProps> = ({
       </View>
       </ScrollView>
 
+      {!!countError && (
+        <Text className='text-[13px] text-red-500 text-center pt-[8px] bg-white'>
+          {countError} (지금 {selectedTags.length}개)
+        </Text>
+      )}
       <BottomCTA label={buttonText} onPress={handleSubmit} loading={isSaving} />
     </View>
   );

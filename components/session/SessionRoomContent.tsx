@@ -1,3 +1,4 @@
+import Toast from 'react-native-toast-message';
 import {
   InteractiveMapView,
   InteractiveMapViewRef,
@@ -227,7 +228,7 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
 
   const handleCheckLocations = () => {
     if (!roomId || !id) {
-      Alert.alert('오류', '위치 정보를 불러올 수 없습니다.');
+      Toast.show({ type: 'error', text1: '여행 정보를 불러오지 못했어요', text2: '화면을 나갔다가 다시 들어와 주세요.' });
       return;
     }
 
@@ -269,7 +270,7 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
 
   const handleChat = () => {
     if (!roomId || !id) {
-      Alert.alert('오류', '채팅방 정보를 불러올 수 없습니다.');
+      Toast.show({ type: 'error', text1: '채팅방 정보를 불러오지 못했어요', text2: '화면을 나갔다가 다시 들어와 주세요.' });
       return;
     }
 
@@ -296,9 +297,18 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
         text: '보내기',
         style: 'destructive',
         onPress: async () => {
-          if (roomId) {
-            await sendSOS(roomId);
-          }
+          if (!roomId) return;
+          const ok = await sendSOS(roomId);
+          // 위급 기능이라 전달 여부를 꼭 알린다
+          Toast.show(
+            ok
+              ? { type: 'success', text1: '일행에게 SOS를 보냈어요' }
+              : {
+                  type: 'error',
+                  text1: 'SOS를 보내지 못했어요',
+                  text2: '연결을 확인하고 다시 시도해 주세요.',
+                }
+          );
         },
       },
     ]);

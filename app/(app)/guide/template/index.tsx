@@ -1,3 +1,4 @@
+import Toast from 'react-native-toast-message';
 import CustomSafeAreaView from '@/components/CustomSafeAreaView';
 import TabHeader from '@/components/common/TabHeader';
 import GuideTemplateList from '@/components/guide/template/GuideTemplateList';
@@ -63,9 +64,13 @@ const MyTemplatesScreen: React.FC = () => {
     try {
       const newTemplateId = await createBlankTemplate();
       router.push(`/guide/template/${newTemplateId}`);
-      console.log(newTemplateId);
     } catch (error) {
-      console.log('여행 계획 생성 실패: ', error);
+      console.error('여행 계획 생성 실패: ', error);
+      Toast.show({
+        type: 'error',
+        text1: '새 계획을 만들지 못했어요',
+        text2: '잠시 후 다시 시도해 주세요.',
+      });
     }
   };
 

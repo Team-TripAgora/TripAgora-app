@@ -1,3 +1,4 @@
+import AppToast from '@/components/common/AppToast';
 import { Ionicons } from '@expo/vector-icons';
 import TabHeader from '@/components/common/TabHeader';
 import { isAxiosError } from 'axios';
@@ -47,7 +48,11 @@ const MyPageScreen: React.FC = () => {
   const handleSwitchUserRole = async () => {
     const currentRole = user?.role;
     const targetRole: UserRole = currentRole === 'GUIDE' ? 'TRAVELER' : 'GUIDE';
-    await switchUserRole(targetRole);
+    try {
+      await switchUserRole(targetRole);
+    } catch {
+      showToast('error', '역할을 바꾸지 못했어요', '잠시 후 다시 시도해 주세요.');
+    }
   };
 
   const handleSignOut = async () => {
@@ -67,13 +72,12 @@ const MyPageScreen: React.FC = () => {
 
   const handleConfirmDelete = async () => {
     if (!user?.nickname) {
-      showToast('error', '오류', '닉네임 정보를 불러올 수 없습니다.');
+      showToast('error', '오류', '닉네임 정보를 불러오지 못했어요');
       return;
     }
 
     if (deleteConfirmNickname.trim() !== user.nickname.trim()) {
-      showToast('error', '닉네임 불일치', '닉네임이 정확하지 않습니다.');
-      return;
+      return; // 버튼이 막혀 있고, 입력칸 아래에 빨간 글씨로 안내한다
     }
 
     setIsDeletingAccount(true);
@@ -82,20 +86,20 @@ const MyPageScreen: React.FC = () => {
       if (result) {
         showToast(
           'success',
-          '회원 탈퇴가 완료되었습니다.',
-          '이용해주셔서 감사합니다.'
+          '회원탈퇴가 끝났어요',
+          '그동안 이용해 주셔서 감사해요.'
         );
         setShowDeleteModal(false);
         router.replace('/login');
       } else {
-        showToast('error', '회원 탈퇴 실패', '다시 시도해주세요.');
+        showToast('error', '회원탈퇴를 하지 못했어요', '잠시 후 다시 시도해 주세요.');
       }
     } catch (error) {
       console.error('회원 탈퇴 중 오류 발생:', error);
       showToast(
         'error',
-        '회원 탈퇴 실패',
-        error instanceof Error ? error.message : '다시 시도해주세요.'
+        '회원탈퇴를 하지 못했어요',
+        '잠시 후 다시 시도해 주세요.'
       );
     } finally {
       setIsDeletingAccount(false);
@@ -115,16 +119,16 @@ const MyPageScreen: React.FC = () => {
         setUser((prev: any) =>
           prev ? { ...prev, profileImageUrl: newProfileImageUrl } : null
         );
-        showToast('success', '프로필 사진이 변경되었습니다.');
+        showToast('success', '프로필 사진을 바꿨어요');
       }
     } catch (error) {
       const errorMessage = isAxiosError(error)
-        ? error.response?.data?.message || '프로필 사진 업로드에 실패했습니다.'
-        : '프로필 사진 업로드에 실패했습니다.';
+        ? error.response?.data?.message || '잠시 후 다시 시도해 주세요.'
+        : '잠시 후 다시 시도해 주세요.';
 
       console.error('프로필 이미지 업로드 실패:', error);
 
-      showToast('error', '프로필 사진 업로드 실패', errorMessage);
+      showToast('error', '프로필 사진을 바꾸지 못했어요', errorMessage);
     } finally {
       setIsUploadingImage(false);
     }
@@ -154,15 +158,15 @@ const MyPageScreen: React.FC = () => {
       );
 
       setIsEditingNickname(false);
-      showToast('success', '닉네임이 변경되었습니다.');
+      showToast('success', '닉네임을 바꿨어요');
     } catch (error) {
       const errorMessage = isAxiosError(error)
-        ? error.response?.data?.message || '닉네임 변경에 실패했습니다.'
-        : '닉네임 변경에 실패했습니다.';
+        ? error.response?.data?.message || '잠시 후 다시 시도해 주세요.'
+        : '잠시 후 다시 시도해 주세요.';
 
       console.error('닉네임 변경 실패:', error);
 
-      showToast('error', '닉네임 변경 실패', errorMessage);
+      showToast('error', '닉네임을 바꾸지 못했어요', errorMessage);
     } finally {
       setIsUpdatingNickname(false);
     }
@@ -416,6 +420,11 @@ const MyPageScreen: React.FC = () => {
                       autoCorrect={false}
                       editable={!isDeletingAccount}
                     />
+                    {!!deleteConfirmNickname.trim() && !isDeleteButtonEnabled && (
+                      <Text className='text-[12px] text-red-500 mt-[6px]'>
+                        닉네임이 일치하지 않아요
+                      </Text>
+                    )}
                   </View>
 
                   {/* 버튼 */}
@@ -456,6 +465,7 @@ const MyPageScreen: React.FC = () => {
             </View>
           </KeyboardAvoidingView>
         </View>
+        <AppToast />
       </Modal>
     </View>
   );

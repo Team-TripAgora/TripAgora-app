@@ -35,8 +35,8 @@ const EditTemplateRegionsScreen: React.FC = () => {
   const showToast = (errorMessage?: string) => {
     Toast.show({
       type: 'error',
-      text1: '지역 수정 중 오류가 발생했습니다.',
-      text2: errorMessage || undefined,
+      text1: '지역을 저장하지 못했어요',
+      text2: errorMessage || '잠시 후 다시 시도해 주세요.',
     });
   };
 
@@ -74,12 +74,11 @@ const EditTemplateRegionsScreen: React.FC = () => {
     try {
       await setTemplateRegions(_id, selectedRegionIds);
       setRegionIds(selectedRegionIds);
+      Toast.show({ type: 'success', text1: '지역을 저장했어요' });
       router.back();
     } catch (error) {
       console.error(error);
-      const errorMessage =
-        error instanceof Error ? error.message : undefined;
-      showToast(errorMessage);
+      showToast();
     } finally {
       setIsSaving(false);
     }

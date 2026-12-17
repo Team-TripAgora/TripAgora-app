@@ -5,11 +5,12 @@ import { searchSessions } from '@/services/sessions';
 import { SessionInfo } from '@/types/sessions';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Image as RNImage,
+  RefreshControl,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -22,6 +23,7 @@ const TravelerHomeScreen: React.FC = () => {
     []
   );
   const [isLoadingRecommended, setIsLoadingRecommended] = useState(false);
+  const [hasError, setHasError] = useState(false);
 
   // 날짜를 표시용 형식으로 변환 (예: 2024.01.15)
   const formatDateForDisplay = (dateString: string): string => {
@@ -33,37 +35,43 @@ const TravelerHomeScreen: React.FC = () => {
   };
 
   // 사용자의 관심사 기반으로 맞춤 여행 조회
-  useEffect(() => {
-    const fetchRecommendedSessions = async () => {
-      if (!user?.tagIds || user.tagIds.length === 0) {
-        return;
+  const tagIds = user?.tagIds;
+  const fetchRecommendedSessions = useCallback(async () => {
+    if (!tagIds || tagIds.length === 0) {
+      return;
+    }
+
+    setIsLoadingRecommended(true);
+    try {
+      const response = await searchSessions(
+        undefined, // keyword
+        undefined, // searchStartDate
+        undefined, // searchEndDate
+        undefined, // regionIds
+        tagIds, // tagIds - 사용자의 관심사 태그
+        0, // page
+        4 // size - 최대 4개까지
+      );
+
+      if (response && response.trips) {
+        // 최대 4개까지만 표시
+        setRecommendedSessions(response.trips.slice(0, 4));
       }
+      setHasError(false);
+    } catch (error) {
+      console.error('맞춤 여행 조회 에러:', error);
+      setHasError(true);
+    } finally {
+      setIsLoadingRecommended(false);
+    }
+  }, [tagIds]);
 
-      setIsLoadingRecommended(true);
-      try {
-        const response = await searchSessions(
-          undefined, // keyword
-          undefined, // searchStartDate
-          undefined, // searchEndDate
-          undefined, // regionIds
-          user.tagIds, // tagIds - 사용자의 관심사 태그
-          0, // page
-          4 // size - 최대 4개까지
-        );
-
-        if (response && response.trips) {
-          // 최대 4개까지만 표시
-          setRecommendedSessions(response.trips.slice(0, 4));
-        }
-      } catch (error) {
-        console.error('맞춤 여행 조회 에러:', error);
-      } finally {
-        setIsLoadingRecommended(false);
-      }
-    };
-
-    fetchRecommendedSessions();
-  }, [user?.tagIds]);
+  // 탭 화면은 계속 살아 있으므로, 들어올 때마다 새로 불러온다 (새 모집·참여 인원 반영)
+  useFocusEffect(
+    useCallback(() => {
+      fetchRecommendedSessions();
+    }, [fetchRecommendedSessions])
+  );
 
   return (
     <CustomSafeAreaView style={{ backgroundColor: '#F9FAFB' }}>
@@ -95,7 +103,15 @@ const TravelerHomeScreen: React.FC = () => {
           }
         />
 
-        <ScrollView contentContainerClassName='pb-24'>
+        <ScrollView
+          contentContainerClassName='pb-24'
+          refreshControl={
+            <RefreshControl
+              refreshing={isLoadingRecommended && recommendedSessions.length > 0}
+              onRefresh={fetchRecommendedSessions}
+            />
+          }
+        >
           {/* 추천 여행 상품 섹션 */}
           <View className='mt-3'>
             <View className='flex-row items-center justify-between px-5 mb-3'>
@@ -109,7 +125,8 @@ const TravelerHomeScreen: React.FC = () => {
               </TouchableOpacity>
             </View>
 
-            {isLoadingRecommended ? (
+            {/* 처음 불러올 때만 로딩 표시: 다시 불러오는 동안은 기존 목록을 그대로 보여 준다 */}
+            {isLoadingRecommended && recommendedSessions.length === 0 ? (
               <View className='py-8 items-center'>
                 <ActivityIndicator size='large' color='#5B67F5' />
               </View>
@@ -170,6 +187,18 @@ const TravelerHomeScreen: React.FC = () => {
                   </TouchableOpacity>
                 ))}
               </ScrollView>
+            ) : hasError ? (
+              <View className='py-8 items-center'>
+                <Text className='text-gray-500 text-[14px]'>
+                  추천 여행을 불러오지 못했어요
+                </Text>
+                <TouchableOpacity
+                  className='mt-3 px-4 py-2 rounded-full border border-gray-200'
+                  onPress={fetchRecommendedSessions}
+                >
+                  <Text className='text-[13px] text-gray-700'>다시 시도</Text>
+                </TouchableOpacity>
+              </View>
             ) : (
               <View className='py-8 items-center'>
                 <Text className='text-gray-500 text-base'>

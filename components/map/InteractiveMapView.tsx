@@ -1,3 +1,4 @@
+import Toast from 'react-native-toast-message';
 import { useLocationPermission } from '@/hooks/useLocationPermission';
 import * as Location from 'expo-location';
 import React, {
@@ -94,11 +95,11 @@ export const InteractiveMapView = memo(
               onPlaceSelect({ name, latitude, longitude });
             }
           } else {
-            Alert.alert('검색 결과 없음', `'${query}'에 대한 결과가 없습니다.`);
+            Toast.show({ type: 'info', text1: `'${query}' 검색 결과가 없어요` });
           }
         } catch (error) {
           console.error('장소 검색 실패', error);
-          Alert.alert('오류', '장소 검색 중 오류가 발생했습니다.');
+          Toast.show({ type: 'error', text1: '장소를 찾지 못했어요', text2: '잠시 후 다시 시도해 주세요.' });
         }
       };
 
@@ -127,7 +128,7 @@ export const InteractiveMapView = memo(
           });
         } catch (error) {
           console.error('Failed to get current location:', error);
-          Alert.alert('오류', '현재 위치를 가져오는 데 실패했습니다.');
+          Toast.show({ type: 'error', text1: '현재 위치를 가져오지 못했어요' });
         }
       };
 

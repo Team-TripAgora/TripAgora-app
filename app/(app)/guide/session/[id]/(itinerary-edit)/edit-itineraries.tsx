@@ -217,20 +217,21 @@ const EditSessionItinerariesScreen: React.FC = () => {
           serializeItineraries(itineraries);
         setHasUnsavedChanges(false);
         allowNavigationRef.current = true;
+        Toast.show({ type: 'success', text1: '일정을 저장했어요' });
         router.back();
       } else {
         Toast.show({
           type: 'error',
-          text1: '일정 저장 실패',
-          text2: result?.error || '일정 저장 중 오류가 발생했습니다.',
+          text1: '일정을 저장하지 못했어요',
+          text2: result?.error || '잠시 후 다시 시도해 주세요.',
         });
       }
     } catch (error) {
       console.error(error);
       Toast.show({
         type: 'error',
-        text1: '일정 저장 실패',
-        text2: '일정 저장 중 오류가 발생했습니다.',
+        text1: '일정을 저장하지 못했어요',
+        text2: '잠시 후 다시 시도해 주세요.',
       });
     } finally {
       setIsSaving(false);
@@ -292,22 +293,22 @@ const EditSessionItinerariesScreen: React.FC = () => {
           {availableDays.map((dayNumber) => (
             <TouchableOpacity
               key={dayNumber}
-              className={day === dayNumber ? 'py-[10px] px-[20px] rounded-[25px] border-primary border-[1px] mr-[12px] bg-primary' : 'py-[10px] px-[20px] rounded-[25px] border-lightgray border-[1px] mr-[12px]'}
+              className={day === dayNumber ? 'py-[6px] px-[14px] rounded-full border-primary border-[1px] mr-[8px] bg-primary' : 'py-[6px] px-[14px] rounded-full border-lightgray border-[1px] mr-[12px]'}
               onPress={() => setDay(dayNumber)}
             >
               <Text
-                className={day === dayNumber ? 'text-[16px] text-white' : 'text-[16px] text-primary'}
+                className={day === dayNumber ? 'text-[14px] text-white' : 'text-[14px] text-primary'}
               >
                 {dayNumber}일차
               </Text>
             </TouchableOpacity>
           ))}
           <TouchableOpacity
-            className='py-[10px] px-[20px] rounded-[25px] border-primary border-[1px] mr-[12px] flex-row items-center border-dashed'
+            className='py-[6px] px-[14px] rounded-full border-primary border-[1px] mr-[8px] flex-row items-center border-dashed'
             onPress={handleAddDay}
           >
             <Ionicons name='add' size={16} color='#5B67F5' />
-            <Text className='text-[16px] text-primary font-semibold ml-[6px]'>일차 추가</Text>
+            <Text className='text-[14px] text-primary font-semibold ml-[4px]'>일차 추가</Text>
           </TouchableOpacity>
         </ScrollView>
       </View>
@@ -317,7 +318,8 @@ const EditSessionItinerariesScreen: React.FC = () => {
 
   return (
     <CustomSafeAreaView style={{ paddingBottom: insets.bottom }}>
-      <View>
+      {/* 화면을 꽉 채워야 '일정 추가' 버튼이 일정 개수와 상관없이 맨 아래에 붙는다 */}
+      <View className='flex-1'>
         <ScreenHeader
           title='여행 일정 편집하기'
           actionText='저장'
@@ -332,11 +334,11 @@ const EditSessionItinerariesScreen: React.FC = () => {
           onDelete={handleDelete}
           onItemPress={handleItemPress}
           ListHeaderComponent={ListHeader}
-          contentContainerStyle={{ paddingBottom: 100 }}
+          contentContainerStyle={{ paddingBottom: 24 }}
           selectedItineraryId={selectedItineraryId}
         />
 
-        <View className='absolute bottom-0 left-0 right-0 px-5 py-3 bg-white border-t border-[#E5E7EB]'>
+        <View className='px-5 py-3 bg-white border-t border-[#E5E7EB]'>
           <TouchableOpacity
             className='flex-row items-center justify-center bg-primary rounded-xl h-[52px]'
             onPress={handleAdd}

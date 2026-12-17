@@ -34,7 +34,6 @@ interface LocationSharingProps {
 
 export type LocationSharingViewRef = InteractiveMapViewRef;
 
-const COLORS = ['blue', 'green', 'pink', 'lightblue', 'yellow', 'red'];
 const COLOR_CODES = [
   '#4DB1FF',
   '#08DA76',
@@ -215,5 +214,7 @@ const LocationSharingView = forwardRef<
   );
 });
 
+
+LocationSharingView.displayName = 'LocationSharingView';
 
 export default LocationSharingView;
