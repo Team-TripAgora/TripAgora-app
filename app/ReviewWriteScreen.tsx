@@ -17,6 +17,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { errorReason } from '@/lib/errorMessage';
 import Toast from 'react-native-toast-message';
 import ScreenHeader from '@/components/common/ScreenHeader';
 import BottomCTA from '@/components/common/BottomCTA';
@@ -180,7 +181,7 @@ const ReviewWriteScreen: React.FC = () => {
               text1: hasWrittenReview
                 ? '리뷰를 고치지 못했어요'
                 : '리뷰를 남기지 못했어요',
-              text2: '잠시 후 다시 시도해 주세요.',
+              text2: errorReason(error),
             });
           } finally {
             setIsSubmitting(false);

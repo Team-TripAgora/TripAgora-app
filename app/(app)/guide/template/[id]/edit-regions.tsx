@@ -17,6 +17,7 @@ import {
   View,
 } from 'react-native';
 import ScreenHeader from '@/components/common/ScreenHeader';
+import { errorReason } from '@/lib/errorMessage';
 import Toast from 'react-native-toast-message';
 
 /**
@@ -32,11 +33,11 @@ const EditTemplateRegionsScreen: React.FC = () => {
     useState<number[]>(regionIds);
   const [isSaving, setIsSaving] = useState(false);
 
-  const showToast = (errorMessage?: string) => {
+  const showToast = (error: unknown) => {
     Toast.show({
       type: 'error',
       text1: '지역을 저장하지 못했어요',
-      text2: errorMessage || '잠시 후 다시 시도해 주세요.',
+      text2: errorReason(error),
     });
   };
 
@@ -78,7 +79,7 @@ const EditTemplateRegionsScreen: React.FC = () => {
       router.back();
     } catch (error) {
       console.error(error);
-      showToast();
+      showToast(error);
     } finally {
       setIsSaving(false);
     }

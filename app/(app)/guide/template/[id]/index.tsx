@@ -31,6 +31,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { errorReason } from '@/lib/errorMessage';
 import Toast from 'react-native-toast-message';
 
 /**
@@ -169,12 +170,12 @@ const ProductDetailScreen: React.FC = () => {
     if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
   }, []);
 
-  // 실패는 무엇을 못 했는지 + 다시 시도 안내 (서버 원문 메시지는 콘솔에만 남긴다)
-  const showErrorToast = (text1: string) => {
+  // 실패는 무엇을 못 했는지 + 서버가 알려 준 이유(없으면 다시 시도 안내)
+  const showErrorToast = (text1: string, error: unknown) => {
     Toast.show({
       type: 'error',
       text1,
-      text2: '잠시 후 다시 시도해 주세요.',
+      text2: errorReason(error),
     });
   };
 
@@ -209,7 +210,7 @@ const ProductDetailScreen: React.FC = () => {
       flashSaved('title');
     } catch (error) {
       console.error(error);
-      showErrorToast('제목을 저장하지 못했어요');
+      showErrorToast('제목을 저장하지 못했어요', error);
     } finally {
       setIsSavingTitle(false);
     }
@@ -230,7 +231,7 @@ const ProductDetailScreen: React.FC = () => {
       flashSaved('content');
     } catch (error) {
       console.error(error);
-      showErrorToast('소개를 저장하지 못했어요');
+      showErrorToast('소개를 저장하지 못했어요', error);
     } finally {
       setIsSavingContent(false);
     }
@@ -261,7 +262,7 @@ const ProductDetailScreen: React.FC = () => {
               router.back();
             } catch (error) {
               console.error(error);
-              showErrorToast('여행 계획을 지우지 못했어요');
+              showErrorToast('여행 계획을 지우지 못했어요', error);
             } finally {
               setIsDeleting(false);
             }
@@ -285,7 +286,7 @@ const ProductDetailScreen: React.FC = () => {
         }
       } catch (error) {
         console.error(error);
-        showErrorToast('사진을 올리지 못했어요');
+        showErrorToast('사진을 올리지 못했어요', error);
       } finally {
         setIsUploadingImages(false);
       }

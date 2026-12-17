@@ -119,7 +119,7 @@ export const deleteUserAccount = async () => {
     if (axios.isAxiosError(error)) {
       const message = error.response?.data?.message;
       console.error('사용자 계정 삭제 실패 (Axios Error):', message || error.message);
-      if (message) throw new Error(message);
+      if (message) throw error;
     } else {
       console.error('사용자 계정 삭제 실패 (Unknown Error):', error);
     }

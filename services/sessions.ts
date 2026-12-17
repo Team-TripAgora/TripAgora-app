@@ -1,6 +1,6 @@
+import { errorReason } from '@/lib/errorMessage';
 import { sessionsApi } from '@/api/sessions';
 import { TemplateItineraryWithoutId } from '@/types/templates';
-import { isAxiosError } from 'axios';
 
 /**
  * 새로운 여행 세션을 생성하고 생성된 세션의 ID를 반환합니다.
@@ -28,6 +28,8 @@ export const createSession = async (
     throw new Error('여행 생성 에러');
   } catch (error) {
     console.error(error);
+    // 서버가 알려 준 실패 이유를 화면 토스트가 보여 줄 수 있게 그대로 넘긴다
+    throw error;
   }
 };
 
@@ -57,6 +59,8 @@ export const updateSession = async (
     throw new Error('여행 수정 에러');
   } catch (error) {
     console.error(error);
+    // 서버가 알려 준 실패 이유를 화면 토스트가 보여 줄 수 있게 그대로 넘긴다
+    throw error;
   }
 };
 
@@ -76,6 +80,8 @@ export const deleteSession = async (sessionId: number) => {
     throw new Error('여행 삭제 에러');
   } catch (error) {
     console.error(error);
+    // 서버가 알려 준 실패 이유를 화면 토스트가 보여 줄 수 있게 그대로 넘긴다
+    throw error;
   }
 };
 
@@ -248,15 +254,8 @@ export const setSessionItineraries = async (
 
     throw new Error('세션 일정 수정 에러');
   } catch (error) {
-    if (isAxiosError(error)) {
-      console.error(error.response?.data);
-      const errorMessage =
-        error.response?.data?.message || '일정 저장 중 오류가 발생했습니다.';
-      return { success: false, error: errorMessage };
-    } else {
-      console.error(error);
-      return { success: false, error: '일정 저장 중 오류가 발생했습니다.' };
-    }
+    console.error(error);
+    return { success: false, error: errorReason(error) };
   }
 };
 
@@ -278,6 +277,8 @@ export const closeSession = async (sessionId: number) => {
     );
   } catch (error) {
     console.error('여행 모집 마감 에러:', error);
+    // 서버가 알려 준 실패 이유를 화면 토스트가 보여 줄 수 있게 그대로 넘긴다
+    throw error;
   }
 };
 

@@ -1,3 +1,4 @@
+import { errorReason } from '@/lib/errorMessage';
 import Toast from 'react-native-toast-message';
 import {
   InteractiveMapView,
@@ -298,17 +299,17 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
         style: 'destructive',
         onPress: async () => {
           if (!roomId) return;
-          const ok = await sendSOS(roomId);
           // 위급 기능이라 전달 여부를 꼭 알린다
-          Toast.show(
-            ok
-              ? { type: 'success', text1: '일행에게 SOS를 보냈어요' }
-              : {
-                  type: 'error',
-                  text1: 'SOS를 보내지 못했어요',
-                  text2: '연결을 확인하고 다시 시도해 주세요.',
-                }
-          );
+          try {
+            const ok = await sendSOS(roomId);
+            Toast.show(
+              ok
+                ? { type: 'success', text1: '일행에게 SOS를 보냈어요' }
+                : { type: 'error', text1: 'SOS를 보내지 못했어요', text2: '연결을 확인하고 다시 시도해 주세요.' }
+            );
+          } catch (error) {
+            Toast.show({ type: 'error', text1: 'SOS를 보내지 못했어요', text2: errorReason(error) });
+          }
         },
       },
     ]);

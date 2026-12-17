@@ -9,6 +9,7 @@ import InterestSelector from '@/components/common/InterestSelector';
 import { INTEREST_TAGS } from '@/constants/Tags';
 import { getPendingLink } from '@/lib/pendingLink';
 import { Href, router } from 'expo-router';
+import { errorReason } from '@/lib/errorMessage';
 import Toast from 'react-native-toast-message';
 
 const SetInterestsScreen: React.FC = () => {
@@ -22,7 +23,7 @@ const SetInterestsScreen: React.FC = () => {
       router.replace((getPendingLink() ?? '/(app)/traveler/home') as Href);
     } catch (error) {
       console.error('태그 업데이트 실패:', error);
-      Toast.show({ type: 'error', text1: '관심사를 저장하지 못했어요' });
+      Toast.show({ type: 'error', text1: '관심사를 저장하지 못했어요', text2: errorReason(error) });
     }
   };
 
