@@ -2,6 +2,7 @@ import AppToast from '@/components/common/AppToast';
 import { Ionicons } from '@expo/vector-icons';
 import TabHeader from '@/components/common/TabHeader';
 import { errorReason } from '@/lib/errorMessage';
+import { openSupportMail } from '@/utils/report';
 import { Image } from 'expo-image';
 import { RelativePathString, router } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -318,7 +319,10 @@ const MyPageScreen: React.FC = () => {
               <Ionicons name='chevron-forward' size={18} color='#D1D5DB' />
             </TouchableOpacity>
 
-            <TouchableOpacity className='flex-row items-center py-[14px] px-5 border-b border-gray-100'>
+            <TouchableOpacity
+              className='flex-row items-center py-[14px] px-5 border-b border-gray-100'
+              onPress={() => openSupportMail('[문의] Trip Agora')}
+            >
               <Ionicons name='chatbubble-outline' size={20} color='#4B5563' style={{ marginRight: 12 }} />
               <Text className='text-[15px] text-gray-900 flex-1'>
                 문의하기
