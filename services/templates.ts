@@ -1,31 +1,11 @@
+import { errorReason } from '@/lib/errorMessage';
 import { templatesApi } from '@/api/templates';
 import { TemplateItineraryWithoutId } from '@/types/templates';
-import { isAxiosError } from 'axios';
 
-const TEMPLATE_CONFLICT_409_MESSAGE =
-  '현재 여행이 진행 중인 여행 계획은 수정할 수 없습니다!';
-
-const handleTemplateServiceError = (error: unknown, defaultMessage: string) => {
+// 원래 오류를 그대로 던져서, 화면이 서버가 알려 준 실패 이유(response.data.message)를 보여 줄 수 있게 한다
+const handleTemplateServiceError = (error: unknown): never => {
   console.error(error);
-
-  if (isAxiosError(error)) {
-    const status = error.response?.status;
-
-    if (status === 409) {
-      throw new Error(TEMPLATE_CONFLICT_409_MESSAGE);
-    }
-
-    const apiMessage = error.response?.data?.message;
-    if (typeof apiMessage === 'string' && apiMessage.trim().length > 0) {
-      throw new Error(apiMessage);
-    }
-  }
-
-  if (error instanceof Error) {
-    throw error;
-  }
-
-  throw new Error(defaultMessage);
+  throw error;
 };
 
 /**
@@ -42,7 +22,7 @@ export const createBlankTemplate = async () => {
 
     throw new Error('여행 계획 생성 에러');
   } catch (error) {
-    handleTemplateServiceError(error, '여행 계획 생성 에러');
+    handleTemplateServiceError(error);
   }
 };
 
@@ -62,7 +42,7 @@ export const setTemplateTitle = async (id: number, title: string) => {
 
     throw new Error('여행 계획 제목 수정 에러');
   } catch (error) {
-    handleTemplateServiceError(error, '여행 계획 제목 수정 에러');
+    handleTemplateServiceError(error);
   }
 };
 
@@ -82,7 +62,7 @@ export const setTemplateContent = async (id: number, content: string) => {
 
     throw new Error('여행 계획 본문 수정 에러');
   } catch (error) {
-    handleTemplateServiceError(error, '여행 계획 본문 수정 에러');
+    handleTemplateServiceError(error);
   }
 };
 
@@ -106,7 +86,7 @@ export const setTemplateImageUrls = async (id: number, imageUrls: string[]) => {
 
     throw new Error('여행 계획 이미지 수정 에러');
   } catch (error) {
-    handleTemplateServiceError(error, '여행 계획 이미지 수정 에러');
+    handleTemplateServiceError(error);
   }
 };
 
@@ -126,7 +106,7 @@ export const setTemplateTags = async (id: number, tagIds: number[]) => {
 
     throw new Error('여행 계획 태그 수정 에러');
   } catch (error) {
-    handleTemplateServiceError(error, '여행 계획 태그 수정 에러');
+    handleTemplateServiceError(error);
   }
 };
 
@@ -149,18 +129,8 @@ export const setTemplateItineraries = async (
 
     throw new Error('여행 계획 일정 수정 에러');
   } catch (error) {
-    if (isAxiosError(error)) {
-      console.error(error.response?.data);
-      if (error.response?.status === 409) {
-        return { success: false, error: TEMPLATE_CONFLICT_409_MESSAGE };
-      }
-      const errorMessage =
-        error.response?.data?.message || '일정 저장 중 오류가 발생했습니다.';
-      return { success: false, error: errorMessage };
-    } else {
-      console.error(error);
-      return { success: false, error: '일정 저장 중 오류가 발생했습니다.' };
-    }
+    console.error(error);
+    return { success: false, error: errorReason(error) };
   }
 };
 
@@ -180,7 +150,7 @@ export const setTemplateRegions = async (id: number, regionIds: number[]) => {
 
     throw new Error('여행 계획 지역 수정 에러');
   } catch (error) {
-    handleTemplateServiceError(error, '여행 계획 지역 수정 에러');
+    handleTemplateServiceError(error);
   }
 };
 
@@ -274,6 +244,6 @@ export const deleteTemplate = async (id: number) => {
     const response = await templatesApi.deleteTemplate(id);
     return response;
   } catch (error) {
-    handleTemplateServiceError(error, '여행 계획 삭제 에러');
+    handleTemplateServiceError(error);
   }
 };

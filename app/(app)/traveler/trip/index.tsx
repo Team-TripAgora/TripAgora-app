@@ -1,3 +1,4 @@
+import { errorReason } from '@/lib/errorMessage';
 import Toast from 'react-native-toast-message';
 import CustomSafeAreaView from '@/components/CustomSafeAreaView';
 import TabHeader from '@/components/common/TabHeader';
@@ -185,8 +186,8 @@ const TravelerTripListScreen: React.FC = () => {
                 await cancelParticipation(sessionId);
                 // 삭제 성공 시 목록 새로고침
                 refetchCompleted();
-              } catch {
-                Toast.show({ type: 'error', text1: '여행 기록을 지우지 못했어요', text2: '잠시 후 다시 시도해 주세요.' });
+              } catch (error) {
+                Toast.show({ type: 'error', text1: '여행 기록을 지우지 못했어요', text2: errorReason(error) });
               }
             },
           },

@@ -35,6 +35,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { errorReason } from '@/lib/errorMessage';
 import Toast from 'react-native-toast-message';
 
 interface SessionDetailScreenProps {
@@ -337,7 +338,7 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
             Toast.show({
               type: 'error',
               text1: '참여 신청하지 못했어요',
-              text2: '다른 날짜에 참여 중인 여행이 있는지 확인해 주세요.',
+              text2: errorReason(error),
             });
           } finally {
             setIsSubmitting(false);
@@ -391,7 +392,7 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
       Toast.show({
         type: 'error',
         text1: '찜 목록을 바꾸지 못했어요',
-        text2: '잠시 후 다시 시도해 주세요.',
+        text2: errorReason(error),
       });
     } finally {
       setIsWishlistSubmitting(false);
@@ -428,7 +429,7 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
             Toast.show({
               type: 'error',
               text1: '참여 신청을 취소하지 못했어요',
-              text2: '잠시 후 다시 시도해 주세요.',
+              text2: errorReason(error),
             });
           } finally {
             setIsSubmitting(false);
@@ -469,7 +470,7 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
             Toast.show({
               type: 'error',
               text1: '모집을 마감하지 못했어요',
-              text2: '잠시 후 다시 시도해 주세요.',
+              text2: errorReason(error),
             });
           }
         },
@@ -516,7 +517,7 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
               Toast.show({
                 type: 'error',
                 text1: '여행을 지우지 못했어요',
-                text2: '잠시 후 다시 시도해 주세요.',
+                text2: errorReason(error),
               });
             }
           },

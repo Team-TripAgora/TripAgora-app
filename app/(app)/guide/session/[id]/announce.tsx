@@ -20,6 +20,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { errorReason } from '@/lib/errorMessage';
 import Toast from 'react-native-toast-message';
 import ScreenHeader from '@/components/common/ScreenHeader';
 
@@ -117,7 +118,7 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
         Toast.show({
           type: 'error',
           text1: '공지 내용을 불러오지 못했어요',
-          text2: '잠시 후 다시 시도해 주세요.',
+          text2: errorReason(err),
         });
       } finally {
         setLoadingDetails((prev) => {
@@ -198,7 +199,7 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
               Toast.show({
                 type: 'error',
                 text1: '공지를 고치지 못했어요',
-                text2: '잠시 후 다시 시도해 주세요.',
+                text2: errorReason(error),
               });
             } finally {
               setIsUpdating(false);
@@ -246,7 +247,7 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
             Toast.show({
               type: 'error',
               text1: '공지를 보내지 못했어요',
-              text2: '잠시 후 다시 시도해 주세요.',
+              text2: errorReason(error),
             });
           } finally {
             setIsSubmitting(false);
@@ -273,6 +274,7 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
       Toast.show({
         type: 'error',
         text1: '공지를 불러오지 못했어요',
+        text2: errorReason(error),
       });
     }
   };
@@ -311,7 +313,7 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
             Toast.show({
               type: 'error',
               text1: '공지를 지우지 못했어요',
-              text2: '잠시 후 다시 시도해 주세요.',
+              text2: errorReason(error),
             });
           } finally {
             setIsDeleting(false);

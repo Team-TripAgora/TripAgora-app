@@ -19,6 +19,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { errorReason } from '@/lib/errorMessage';
 import Toast from 'react-native-toast-message';
 import ScreenHeader from '@/components/common/ScreenHeader';
 
@@ -129,6 +130,7 @@ const EditRecruitmentContent: React.FC = () => {
       Toast.show({
         type: 'error',
         text1: '모집 정보를 고치지 못했어요',
+        text2: errorReason(error),
       });
     } finally {
       setIsUpdating(false);

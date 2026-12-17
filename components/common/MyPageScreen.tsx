@@ -1,7 +1,8 @@
 import AppToast from '@/components/common/AppToast';
 import { Ionicons } from '@expo/vector-icons';
 import TabHeader from '@/components/common/TabHeader';
-import { isAxiosError } from 'axios';
+import { errorReason } from '@/lib/errorMessage';
+import { openSupportMail } from '@/utils/report';
 import { Image } from 'expo-image';
 import { RelativePathString, router } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -50,8 +51,8 @@ const MyPageScreen: React.FC = () => {
     const targetRole: UserRole = currentRole === 'GUIDE' ? 'TRAVELER' : 'GUIDE';
     try {
       await switchUserRole(targetRole);
-    } catch {
-      showToast('error', '역할을 바꾸지 못했어요', '잠시 후 다시 시도해 주세요.');
+    } catch (error) {
+      showToast('error', '역할을 바꾸지 못했어요', errorReason(error));
     }
   };
 
@@ -96,11 +97,7 @@ const MyPageScreen: React.FC = () => {
       }
     } catch (error) {
       console.error('회원 탈퇴 중 오류 발생:', error);
-      showToast(
-        'error',
-        '회원탈퇴를 하지 못했어요',
-        '잠시 후 다시 시도해 주세요.'
-      );
+      showToast('error', '회원탈퇴를 하지 못했어요', errorReason(error));
     } finally {
       setIsDeletingAccount(false);
     }
@@ -122,9 +119,7 @@ const MyPageScreen: React.FC = () => {
         showToast('success', '프로필 사진을 바꿨어요');
       }
     } catch (error) {
-      const errorMessage = isAxiosError(error)
-        ? error.response?.data?.message || '잠시 후 다시 시도해 주세요.'
-        : '잠시 후 다시 시도해 주세요.';
+      const errorMessage = errorReason(error);
 
       console.error('프로필 이미지 업로드 실패:', error);
 
@@ -160,9 +155,7 @@ const MyPageScreen: React.FC = () => {
       setIsEditingNickname(false);
       showToast('success', '닉네임을 바꿨어요');
     } catch (error) {
-      const errorMessage = isAxiosError(error)
-        ? error.response?.data?.message || '잠시 후 다시 시도해 주세요.'
-        : '잠시 후 다시 시도해 주세요.';
+      const errorMessage = errorReason(error);
 
       console.error('닉네임 변경 실패:', error);
 
@@ -326,7 +319,10 @@ const MyPageScreen: React.FC = () => {
               <Ionicons name='chevron-forward' size={18} color='#D1D5DB' />
             </TouchableOpacity>
 
-            <TouchableOpacity className='flex-row items-center py-[14px] px-5 border-b border-gray-100'>
+            <TouchableOpacity
+              className='flex-row items-center py-[14px] px-5 border-b border-gray-100'
+              onPress={() => openSupportMail('[문의] Trip Agora')}
+            >
               <Ionicons name='chatbubble-outline' size={20} color='#4B5563' style={{ marginRight: 12 }} />
               <Text className='text-[15px] text-gray-900 flex-1'>
                 문의하기
