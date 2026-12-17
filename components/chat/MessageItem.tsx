@@ -1,23 +1,26 @@
 import { format } from 'date-fns';
+import { ko } from 'date-fns/locale';
 import { toZonedTime } from 'date-fns-tz';
 import { Image } from 'expo-image';
 import * as Localization from 'expo-localization';
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { ChatMessage } from '../../types/chat';
 
 interface MessageItemProps {
   item: ChatMessage;
   isMyMessage: boolean;
+  onLongPress?: (item: ChatMessage) => void;
 }
 
 const deviceTimeZone = Localization.getCalendars()[0].timeZone || 'UTC';
 
-const MessageItem: React.FC<MessageItemProps> = ({ item, isMyMessage }) => {
+const MessageItem: React.FC<MessageItemProps> = ({ item, isMyMessage, onLongPress }) => {
   const zonedDate = toZonedTime(item.sentAt, deviceTimeZone);
   const formattedTime = format(
     toZonedTime(zonedDate, deviceTimeZone),
-    'hh:mm a'
+    'a h:mm',
+    { locale: ko }
   );
 
   if (isMyMessage) {
@@ -25,8 +28,7 @@ const MessageItem: React.FC<MessageItemProps> = ({ item, isMyMessage }) => {
       <View className='flex-row items-end my-2 justify-end'>
         <Text className='text-xs text-gray-400 mr-2 mb-1'>{formattedTime}</Text>
         <View
-          className='max-w-[70%] rounded-2xl px-4 py-3 rounded-br-none'
-          style={{ backgroundColor: '#5B67F5' }}
+          className='max-w-[70%] rounded-2xl px-4 py-3 rounded-br-none bg-primary'
         >
           <Text className='text-white'>{item.content}</Text>
         </View>
@@ -35,7 +37,10 @@ const MessageItem: React.FC<MessageItemProps> = ({ item, isMyMessage }) => {
   }
 
   return (
-    <View className='flex-row items-start my-2'>
+    <Pressable
+      className='flex-row items-start my-2'
+      onLongPress={() => onLongPress?.(item)}
+    >
       <Image
         source={{ uri: item.senderImageUrl }}
         style={{ width: 32, height: 32, borderRadius: 16, marginRight: 8 }}
@@ -46,7 +51,7 @@ const MessageItem: React.FC<MessageItemProps> = ({ item, isMyMessage }) => {
             {item.senderNickname}
           </Text>
           {item.senderRole === 'GUIDE' && (
-            <View className='ml-2 px-2 py-1 bg-blue-500 rounded-full'>
+            <View className='ml-2 px-2 py-1 bg-primary rounded-full'>
               <Text className='text-white text-xs font-bold'>가이드</Text>
             </View>
           )}
@@ -60,7 +65,7 @@ const MessageItem: React.FC<MessageItemProps> = ({ item, isMyMessage }) => {
           </Text>
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 };
 

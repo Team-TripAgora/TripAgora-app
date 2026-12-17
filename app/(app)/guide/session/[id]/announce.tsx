@@ -9,20 +9,19 @@ import {
 } from '@/services/notices';
 import { NoticeInfo } from '@/types/notices';
 import { Ionicons } from '@expo/vector-icons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { usePaginatedList } from '@/hooks/usePaginatedList';
+import { useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
-  Platform,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import ScreenHeader from '@/components/common/ScreenHeader';
 
 interface AnnounceScreenProps {
   userType?: 'guide' | 'traveler';
@@ -36,8 +35,6 @@ interface AnnounceScreenProps {
 const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
   userType = 'guide',
 }) => {
-  const router = useRouter();
-  const insets = useSafeAreaInsets();
   const { id, roomId } = useLocalSearchParams<{
     id: string;
     roomId?: string;
@@ -54,9 +51,6 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
   const [announcementTitle, setAnnouncementTitle] = useState('');
   const [announcement, setAnnouncement] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [notices, setNotices] = useState<NoticeInfo[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [expandedNoticeId, setExpandedNoticeId] = useState<number | null>(null);
   const [noticeDetails, setNoticeDetails] = useState<Record<number, string>>(
     {}
@@ -65,25 +59,43 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
   const [editingNoticeId, setEditingNoticeId] = useState<number | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-
-  // 공지 목록 조회
-  const fetchNotices = useCallback(async () => {
-    if (!effectiveRoomId) return;
-
-    try {
-      setIsLoading(true);
-      setError(null);
-      const data = await getNoticeList(effectiveRoomId, 0);
-      setNotices(data?.notices || []);
-    } catch (err) {
-      console.error('공지 목록 조회 에러:', err);
-      setError('공지 목록을 불러오는데 실패했습니다.');
-    } finally {
-      setIsLoading(false);
+  // 작성 칸은 '공지 쓰기'를 눌렀을 때(또는 수정할 때)만 펼친다
+  const [isComposerOpen, setIsComposerOpen] = useState(false);
+  // 입력 확인은 토스트 대신 칸 아래 빨간 글씨로
+  const [fieldError, setFieldError] = useState<{ title?: string; content?: string }>({});
+  const showComposer = isComposerOpen || editingNoticeId !== null;
+  // 발송·수정이 끝나 입력칸이 비면 작성 칸을 접는다
+  useEffect(() => {
+    if (!isSubmitting && !isUpdating && !announcementTitle && !announcement) {
+      setIsComposerOpen(false);
     }
-  }, [effectiveRoomId]);
+  }, [isSubmitting, isUpdating]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 컴포넌트 마운트 시 공지 목록 조회
+  // 공지 목록 조회 (10개씩, 아래 '이전 공지 더보기' 로 이어서 불러옴)
+  const noticeFetcher = useCallback(
+    async (page: number) => {
+      if (!effectiveRoomId) return null;
+      const data = await getNoticeList(effectiveRoomId, page);
+      if (!data) return null;
+      return {
+        data: data.notices,
+        hasNext: data.currentPage + 1 < data.totalPages,
+      };
+    },
+    [effectiveRoomId]
+  );
+  const {
+    items: notices,
+    isLoading: isListLoading,
+    isLoaded,
+    error: listError,
+    hasNextPage,
+    loadMore,
+    refetch: fetchNotices,
+  } = usePaginatedList<NoticeInfo, []>(noticeFetcher);
+  const isLoading = !isLoaded || (isListLoading && notices.length === 0);
+  const error = listError ? '공지 목록을 불러오는데 실패했습니다.' : null;
+
   useEffect(() => {
     fetchNotices();
   }, [fetchNotices]);
@@ -104,8 +116,8 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
         console.error('공지 상세 조회 에러:', err);
         Toast.show({
           type: 'error',
-          text1: '공지 상세 조회 실패',
-          text2: '다시 시도해주세요.',
+          text1: '공지 내용을 불러오지 못했어요',
+          text2: '잠시 후 다시 시도해 주세요.',
         });
       } finally {
         setLoadingDetails((prev) => {
@@ -133,26 +145,19 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
 
   // 공지 발송 처리
   const handleSendAnnouncement = async () => {
-    if (!announcementTitle.trim()) {
-      Toast.show({
-        type: 'error',
-        text1: '공지 제목을 입력해주세요',
-      });
-      return;
-    }
-
-    if (!announcement.trim()) {
-      Toast.show({
-        type: 'error',
-        text1: '공지 내용을 입력해주세요',
-      });
+    const nextError = {
+      title: announcementTitle.trim() ? undefined : '제목을 입력해 주세요',
+      content: announcement.trim() ? undefined : '내용을 입력해 주세요',
+    };
+    setFieldError(nextError);
+    if (nextError.title || nextError.content) {
       return;
     }
 
     if (!id) {
       Toast.show({
         type: 'error',
-        text1: '여행 정보를 찾을 수 없습니다',
+        text1: '여행 정보를 불러오지 못했어요',
       });
       return;
     }
@@ -186,14 +191,14 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
 
               Toast.show({
                 type: 'success',
-                text1: '공지가 수정되었습니다',
+                text1: '공지를 고쳤어요',
               });
             } catch (error) {
               console.error('공지 수정 에러:', error);
               Toast.show({
                 type: 'error',
-                text1: '공지 수정 실패',
-                text2: '다시 시도해주세요.',
+                text1: '공지를 고치지 못했어요',
+                text2: '잠시 후 다시 시도해 주세요.',
               });
             } finally {
               setIsUpdating(false);
@@ -232,16 +237,16 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
 
               Toast.show({
                 type: 'success',
-                text1: '공지가 발송되었습니다',
-                text2: '일행들에게 공지사항이 전달되었습니다.',
+                text1: '공지를 보냈어요',
+                text2: '일행 모두에게 전달됐어요.',
               });
             }
           } catch (error) {
             console.error('공지 발송 에러:', error);
             Toast.show({
               type: 'error',
-              text1: '공지 발송 실패',
-              text2: '다시 시도해주세요.',
+              text1: '공지를 보내지 못했어요',
+              text2: '잠시 후 다시 시도해 주세요.',
             });
           } finally {
             setIsSubmitting(false);
@@ -267,7 +272,7 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
       console.error('공지 상세 조회 에러:', error);
       Toast.show({
         type: 'error',
-        text1: '공지 정보를 불러오는데 실패했습니다',
+        text1: '공지를 불러오지 못했어요',
       });
     }
   };
@@ -277,6 +282,8 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
     setAnnouncementTitle('');
     setAnnouncement('');
     setEditingNoticeId(null);
+    setIsComposerOpen(false);
+    setFieldError({});
   };
 
   // 공지 삭제
@@ -297,14 +304,14 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
             await fetchNotices();
             Toast.show({
               type: 'success',
-              text1: '공지가 삭제되었습니다',
+              text1: '공지를 지웠어요',
             });
           } catch (error) {
             console.error('공지 삭제 에러:', error);
             Toast.show({
               type: 'error',
-              text1: '공지 삭제 실패',
-              text2: '다시 시도해주세요.',
+              text1: '공지를 지우지 못했어요',
+              text2: '잠시 후 다시 시도해 주세요.',
             });
           } finally {
             setIsDeleting(false);
@@ -317,103 +324,96 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
   return (
     <CustomSafeAreaView>
       <CustomKeyboardAvoidingView>
-        <View style={styles.container}>
-          {/* 상단 네비게이션 바 */}
-          <View style={[styles.topBar, { paddingTop: insets.top + 10 }]}>
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={() => router.back()}
-            >
-              <Ionicons name='arrow-back' size={24} color='#000' />
-            </TouchableOpacity>
-            <Text style={styles.title}>일행에게 공지하기</Text>
-            <View style={styles.placeholder} />
-          </View>
+        <View className='flex-1 bg-white'>
+          <ScreenHeader title='공지' />
 
           <ScrollView
-            style={styles.scrollView}
-            contentContainerStyle={styles.scrollContent}
+            className='flex-1'
+            contentContainerClassName='grow'
             showsVerticalScrollIndicator={false}
           >
             {/* 공지 작성 영역 - 가이드만 표시 */}
-            {!isTraveler && (
-              <View style={styles.writeSection}>
+            {!isTraveler && !showComposer && (
+              <View className='px-[20px] pt-[16px]'>
+                <TouchableOpacity
+                  className='h-[48px] rounded-xl border-[1px] border-primary flex-row items-center justify-center'
+                  onPress={() => setIsComposerOpen(true)}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons name='create-outline' size={18} color='#5B67F5' />
+                  <Text className='text-primary text-[15px] font-semibold ml-[6px]'>공지 쓰기</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+            {!isTraveler && showComposer && (
+              <View className='px-[20px] pt-[16px] pb-[16px] border-b-[8px] border-b-[#F3F4F6]'>
                 {/* 제목 입력 */}
-                <View style={styles.titleInputContainer}>
+                <View className='bg-gray-50 rounded-[12px] px-[14px] py-[12px] mb-[10px] relative min-h-[48px]'>
                   <TextInput
-                    style={styles.titleInput}
+                    className='text-[15px] leading-[22px] text-gray-900 pr-[60px]'
                     value={announcementTitle}
-                    onChangeText={setAnnouncementTitle}
+                    onChangeText={(text) => {
+                      setAnnouncementTitle(text);
+                      if (fieldError.title) setFieldError((e) => ({ ...e, title: undefined }));
+                    }}
                     placeholder='제목을 입력하세요'
                     placeholderTextColor='#999999'
                     maxLength={50}
                   />
-                  <Text style={styles.titleCharacterCount}>
+                  <Text className='absolute bottom-[8px] right-[12px] text-[12px] text-[#9CA3AF]'>
                     {announcementTitle.length}/50
                   </Text>
                 </View>
+                {fieldError.title && (
+                  <Text className='text-[12px] text-red-500 -mt-[6px] mb-[10px]'>{fieldError.title}</Text>
+                )}
 
                 {/* 내용 입력 */}
-                <View style={styles.inputContainer}>
+                <View className='bg-gray-50 rounded-[12px] p-[14px] min-h-[120px] relative'>
                   <TextInput
-                    style={styles.textInput}
+                    className='text-[15px] leading-[22px] text-gray-900 flex-1 min-h-[80px]'
                     value={announcement}
-                    onChangeText={setAnnouncement}
+                    onChangeText={(text) => {
+                      setAnnouncement(text);
+                      if (fieldError.content) setFieldError((e) => ({ ...e, content: undefined }));
+                    }}
                     placeholder='내용을 입력하세요...'
                     placeholderTextColor='#999999'
                     multiline
                     textAlignVertical='top'
                     maxLength={500}
                   />
-                  <Text style={styles.characterCount}>
+                  <Text className='absolute bottom-[8px] right-[12px] text-[12px] text-[#9CA3AF]'>
                     {announcement.length}/500
                   </Text>
                 </View>
+                {fieldError.content && (
+                  <Text className='text-[12px] text-red-500 mt-[4px]'>{fieldError.content}</Text>
+                )}
 
                 {/* 발송/수정 버튼 */}
-                <View style={styles.sendButtonContainer}>
-                  {editingNoticeId && (
-                    <TouchableOpacity
-                      style={[styles.cancelButton, { marginBottom: 8 }]}
-                      onPress={handleCancelEdit}
-                    >
-                      <Text style={styles.cancelButtonText}>수정 취소</Text>
-                    </TouchableOpacity>
-                  )}
+                <View className='mt-[12px] flex-row gap-[8px]'>
                   <TouchableOpacity
-                    style={[
-                      styles.sendButton,
-                      (!announcementTitle.trim() ||
-                        !announcement.trim() ||
-                        isSubmitting ||
-                        isUpdating) &&
-                        styles.sendButtonDisabled,
-                    ]}
+                    className='w-[96px] h-[48px] rounded-xl border-[1px] border-gray-200 items-center justify-center'
+                    onPress={handleCancelEdit}
+                  >
+                    <Text className='text-gray-700 text-[15px] font-semibold'>취소</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    className={(isSubmitting || isUpdating) ? 'flex-1 bg-gray-200 rounded-xl h-[48px] items-center justify-center' : 'flex-1 bg-primary rounded-xl h-[48px] items-center justify-center'}
                     onPress={handleSendAnnouncement}
-                    disabled={
-                      !announcementTitle.trim() ||
-                      !announcement.trim() ||
-                      isSubmitting ||
-                      isUpdating
-                    }
+                    disabled={isSubmitting || isUpdating}
                   >
                     <Text
-                      style={[
-                        styles.sendButtonText,
-                        (!announcementTitle.trim() ||
-                          !announcement.trim() ||
-                          isSubmitting ||
-                          isUpdating) &&
-                          styles.sendButtonTextDisabled,
-                      ]}
+                      className={(isSubmitting || isUpdating) ? 'text-gray-400 text-[15px] font-semibold' : 'text-white text-[15px] font-semibold'}
                     >
                       {isUpdating
                         ? '수정 중...'
                         : isSubmitting
                         ? '발송 중...'
                         : editingNoticeId
-                        ? '공지 수정하기'
-                        : '공지 발송하기'}
+                        ? '수정하기'
+                        : '발송하기'}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -422,54 +422,51 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
 
             {/* 공지 목록 */}
             <View
-              style={[
-                styles.announcementsSection,
-                isTraveler && styles.announcementsSectionTraveler,
-              ]}
+              className={'px-[20px] pt-[20px] pb-[40px]'}
             >
               {isLoading ? (
-                <View style={styles.loadingContainer}>
-                  <Text style={styles.loadingText}>
+                <View className='p-[40px] items-center'>
+                  <Text className='text-[16px] text-[#9CA3AF]'>
                     공지 목록을 불러오는 중...
                   </Text>
                 </View>
               ) : error ? (
-                <View style={styles.errorContainer}>
-                  <Text style={styles.errorText}>{error}</Text>
+                <View className='p-[40px] items-center'>
+                  <Text className='text-[16px] text-[#EF4444] mb-[16px] text-center'>{error}</Text>
                   <TouchableOpacity
-                    style={styles.retryButton}
-                    onPress={fetchNotices}
+                    className='bg-primary px-[20px] py-[10px] rounded-[8px]'
+                    onPress={() => fetchNotices()}
                   >
-                    <Text style={styles.retryButtonText}>다시 시도</Text>
+                    <Text className='text-white text-[14px] font-bold'>다시 시도</Text>
                   </TouchableOpacity>
                 </View>
               ) : notices.length === 0 ? (
-                <View style={styles.emptyContainer}>
-                  <Text style={styles.emptyText}>
+                <View className='p-[40px] items-center'>
+                  <Text className='text-[16px] text-[#9CA3AF]'>
                     아직 발송된 공지가 없습니다.
                   </Text>
                 </View>
               ) : (
                 notices.map((notice) => (
-                  <View key={notice.noticeId} style={styles.announcementCard}>
-                    <View style={styles.announcementHeaderContainer}>
+                  <View key={notice.noticeId} className='bg-white rounded-[12px] mb-[8px] border-[1px] border-[#E5E7EB] overflow-hidden'>
+                    <View className='flex-row items-center justify-between'>
                       <TouchableOpacity
-                        style={styles.announcementHeader}
+                        className='flex-row items-center p-[14px] flex-1'
                         onPress={() => toggleNotice(notice.noticeId)}
                         activeOpacity={0.7}
                       >
-                        <View style={styles.avatarContainer}>
+                        <View className='mr-[10px] w-[32px] h-[32px] rounded-full bg-[#EEF0FF] items-center justify-center'>
                           <Ionicons
                             name='megaphone'
-                            size={20}
+                            size={16}
                             color='#5B67F5'
                           />
                         </View>
-                        <View style={styles.announcementContent}>
-                          <Text style={styles.announcementText}>
+                        <View className='flex-1 justify-center'>
+                          <Text className='text-[15px] leading-[21px] font-medium text-gray-900' numberOfLines={2}>
                             {notice.title}
                           </Text>
-                          <Text style={styles.announcementTime}>
+                          <Text className='text-[12px] text-[#9CA3AF] mt-[4px]'>
                             {new Date(notice.createdAt + 'Z').toLocaleString(
                               'ko-KR',
                               {
@@ -482,7 +479,7 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
                             )}
                           </Text>
                         </View>
-                        <View style={styles.expandIcon}>
+                        <View className='ml-[8px]'>
                           <Ionicons
                             name={
                               expandedNoticeId === notice.noticeId
@@ -494,53 +491,56 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
                           />
                         </View>
                       </TouchableOpacity>
-                      {/* 수정/삭제 버튼 - 가이드만 표시 */}
-                      {!isTraveler && (
-                        <View style={styles.actionButtons}>
-                          <TouchableOpacity
-                            style={styles.actionButton}
-                            onPress={() => handleEditNotice(notice.noticeId)}
-                            disabled={isDeleting || !!editingNoticeId}
-                          >
-                            <Ionicons
-                              name='create-outline'
-                              size={18}
-                              color='#5B67F5'
-                            />
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            style={styles.actionButton}
-                            onPress={() => handleDeleteNotice(notice.noticeId)}
-                            disabled={isDeleting || !!editingNoticeId}
-                          >
-                            <Ionicons
-                              name='trash-outline'
-                              size={18}
-                              color='#EF4444'
-                            />
-                          </TouchableOpacity>
-                        </View>
-                      )}
                     </View>
 
                     {expandedNoticeId === notice.noticeId && (
-                      <View style={styles.announcementDetail}>
+                      <View className='border-t-[1px] border-t-[#F3F4F6] p-[14px] bg-[#F9FAFB]'>
                         {loadingDetails.has(notice.noticeId) ? (
-                          <View style={styles.detailLoading}>
-                            <Text style={styles.detailLoadingText}>
+                          <View className='p-[20px] items-center'>
+                            <Text className='text-[14px] text-[#9CA3AF]'>
                               상세 내용을 불러오는 중...
                             </Text>
                           </View>
                         ) : (
-                          <Text style={styles.detailContent} numberOfLines={0}>
+                          <Text className='text-[15px] leading-[23px] text-[#374151]' style={{ includeFontPadding: false, textAlignVertical: 'top' }} numberOfLines={0}>
                             {noticeDetails[notice.noticeId] ||
                               '상세 내용을 불러올 수 없습니다.'}
                           </Text>
+                        )}
+                        {/* 수정/삭제 - 가이드만, 펼친 공지에서 */}
+                        {!isTraveler && (
+                          <View className='flex-row justify-end mt-[8px] -mb-[6px]'>
+                            <TouchableOpacity
+                              className='px-[10px] py-[6px]'
+                              onPress={() => handleEditNotice(notice.noticeId)}
+                              disabled={isDeleting || !!editingNoticeId}
+                            >
+                              <Text className='text-[14px] text-gray-600'>수정</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                              className='px-[10px] py-[6px]'
+                              onPress={() => handleDeleteNotice(notice.noticeId)}
+                              disabled={isDeleting || !!editingNoticeId}
+                            >
+                              <Text className='text-[14px] text-red-500'>삭제</Text>
+                            </TouchableOpacity>
+                          </View>
                         )}
                       </View>
                     )}
                   </View>
                 ))
+              )}
+              {!isLoading && !error && hasNextPage && (
+                <TouchableOpacity
+                  className='py-[12px] items-center'
+                  onPress={() => loadMore()}
+                  disabled={isListLoading}
+                >
+                  <Text className='text-[14px] text-[#6B7280]'>
+                    {isListLoading ? '불러오는 중...' : '이전 공지 더보기'}
+                  </Text>
+                </TouchableOpacity>
               )}
             </View>
           </ScrollView>
@@ -550,262 +550,5 @@ const AnnounceScreen: React.FC<AnnounceScreenProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
-  topBar: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    zIndex: 10,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#000',
-    flex: 1,
-    textAlign: 'center',
-    marginHorizontal: 20,
-  },
-  placeholder: {
-    width: 40,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-  },
-  writeSection: {
-    paddingHorizontal: 20,
-    paddingTop: 100, // 상단 바 공간 확보
-    paddingBottom: 20,
-    borderBottomWidth: 8,
-    borderBottomColor: '#F4F4F4',
-  },
-  titleInputContainer: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E5E5E5',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    marginBottom: 12,
-    position: 'relative',
-    minHeight: 48,
-  },
-  titleInput: {
-    fontSize: 16,
-    lineHeight: 22,
-    color: '#000',
-    paddingRight: 60,
-  },
-  titleCharacterCount: {
-    position: 'absolute',
-    bottom: 8,
-    right: 12,
-    fontSize: 12,
-    color: '#9CA3AF',
-  },
-  inputContainer: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E5E5E5',
-    padding: 16,
-    minHeight: 120,
-    position: 'relative',
-  },
-  textInput: {
-    fontSize: 16,
-    lineHeight: 22,
-    color: '#000',
-    flex: 1,
-    minHeight: 80,
-  },
-  characterCount: {
-    position: 'absolute',
-    bottom: 8,
-    right: 12,
-    fontSize: 12,
-    color: '#9CA3AF',
-  },
-  sendButtonContainer: {
-    marginTop: 16,
-    paddingHorizontal: 0,
-  },
-  sendButton: {
-    backgroundColor: '#5B67F5',
-    borderRadius: 8,
-    paddingVertical: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sendButtonDisabled: {
-    backgroundColor: '#E5E5E5',
-  },
-  sendButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  sendButtonTextDisabled: {
-    color: '#9CA3AF',
-  },
-  cancelButton: {
-    backgroundColor: '#F3F4F6',
-    borderRadius: 8,
-    paddingVertical: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cancelButtonText: {
-    color: '#374151',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  announcementsSection: {
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 40, // 하단 여백 추가
-  },
-  announcementCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#E5E5E5',
-    overflow: 'hidden',
-  },
-  announcementHeaderContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  announcementHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 16,
-    flex: 1,
-  },
-  actionButtons: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingRight: 8,
-    gap: 8,
-  },
-  actionButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#F3F4F6',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginHorizontal: 4,
-  },
-  avatarContainer: {
-    marginRight: 12,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#F3F4F6',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  announcementContent: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  expandIcon: {
-    marginLeft: 8,
-  },
-  announcementDetail: {
-    borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
-    padding: 16,
-    backgroundColor: '#FAFAFA',
-  },
-  detailLoading: {
-    padding: 20,
-    alignItems: 'center',
-  },
-  detailLoadingText: {
-    fontSize: 14,
-    color: '#9CA3AF',
-  },
-  detailContent: {
-    fontSize: 16,
-    lineHeight: 24,
-    color: '#374151',
-    ...(Platform.OS === 'android' && {
-      includeFontPadding: false,
-      textAlignVertical: 'top',
-    }),
-  },
-  announcementText: {
-    fontSize: 16,
-    lineHeight: 22,
-    color: '#000',
-  },
-  announcementTime: {
-    fontSize: 12,
-    color: '#9CA3AF',
-    marginTop: 4,
-  },
-  loadingContainer: {
-    padding: 40,
-    alignItems: 'center',
-  },
-  loadingText: {
-    fontSize: 16,
-    color: '#9CA3AF',
-  },
-  errorContainer: {
-    padding: 40,
-    alignItems: 'center',
-  },
-  errorText: {
-    fontSize: 16,
-    color: '#EF4444',
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  retryButton: {
-    backgroundColor: '#5B67F5',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 8,
-  },
-  retryButtonText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
-  emptyContainer: {
-    padding: 40,
-    alignItems: 'center',
-  },
-  emptyText: {
-    fontSize: 16,
-    color: '#9CA3AF',
-  },
-  announcementsSectionTraveler: {
-    paddingTop: 100, // 공지 작성 영역이 없을 때 상단 공간 확보
-  },
-});
 
 export default AnnounceScreen;

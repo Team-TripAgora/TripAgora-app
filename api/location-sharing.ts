@@ -5,7 +5,7 @@ const getPreviousLocations = async (
   roomId: number
 ): Promise<LocationGetPreviousResponse> => {
   const response = await apiClient.get<LocationGetPreviousResponse>(
-    `location/rooms/${roomId}/locations`
+    `/rooms/${roomId}/locations`
   );
   return response.data;
 };

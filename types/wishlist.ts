@@ -4,7 +4,7 @@ import { SessionInfo } from "./sessions";
 interface WishlistGetRequest {}
 
 interface WishlistGetData {
-  sessions: SessionInfo[];
+  trips: SessionInfo[];
   hasNext: boolean;
 }
 

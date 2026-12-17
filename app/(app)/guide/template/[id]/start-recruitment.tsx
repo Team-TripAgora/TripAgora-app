@@ -1,5 +1,6 @@
 import CustomKeyboardAvoidingView from '@/components/CustomKeyboardAvoidingView';
 import CustomSafeAreaView from '@/components/CustomSafeAreaView';
+import BottomCTA from '@/components/common/BottomCTA';
 import { REGION_ID_TO_NAME_MAP } from '@/constants/Regions';
 import { TemplateDetailsProvider } from '@/contexts/TemplateDetailsProvider';
 import { useTemplateDetails } from '@/hooks/templates/useTemplateDetails';
@@ -10,7 +11,6 @@ import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
   Platform,
   ScrollView,
   Text,
@@ -18,14 +18,12 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import ScreenHeader from '@/components/common/ScreenHeader';
 
 const StartRecruitmentContent: React.FC = () => {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const insets = useSafeAreaInsets();
-  const bottomActionPadding = Math.min(Math.max(insets.bottom, 12), 18);
 
   // 템플릿 상세 정보 가져오기
   const { title, regionIds, imageUrls, itineraries, refetch } =
@@ -77,7 +75,7 @@ const StartRecruitmentContent: React.FC = () => {
 
   const handleStartRecruitment = async () => {
     if (!id) {
-      showErrorToast('여행 계획 ID가 없습니다.');
+      showErrorToast('여행 계획 정보를 불러오지 못했어요.');
       return;
     }
 
@@ -85,7 +83,7 @@ const StartRecruitmentContent: React.FC = () => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     if (selectedDate < today) {
-      showErrorToast('시작 날짜는 오늘 이후여야 합니다.');
+      showErrorToast('시작일은 오늘 이후로 골라 주세요.');
       return;
     }
 
@@ -95,17 +93,10 @@ const StartRecruitmentContent: React.FC = () => {
       const templateId = parseInt(id);
       const startDate = formatDateForAPI(selectedDate);
 
-      console.log('모집 시작 요청:', {
-        templateId,
-        maxParticipants: memberCount,
-        startDate,
-      });
-
       const sessionId = await createSession(templateId, memberCount, startDate);
 
       if (sessionId) {
         showSuccessToast();
-        console.log('세션 생성 성공:', sessionId);
 
         // 성공 시 세션 목록 페이지로 이동
         router.replace('/guide/session');
@@ -115,7 +106,7 @@ const StartRecruitmentContent: React.FC = () => {
     } catch (error) {
       console.error('모집 시작 에러:', error);
       showErrorToast(
-        '이미 해당 날짜에 여행을 모집하고 있지 않은지 확인해 주세요.'
+        '같은 날짜에 모집 중인 여행이 있는지 확인해 주세요.'
       );
     } finally {
       setIsCreating(false);
@@ -161,7 +152,7 @@ const StartRecruitmentContent: React.FC = () => {
   const showErrorToast = (message: string) => {
     Toast.show({
       type: 'error',
-      text1: '모집 시작 실패',
+      text1: '모집을 시작하지 못했어요',
       text2: message,
     });
   };
@@ -169,59 +160,48 @@ const StartRecruitmentContent: React.FC = () => {
   const showSuccessToast = () => {
     Toast.show({
       type: 'success',
-      text1: '모집이 시작되었습니다!',
-      text2: '여행자들이 참여할 수 있습니다.',
+      text1: '모집을 시작했어요',
+      text2: '이제 여행객이 참여 신청할 수 있어요.',
     });
   };
 
   return (
     <View className='flex-1 bg-white'>
+      <ScreenHeader title='모집 시작하기' />
       <ScrollView
         className='flex-1'
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: bottomActionPadding + 90 }}
+        contentContainerStyle={{ paddingBottom: 24 }}
       >
-        {/* 상단 네비게이션 */}
-        <View className='pt-6 pb-3 px-5 flex-row items-center justify-between border-b border-[#E9E9E9]'>
-          <TouchableOpacity
-            className='w-10 h-10 rounded-full bg-white/90 items-center justify-center'
-            onPress={() => router.back()}
-          >
-            <Ionicons name='arrow-back' size={24} color='#000' />
-          </TouchableOpacity>
-          <Text className='text-lg font-bold text-black'>모집 시작하기</Text>
-          <View className='w-10' />
-        </View>
-
         {/* 메인 제목 */}
         <View className='px-5 mb-5 pt-5'>
-          <Text className='text-xl font-bold text-[#5B67F5]'>
+          <Text className='text-[20px] font-bold text-gray-900'>
             이 여행으로 모집을 시작해요
           </Text>
         </View>
 
         {/* 여행 정보 섹션 */}
         <View className='px-5 mb-5'>
-          <View className='flex-row items-center bg-white rounded-lg p-4'>
-            <View className='w-20 h-20 rounded-lg mr-6'>
+          <View className='flex-row items-center bg-gray-50 rounded-xl p-3'>
+            <View className='w-16 h-16 rounded-lg mr-3'>
               {hasImageError || !imageUrls || imageUrls.length === 0 ? (
-                <View className='w-20 h-20 rounded-lg bg-gray-300 items-center justify-center'>
+                <View className='w-16 h-16 rounded-lg bg-gray-200 items-center justify-center'>
                   <Ionicons name='image-outline' size={24} color='#9CA3AF' />
                 </View>
               ) : (
                 <Image
                   source={{ uri: imageUrls[0] }}
-                  style={{ width: 80, height: 80, borderRadius: 8 }}
+                  style={{ width: 64, height: 64, borderRadius: 8 }}
                   contentFit='cover'
                   onError={() => setHasImageError(true)}
                 />
               )}
             </View>
             <View className='flex-1'>
-              <Text className='text-lg font-bold text-black mb-2'>{title}</Text>
+              <Text className='text-[16px] font-semibold text-gray-900 mb-1' numberOfLines={2}>{title}</Text>
               <View className='flex-row items-center'>
                 <Ionicons name='location-outline' size={16} color='#999' />
-                <Text className='text-base text-black ml-2'>{regionNames}</Text>
+                <Text className='text-[13px] text-gray-500 ml-1'>{regionNames}</Text>
               </View>
             </View>
           </View>
@@ -229,48 +209,48 @@ const StartRecruitmentContent: React.FC = () => {
 
         {/* 모집 인원 설정 */}
         <View className='px-5 mb-8'>
-          <Text className='text-lg font-bold text-[#5B67F5] mb-4'>
+          <Text className='text-[15px] font-semibold text-gray-900 mb-3'>
             모집 인원 (가이드 제외)
           </Text>
-          <View className='flex-row items-center justify-center gap-5'>
+          <View className='flex-row items-center gap-3'>
             <TouchableOpacity
-              className='w-12 h-12 rounded-full bg-[#E6E9FF] items-center justify-center'
+              className='w-10 h-10 rounded-full border border-gray-200 bg-white items-center justify-center'
               onPress={handleDecreaseMembers}
             >
-              <Ionicons name='remove' size={24} color='#5B67F5' />
+              <Ionicons name='remove' size={20} color='#374151' />
             </TouchableOpacity>
             <TextInput
-              className='text-lg font-semibold text-black min-w-[60px] text-center border border-gray-300 rounded-lg py-2'
+              className='text-[16px] font-semibold text-gray-900 min-w-[56px] h-10 text-center border border-gray-200 rounded-lg py-0'
               value={memberCount.toString()}
               onChangeText={handleMemberCountChange}
               keyboardType='numeric'
               selectTextOnFocus
             />
             <TouchableOpacity
-              className='w-12 h-12 rounded-full bg-[#E6E9FF] items-center justify-center'
+              className='w-10 h-10 rounded-full border border-gray-200 bg-white items-center justify-center'
               onPress={handleIncreaseMembers}
             >
-              <Ionicons name='add' size={24} color='#5B67F5' />
+              <Ionicons name='add' size={20} color='#374151' />
             </TouchableOpacity>
           </View>
         </View>
 
         {/* 날짜 설정 */}
-        <View className='px-5 mb-[100px]'>
-          <Text className='text-lg font-bold text-[#5B67F5] mb-4'>
+        <View className='px-5 mb-6'>
+          <Text className='text-[15px] font-semibold text-gray-900 mb-3'>
             시작 날짜 설정하기
           </Text>
           <TouchableOpacity
-            className='bg-[#E6E9FF] rounded-2xl border border-[#C5CCFF] mt-5'
+            className='bg-white rounded-xl border border-gray-200'
             onPress={showDatePickerModal}
           >
             <View className='flex-row items-center p-4'>
-              <Ionicons name='calendar-outline' size={24} color='#5B67F5' />
+              <Ionicons name='calendar-outline' size={20} color='#374151' />
               <View className='flex-1 ml-3'>
-                <Text className='text-sm text-[#5B67F5] font-medium mb-1'>
+                <Text className='text-[12px] text-gray-500 mb-0.5'>
                   여행 날짜
                 </Text>
-                <Text className='text-base text-black font-semibold'>
+                <Text className='text-[15px] text-gray-900 font-semibold'>
                   {formatDateRange(
                     selectedDate,
                     calculateEndDate(selectedDate)
@@ -294,39 +274,7 @@ const StartRecruitmentContent: React.FC = () => {
         />
       )}
 
-      {/* 하단 버튼 */}
-      <View
-        className='absolute bottom-0 left-0 right-0 px-5 border-t border-[#E9E9E9]'
-        style={{
-          paddingTop: 8,
-          paddingBottom: bottomActionPadding,
-          bottom: -insets.bottom,
-          backgroundColor: 'white',
-        }}
-      >
-        <TouchableOpacity
-          className={`h-[52px] rounded-lg items-center justify-center ${
-            isCreating ? 'bg-gray-400' : 'bg-[#5B67F5]'
-          }`}
-          onPress={handleStartRecruitment}
-          disabled={isCreating}
-        >
-          {isCreating ? (
-            <View className='flex-row items-center'>
-              <ActivityIndicator
-                size='small'
-                color='white'
-                style={{ marginRight: 8 }}
-              />
-              <Text className='text-lg font-bold text-white'>
-                모집 시작 중...
-              </Text>
-            </View>
-          ) : (
-            <Text className='text-lg font-bold text-white'>모집 시작하기!</Text>
-          )}
-        </TouchableOpacity>
-      </View>
+      <BottomCTA label='모집 시작하기' onPress={handleStartRecruitment} loading={isCreating} />
     </View>
   );
 };

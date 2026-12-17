@@ -29,7 +29,6 @@ export const reissueToken = async (): Promise<string | undefined> => {
 
     const { accessToken: newAccessToken, refreshToken: newRefreshToken } = response.data;
     await saveTokens(newAccessToken, newRefreshToken);
-    console.log('토큰 재발급 성공:', { newAccessToken, newRefreshToken });
     return newAccessToken;
   } catch (error) {
     await clearTokens();

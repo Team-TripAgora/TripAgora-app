@@ -1,12 +1,12 @@
 import { useAuth } from '@/hooks/useAuth';
-import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { usersApi } from '@/api/users';
 import InterestSelector from '@/components/common/InterestSelector';
 import { INTEREST_TAGS } from '@/constants/Tags';
 import { RelativePathString, router } from 'expo-router';
+import ScreenHeader from '@/components/common/ScreenHeader';
 import Toast from 'react-native-toast-message';
 
 const MyTagsScreen: React.FC = () => {
@@ -16,43 +16,30 @@ const MyTagsScreen: React.FC = () => {
     try {
       await usersApi.setTags(selectedTags);
       await refreshUser();
+      Toast.show({ type: 'success', text1: '관심사를 저장했어요' });
       router.replace(
         `/(app)/${user?.role.toLowerCase()}/my-page` as RelativePathString
       );
     } catch (error) {
       console.error('태그 업데이트 실패:', error);
-      Toast.show({ type: 'error', text1: '태그 업데이트 실패' });
+      Toast.show({ type: 'error', text1: '관심사를 저장하지 못했어요' });
     }
   };
 
   return (
     <View className='flex-1 bg-white'>
       {/* 상단 네비게이션 */}
-      <View className='pt-6 pb-3 px-5 flex-row items-center justify-between border-b border-[#E9E9E9]'>
-        <TouchableOpacity
-          className='w-10 h-10 rounded-full bg-white/90 items-center justify-center'
-          onPress={() => router.back()}
-          accessibilityRole='button'
-          accessibilityLabel='뒤로가기'
-        >
-          <Ionicons name='arrow-back' size={24} color='#000' />
-        </TouchableOpacity>
-        <Text className='text-lg font-bold text-black'>관심사 설정</Text>
-        <View className='w-10' />
-      </View>
+      <ScreenHeader title='관심사 설정' />
 
-      <View className='flex-1 pt-6'>
+      <View className='flex-1'>
         <InterestSelector
           header={
             <>
-              <Text className='text-2xl text-black text-left w-4/5 mb-1'>
-                좋아하는 컨텐츠
+              <Text className='text-[22px] font-bold text-gray-900 leading-[30px]'>
+                좋아하는 컨텐츠나{'\n'}분위기를 골라 주세요
               </Text>
-              <Text className='text-2xl text-black text-left w-4/5 mb-10'>
-                또는 분위기를 선택해 주세요.
-              </Text>
-              <Text className='text-base text-darkgray text-left w-4/5 mb-8'>
-                (최소 3개)
+              <Text className='text-[14px] text-gray-500 mt-2 mb-6'>
+                3개 이상 선택해 주세요
               </Text>
             </>
           }

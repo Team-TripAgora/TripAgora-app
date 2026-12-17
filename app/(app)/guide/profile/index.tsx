@@ -12,7 +12,7 @@ const GuideProfileIndexScreen: React.FC = () => {
   const guideProfileId = params.guideId ? parseInt(params.guideId) : undefined;
 
   return (
-    <CustomSafeAreaView>
+    <CustomSafeAreaView style={{ backgroundColor: '#F9FAFB' }}>
       <GuideProfileScreen guideProfileId={guideProfileId} />
     </CustomSafeAreaView>
   );

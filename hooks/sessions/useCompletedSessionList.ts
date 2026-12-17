@@ -18,7 +18,7 @@ const fetcher = async (
   const response = await getCompletedSessions(page);
 
   if (response) {
-    return { data: response.sessions, hasNext: response.hasNext };
+    return { data: response.trips, hasNext: response.hasNext };
   }
   return null;
 };

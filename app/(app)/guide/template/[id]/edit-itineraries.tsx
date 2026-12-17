@@ -4,18 +4,13 @@ import {
   InteractiveMapView,
   InteractiveMapViewRef,
 } from '@/components/map/InteractiveMapView';
-import { Colors } from '@/constants/Colors';
 import { useTemplateDetails } from '@/hooks/templates/useTemplateDetails';
 import { setTemplateItineraries } from '@/services/templates';
 import { TemplateItinerary } from '@/types/templates';
 import { flattenItineraries } from '@/utils/Itineraries';
 import { Ionicons } from '@expo/vector-icons';
+import { toItineraryMarkers } from '@/components/map/itineraryMarkers';
 import {
-  CameraAnimationEasing,
-  ClusterMarkerProp,
-} from '@mj-studio/react-native-naver-map';
-import {
-  useFocusEffect,
   useLocalSearchParams,
   useNavigation,
   useRouter,
@@ -28,10 +23,8 @@ import React, {
   useState,
 } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   ScrollView,
-  StyleSheet,
   Text,
   TouchableOpacity,
   View,
@@ -39,6 +32,7 @@ import {
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import ScreenHeader from '@/components/common/ScreenHeader';
 
 /**
  * 여행 템플릿의 상세 일정 목록을 편집하는 화면입니다.
@@ -49,7 +43,6 @@ const EditTemplateItinerariesScreen: React.FC = () => {
   const navigation = useNavigation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [isSaving, setIsSaving] = useState(false);
-  const [mapKey, setMapKey] = useState(0);
   const [selectedItineraryId, setSelectedItineraryId] = useState<number | null>(
     null
   );
@@ -69,75 +62,6 @@ const EditTemplateItinerariesScreen: React.FC = () => {
     isLoading,
     addDay: appendDay,
   } = useTemplateDetails();
-
-  useFocusEffect(
-    useCallback(() => {
-      // 화면이 포커스될 때마다 mapKey를 변경하여 지도를 강제로 다시 렌더링합니다.
-      setMapKey((prevKey) => prevKey + 1);
-    }, [])
-  );
-
-  useEffect(() => {
-    handleCameraMove();
-  }, [day, mapKey]);
-
-  const handleCameraMove = () => {
-    if (!itineraries[day] || itineraries[day].length === 0) {
-      mapViewRef.current?.animateCameraTo({
-        latitude: 37.551567,
-        longitude: 126.925168,
-        zoom: 16,
-        easing: 'EaseIn',
-      });
-
-      return;
-    }
-
-    if (itineraries[day].length === 1) {
-      const firstItinerary = itineraries[day][0];
-      mapViewRef.current?.animateCameraTo({
-        latitude: firstItinerary.latitude,
-        longitude: firstItinerary.longitude,
-        zoom: 16,
-        easing: 'EaseIn',
-      });
-
-      return;
-    }
-
-    const boundary = itineraries[day].reduce(
-      (prev, cur) => {
-        return {
-          minLat: Math.min(prev.minLat, cur.latitude),
-          maxLat: Math.max(prev.maxLat, cur.latitude),
-          minLng: Math.min(prev.minLng, cur.longitude),
-          maxLng: Math.max(prev.maxLng, cur.longitude),
-        };
-      },
-      {
-        minLat: Infinity,
-        maxLat: -Infinity,
-        minLng: Infinity,
-        maxLng: -Infinity,
-      }
-    );
-
-    const padFactor = 0.4;
-    const latDelta = boundary.maxLat - boundary.minLat;
-    const lngDelta = boundary.maxLng - boundary.minLng;
-    const latPadding = latDelta * padFactor;
-    const lngPadding = lngDelta * padFactor;
-
-    const camera = {
-      latitude: boundary.minLat - latPadding / 2,
-      longitude: boundary.minLng - lngPadding / 2,
-      latitudeDelta: latDelta + latPadding,
-      longitudeDelta: lngDelta + lngPadding,
-      easing: 'EaseIn' as CameraAnimationEasing,
-    };
-
-    mapViewRef.current?.animateRegionTo(camera);
-  };
 
   const handleMarkerClick = (markerIdentifier: string) => {
     const clickedId = parseInt(markerIdentifier, 10);
@@ -245,7 +169,6 @@ const EditTemplateItinerariesScreen: React.FC = () => {
    * @param itineraryId - 삭제할 일정 항목의 ID
    */
   const handleDelete = (itineraryId: number) => {
-    console.log('Delete item:', itineraryId);
     deleteItinerary(itineraryId);
   };
 
@@ -260,8 +183,6 @@ const EditTemplateItinerariesScreen: React.FC = () => {
         latitude: item.latitude,
         longitude: item.longitude,
         zoom: 16,
-        duration: 500,
-        easing: 'EaseOut',
       });
     }
   };
@@ -315,21 +236,22 @@ const EditTemplateItinerariesScreen: React.FC = () => {
           serializeItineraries(itineraries);
         setHasUnsavedChanges(false);
         allowNavigationRef.current = true;
+        Toast.show({ type: 'success', text1: '일정을 저장했어요' });
         router.back();
       } else {
         // 에러가 발생한 경우 - 이전 화면으로 돌아가지 않음
         Toast.show({
           type: 'error',
-          text1: '일정 저장 실패',
-          text2: result?.error || '일정 저장 중 오류가 발생했습니다.',
+          text1: '일정을 저장하지 못했어요',
+          text2: result?.error || '잠시 후 다시 시도해 주세요.',
         });
       }
     } catch (error) {
       console.error(error);
       Toast.show({
         type: 'error',
-        text1: '일정 저장 실패',
-        text2: '일정 저장 중 오류가 발생했습니다.',
+        text1: '일정을 저장하지 못했어요',
+        text2: '잠시 후 다시 시도해 주세요.',
       });
     } finally {
       setIsSaving(false);
@@ -341,33 +263,24 @@ const EditTemplateItinerariesScreen: React.FC = () => {
     .map(Number)
     .sort((a, b) => a - b);
 
-  const clusterMarkers: ClusterMarkerProp[] = useMemo(() => {
-    const allItineraries = itineraries[day];
-    if (!allItineraries) {
-      return [];
-    }
+  // 그날 일정을 시간순으로
+  const dayItineraries = useMemo(
+    () =>
+      [...(itineraries[day] ?? [])].sort((a, b) =>
+        a.startTime.localeCompare(b.startTime)
+      ),
+    [itineraries, day]
+  );
 
-    // 시간순으로 정렬
-    const sortedItineraries = [...allItineraries].sort((a, b) =>
-      a.startTime.localeCompare(b.startTime)
-    );
+  // 날짜를 바꾸거나 일정이 바뀌면 그날 일정이 모두 보이게 지도를 맞춘다
+  useEffect(() => {
+    mapViewRef.current?.fitPoints(dayItineraries);
+  }, [dayItineraries]);
 
-    return sortedItineraries.map((itinerary, index) => {
-      const isSelected = itinerary.id === selectedItineraryId;
-      return {
-        identifier: itinerary.id.toString(),
-        latitude: itinerary.latitude,
-        longitude: itinerary.longitude,
-        image: {
-          symbol: isSelected ? 'red' : 'blue',
-          size: isSelected ? 24 : 20,
-        },
-        caption: (index + 1).toString(), // 순서 번호 표시
-        captionSize: 12,
-        captionColor: '#FFFFFF',
-      };
-    });
-  }, [itineraries, day, selectedItineraryId]);
+  const clusterMarkers = useMemo(
+    () => toItineraryMarkers(dayItineraries, selectedItineraryId),
+    [dayItineraries, selectedItineraryId]
+  );
 
   const cameraPosition = useMemo(
     () => ({
@@ -381,7 +294,7 @@ const EditTemplateItinerariesScreen: React.FC = () => {
   // FlatList의 헤더 컴포넌트
   const ListHeader = (
     <>
-      <View style={styles.mapContainer} key={mapKey}>
+      <View className='w-[100%] h-[300px] bg-secondary justify-center items-center'>
         <InteractiveMapView
           ref={mapViewRef}
           cameraPosition={cameraPosition}
@@ -393,68 +306,49 @@ const EditTemplateItinerariesScreen: React.FC = () => {
         />
       </View>
 
-      <View style={styles.daySelectionContainer}>
+      <View className='bg-white mb-0'>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.daySelection}
+          contentContainerClassName='flex-row py-[16px] px-[20px]'
         >
           {availableDays.map((dayNumber) => (
             <TouchableOpacity
               key={dayNumber}
-              style={[
-                styles.dayButton,
-                day === dayNumber && styles.dayButtonActive,
-              ]}
+              className={day === dayNumber ? 'py-[6px] px-[14px] rounded-full border-primary border-[1px] mr-[8px] bg-primary' : 'py-[6px] px-[14px] rounded-full border-lightgray border-[1px] mr-[12px]'}
               onPress={() => setDay(dayNumber)}
             >
               <Text
-                style={[
-                  styles.dayButtonText,
-                  day === dayNumber && styles.dayButtonTextActive,
-                ]}
+                className={day === dayNumber ? 'text-[14px] text-white' : 'text-[14px] text-primary'}
               >
                 {dayNumber}일차
               </Text>
             </TouchableOpacity>
           ))}
           <TouchableOpacity
-            style={[styles.dayButton, styles.addDayButton]}
+            className='py-[6px] px-[14px] rounded-full border-primary border-[1px] mr-[8px] flex-row items-center border-dashed'
             onPress={handleAddDay}
           >
             <Ionicons name='add' size={16} color='#5B67F5' />
-            <Text style={styles.addDayButtonText}>일차 추가</Text>
+            <Text className='text-[14px] text-primary font-semibold ml-[4px]'>일차 추가</Text>
           </TouchableOpacity>
         </ScrollView>
       </View>
-      <Text style={styles.listTitle}>상세 일정</Text>
+      <Text className='text-[18px] font-bold text-[#111827] px-[20px] pt-[8px] pb-[12px] mb-[12px] bg-white'>상세 일정</Text>
     </>
   );
 
   return (
     <CustomSafeAreaView style={{ paddingBottom: insets.bottom }}>
-      <View>
-        <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => router.back()}
-            disabled={isSaving}
-          >
-            <Ionicons name='arrow-back' size={24} color='#000' />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>여행 일정 편집하기</Text>
-          <TouchableOpacity
-            style={styles.saveButton}
-            onPress={handleSave}
-            disabled={isSaving}
-          >
-            {isSaving ? (
-              <ActivityIndicator color='#5B67F5' />
-            ) : (
-              <Text style={styles.saveButtonText}>저장</Text>
-            )}
-          </TouchableOpacity>
-        </View>
+      {/* 화면을 꽉 채워야 '일정 추가' 버튼이 일정 개수와 상관없이 맨 아래에 붙는다 */}
+      <View className='flex-1'>
+        <ScreenHeader
+          title='여행 일정 편집하기'
+          actionText='저장'
+          onAction={handleSave}
+          actionLoading={isSaving}
+          disabled={isSaving}
+        />
 
         {/* 선택된 날짜(day)에 해당하는 일정을 표시합니다. */}
         {/* 데이터가 없는 경우를 대비해 '|| []'를 추가하여 안정성을 높입니다. */}
@@ -464,17 +358,17 @@ const EditTemplateItinerariesScreen: React.FC = () => {
           onDelete={handleDelete}
           onItemPress={handleItemPress}
           ListHeaderComponent={ListHeader}
-          contentContainerStyle={styles.scrollViewContent}
+          contentContainerStyle={{ paddingBottom: 24 }}
           selectedItineraryId={selectedItineraryId}
         />
 
-        <View style={[styles.addButtonContainer]}>
+        <View className='px-5 py-3 bg-white border-t border-[#E5E7EB]'>
           <TouchableOpacity
-            style={styles.addItineraryButton}
+            className='flex-row items-center justify-center bg-primary rounded-xl h-[52px]'
             onPress={handleAdd}
           >
-            <Ionicons name='add-circle' size={24} color='#fff' />
-            <Text style={styles.addItineraryButtonText}>일정 추가</Text>
+            <Ionicons name='add' size={20} color='#fff' />
+            <Text className='text-[16px] text-white font-semibold ml-1'>일정 추가</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -482,135 +376,5 @@ const EditTemplateItinerariesScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  addButtonContainer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    paddingHorizontal: 20,
-    paddingVertical: 20,
-    backgroundColor: Colors.primaryBackgroundColor,
-  },
-  addItineraryButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#5B67F5',
-    borderRadius: 12,
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-    borderTopWidth: 1,
-    borderTopColor: '#E9E9E9',
-  },
-  addItineraryButtonText: {
-    fontSize: 16,
-    color: '#fff',
-    fontWeight: '600',
-    marginLeft: 8,
-  },
-  container: {
-    flex: 1,
-    backgroundColor: '#F4F4F4', // 배경색 변경
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 10,
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E9E9E9',
-  },
-  backButton: {
-    marginRight: 10,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#111827',
-  },
-  saveButton: {
-    marginLeft: 10,
-  },
-  saveButtonText: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#5B67F5',
-  },
-  scrollViewContent: {
-    paddingBottom: 100, // 하단 버튼 공간 확보
-  },
-  mapContainer: {
-    width: '100%',
-    height: 300,
-    backgroundColor: '#D9D9D9',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  mapPlaceholder: {
-    width: '100%',
-    height: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  mapPlaceholderText: {
-    marginTop: 8,
-    color: '#6B6B6B',
-  },
-  daySelectionContainer: {
-    backgroundColor: '#fff',
-    marginBottom: 0,
-  },
-  daySelection: {
-    flexDirection: 'row',
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-  },
-  dayButton: {
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 25,
-    borderColor: '#949494',
-    borderWidth: 1,
-    marginRight: 12,
-  },
-  addDayButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderColor: '#5B67F5',
-    borderStyle: 'dashed',
-  },
-  addDayButtonText: {
-    fontSize: 16,
-    color: '#5B67F5',
-    fontWeight: '600',
-    marginLeft: 6,
-  },
-  dayButtonActive: {
-    backgroundColor: '#5B67F5',
-    borderColor: '#5B67F5',
-  },
-  dayButtonText: {
-    fontSize: 16,
-    color: '#5B67F5',
-  },
-  dayButtonTextActive: {
-    fontSize: 16,
-    color: '#fff',
-  },
-  listTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#111827',
-    paddingHorizontal: 20,
-    paddingTop: 8,
-    paddingBottom: 12,
-    marginBottom: 12,
-    backgroundColor: '#fff',
-  },
-});
 
 export default EditTemplateItinerariesScreen;

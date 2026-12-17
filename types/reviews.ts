@@ -4,7 +4,7 @@ import APIResponse from './apiResponse';
  * 리뷰 생성 요청 데이터
  */
 interface ReviewCreateRequest {
-  sessionId: number;
+  tripId: number;
   content: string;
   rating: number;
 }

@@ -1,16 +1,15 @@
+import Toast from 'react-native-toast-message';
 import {
   InteractiveMapView,
   InteractiveMapViewRef,
 } from '@/components/map/InteractiveMapView';
 import FullScreenLoader from '@/components/ui/FullScreenLoader';
+import ScreenHeader from '@/components/common/ScreenHeader';
 import { useSessionDetails } from '@/hooks/sessions/useSessionDetails';
 import { sendSOS } from '@/services/sos';
 import { SessionItinerary } from '@/types/sessions';
 import { Ionicons } from '@expo/vector-icons';
-import type {
-  ClusterMarkerProp,
-  MarkerSymbol,
-} from '@mj-studio/react-native-naver-map';
+import { toItineraryMarkers } from '@/components/map/itineraryMarkers';
 import { useLocalSearchParams, useRouter, useSegments } from 'expo-router';
 import React, {
   useCallback,
@@ -22,7 +21,6 @@ import React, {
 import {
   Alert,
   ScrollView,
-  StyleSheet,
   Text,
   TouchableOpacity,
   View,
@@ -80,7 +78,6 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
   const [selectedItineraryId, setSelectedItineraryId] = useState<number | null>(
     null
   );
-  const [mapKey, setMapKey] = useState(0);
   const mapViewRef = useRef<InteractiveMapViewRef>(null);
   const autoFocusInitializedRef = useRef(false);
 
@@ -91,8 +88,6 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
       latitude: itinerary.latitude,
       longitude: itinerary.longitude,
       zoom: 16,
-      duration: 500,
-      easing: 'EaseOut',
     });
   }, []);
 
@@ -132,7 +127,6 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
 
   useEffect(() => {
     setSelectedItineraryId(null);
-    setMapKey((prev) => prev + 1);
   }, [selectedDay]);
 
   useEffect(() => {
@@ -192,6 +186,12 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
     return [...dayList].sort((a, b) => a.startTime.localeCompare(b.startTime));
   }, [itineraries, selectedDay]);
 
+  // 날짜를 바꾸거나 일정을 다시 불러오면 그날 일정이 모두 보이게 지도를 맞춘다.
+  // 선택된 일정이 있으면 바로 아래 effect 가 그 일정으로 다시 옮긴다.
+  useEffect(() => {
+    mapViewRef.current?.fitPoints(selectedDayItineraries);
+  }, [selectedDayItineraries, isLoading]);
+
   useEffect(() => {
     if (selectedItineraryId == null) return;
     const itinerary = selectedDayItineraries.find(
@@ -203,23 +203,10 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
   }, [selectedItineraryId, selectedDayItineraries, focusItineraryOnMap]);
 
   // 지도 마커 생성
-  const clusterMarkers: ClusterMarkerProp[] = useMemo(() => {
-    return selectedDayItineraries.map((itinerary, index) => {
-      const isSelected = itinerary.id === selectedItineraryId;
-      return {
-        identifier: itinerary.id.toString(),
-        latitude: itinerary.latitude,
-        longitude: itinerary.longitude,
-        image: {
-          symbol: (isSelected ? 'red' : 'blue') as MarkerSymbol,
-          size: isSelected ? 24 : 20,
-        },
-        caption: (index + 1).toString(),
-        captionSize: 12,
-        captionColor: '#FFFFFF',
-      };
-    });
-  }, [selectedDayItineraries, selectedItineraryId]);
+  const clusterMarkers = useMemo(
+    () => toItineraryMarkers(selectedDayItineraries, selectedItineraryId),
+    [selectedDayItineraries, selectedItineraryId]
+  );
 
   // 카메라 초기 위치
   const cameraPosition = useMemo(
@@ -231,63 +218,6 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
     []
   );
 
-  // 지도 카메라 자동 조정
-  useEffect(() => {
-    if (selectedDayItineraries.length === 0) {
-      mapViewRef.current?.animateCameraTo({
-        latitude: 37.551567,
-        longitude: 126.925168,
-        zoom: 16,
-        easing: 'EaseIn',
-      });
-      return;
-    }
-
-    if (selectedDayItineraries.length === 1) {
-      const itinerary = selectedDayItineraries[0];
-      mapViewRef.current?.animateCameraTo({
-        latitude: itinerary.latitude,
-        longitude: itinerary.longitude,
-        zoom: 16,
-        easing: 'EaseIn',
-      });
-      return;
-    }
-
-    const boundary = selectedDayItineraries.reduce(
-      (prev, cur) => ({
-        minLat: Math.min(prev.minLat, cur.latitude),
-        maxLat: Math.max(prev.maxLat, cur.latitude),
-        minLng: Math.min(prev.minLng, cur.longitude),
-        maxLng: Math.max(prev.maxLng, cur.longitude),
-      }),
-      {
-        minLat: Infinity,
-        maxLat: -Infinity,
-        minLng: Infinity,
-        maxLng: -Infinity,
-      }
-    );
-
-    const padFactor = 0.4;
-    const latDelta = boundary.maxLat - boundary.minLat;
-    const lngDelta = boundary.maxLng - boundary.minLng;
-    const latPadding = latDelta * padFactor;
-    const lngPadding = lngDelta * padFactor;
-
-    const camera = {
-      latitude: boundary.minLat - latPadding / 2,
-      longitude: boundary.minLng - lngPadding / 2,
-      latitudeDelta: latDelta + latPadding,
-      longitudeDelta: lngDelta + lngPadding,
-    };
-
-    mapViewRef.current?.animateRegionTo({
-      ...camera,
-      easing: 'EaseIn',
-    });
-  }, [selectedDayItineraries, mapKey]);
-
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return `${date.getMonth() + 1}.${date
@@ -298,7 +228,7 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
 
   const handleCheckLocations = () => {
     if (!roomId || !id) {
-      Alert.alert('오류', '위치 정보를 불러올 수 없습니다.');
+      Toast.show({ type: 'error', text1: '여행 정보를 불러오지 못했어요', text2: '화면을 나갔다가 다시 들어와 주세요.' });
       return;
     }
 
@@ -340,7 +270,7 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
 
   const handleChat = () => {
     if (!roomId || !id) {
-      Alert.alert('오류', '채팅방 정보를 불러올 수 없습니다.');
+      Toast.show({ type: 'error', text1: '채팅방 정보를 불러오지 못했어요', text2: '화면을 나갔다가 다시 들어와 주세요.' });
       return;
     }
 
@@ -367,9 +297,18 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
         text: '보내기',
         style: 'destructive',
         onPress: async () => {
-          if (roomId) {
-            await sendSOS(roomId);
-          }
+          if (!roomId) return;
+          const ok = await sendSOS(roomId);
+          // 위급 기능이라 전달 여부를 꼭 알린다
+          Toast.show(
+            ok
+              ? { type: 'success', text1: '일행에게 SOS를 보냈어요' }
+              : {
+                  type: 'error',
+                  text1: 'SOS를 보내지 못했어요',
+                  text2: '연결을 확인하고 다시 시도해 주세요.',
+                }
+          );
         },
       },
     ]);
@@ -408,7 +347,7 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
   const actionCards = isGuide
     ? [
         {
-          title: '일행 확인하기',
+          title: '일행 위치',
           subtitle: '참여자들의 현재 위치를 확인하세요',
           icon: 'location' as const,
           disabled: false,
@@ -416,7 +355,7 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
           variant: 'primary' as const,
         },
         {
-          title: '채팅하기',
+          title: '채팅',
           subtitle: '일행과 채팅을 나눠보세요',
           icon: 'chatbubbles' as const,
           disabled: !roomId,
@@ -424,7 +363,7 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
           variant: 'primary' as const,
         },
         {
-          title: '공지하기',
+          title: '공지',
           subtitle: '일행에게 공지를 발송할 수 있어요',
           icon: 'notifications' as const,
           disabled: !roomId,
@@ -434,7 +373,7 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
       ]
     : [
         {
-          title: '일행 확인하기',
+          title: '일행 위치',
           subtitle: '참여자들의 현재 위치를 확인하세요',
           icon: 'location' as const,
           disabled: false,
@@ -442,7 +381,7 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
           variant: 'primary' as const,
         },
         {
-          title: '채팅하기',
+          title: '채팅',
           subtitle: '일행과 채팅을 나눠보세요',
           icon: 'chatbubbles' as const,
           disabled: !roomId,
@@ -450,7 +389,7 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
           variant: 'primary' as const,
         },
         {
-          title: '공지 목록',
+          title: '공지',
           subtitle: '가이드가 보낸 공지를 확인하세요',
           icon: 'megaphone' as const,
           disabled: !roomId,
@@ -460,102 +399,84 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
       ];
 
   return (
-    <View style={styles.container}>
-      <View style={styles.headerSection}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => router.back()}
-        >
-          <Ionicons name='arrow-back' size={24} color='#000' />
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.detailButton}
-          onPress={handleGoToDetail}
-        >
-          <Ionicons name='information-circle-outline' size={24} color='#000' />
-        </TouchableOpacity>
-      </View>
+    <View className='flex-1 bg-white'>
+      <ScreenHeader
+        title='여행 룸'
+        right={
+          <TouchableOpacity
+            className='w-[44px] h-[44px] items-center justify-center'
+            onPress={handleGoToDetail}
+            accessibilityLabel='여행 상세 보기'
+          >
+            <Ionicons name='information-circle-outline' size={24} color='#111827' />
+          </TouchableOpacity>
+        }
+      />
 
       <ScrollView
-        style={styles.scrollContainer}
-        contentContainerStyle={styles.scrollViewContent}
+        className='flex-1'
+        contentContainerClassName='pt-[16px] pb-[40px]'
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.summaryCard}>
-          <Text style={styles.summaryLabel}>
+        <View className='mx-[20px] mb-[16px] p-[16px] rounded-[14px] bg-[#F5F6FF]'>
+          <Text className='text-[12px] font-semibold text-primary mb-[4px]'>
             {isGuide ? '현재 진행 중' : '나의 여행'}
           </Text>
-          <Text style={styles.summaryTitle}>{title || '여행 일정'}</Text>
-          <Text style={styles.summaryDates}>
+          <Text className='text-[18px] font-bold text-[#111827] mb-[2px]' numberOfLines={2}>{title || '여행 일정'}</Text>
+          <Text className='text-[14px] text-[#6B7280] mb-[2px]'>
             {formatDate(startDate)} - {formatDate(endDate)}
           </Text>
-          {summaryMeta && <Text style={styles.summaryMeta}>{summaryMeta}</Text>}
+          {summaryMeta && <Text className='text-[13px] text-[#4B5563]'>{summaryMeta}</Text>}
           <TouchableOpacity
-            style={styles.outlineButton}
+            className='mt-[12px] bg-white rounded-[10px] py-[10px] items-center'
             onPress={isGuide ? handleEditItinerary : handleGoToDetail}
           >
-            <Text style={styles.outlineButtonText}>
+            <Text className='text-[14px] font-semibold text-primary'>
               {isGuide ? '일정 편집하기' : '여행 상세 보기'}
             </Text>
           </TouchableOpacity>
         </View>
 
-        <View style={styles.actionsGrid}>
-          {actionCards.map((card, index) => (
+        <View className='flex-row px-[20px] gap-[8px] mb-[16px]'>
+          {actionCards.map((card) => (
             <TouchableOpacity
               key={card.title}
-              style={[
-                styles.actionCard,
-                card.variant === 'secondary' && styles.actionCardSecondary,
-                card.disabled && styles.actionCardDisabled,
-              ]}
+              className={`flex-1 items-center py-[14px] rounded-[14px] bg-[#F9FAFB] border-[1px] border-[#E5E7EB] ${card.disabled ? 'opacity-50' : ''}`}
               onPress={card.onPress}
               disabled={card.disabled}
               activeOpacity={0.85}
             >
-              <View
-                style={[
-                  styles.actionIcon,
-                  card.variant === 'secondary'
-                    ? styles.actionIconSecondary
-                    : styles.actionIconPrimary,
-                ]}
-              >
+              <View className='w-[40px] h-[40px] rounded-full items-center justify-center bg-[#EEF0FF] mb-[6px]'>
                 <Ionicons name={card.icon} size={20} color='#5B67F5' />
               </View>
-              <View style={styles.actionInfo}>
-                <Text style={styles.actionTitle}>{card.title}</Text>
-                <Text style={styles.actionSubtitle}>{card.subtitle}</Text>
-              </View>
-              <Ionicons name='chevron-forward' size={20} color='#9CA3AF' />
+              <Text className='text-[13px] font-semibold text-[#111827]'>{card.title}</Text>
             </TouchableOpacity>
           ))}
         </View>
 
         {!isGuide && (
-          <View style={styles.sosButtonContainer}>
+          <View className='px-[20px] mb-[20px]'>
             <TouchableOpacity
-              style={styles.sosButton}
+              className='flex-row items-center justify-center bg-[#EF4444] py-[16px] px-[24px] rounded-[16px] border-[2px] border-[#DC2626]' style={{ shadowColor: '#EF4444', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 6 }}
               onPress={handleSendSOS}
               activeOpacity={0.8}
             >
-              <Ionicons name='alert-circle' size={24} color='#fff' />
-              <Text style={styles.sosButtonText}>SOS 보내기</Text>
+              <Ionicons name='alert-circle' size={20} color='#fff' />
+              <Text className='text-white text-[16px] font-semibold ml-[6px]'>SOS 보내기</Text>
             </TouchableOpacity>
           </View>
         )}
 
-        <View style={styles.sectionCard}>
-          <View style={styles.sectionHeaderRow}>
-            <Text style={styles.sectionTitle}>다음 일정 미리보기</Text>
-            <Text style={styles.sectionSubtitle}>
+        <View className='mx-[20px] mb-[16px]'>
+          <View className='flex-row items-center justify-between mb-[10px]'>
+            <Text className='text-[16px] font-bold text-[#111827]'>다음 일정 미리보기</Text>
+            <Text className='text-[14px] text-[#6B7280]'>
               {selectedDayItineraries.length > 0
                 ? `${selectedDayItineraries.length}개의 일정`
                 : '일정 없음'}
             </Text>
           </View>
-          <View style={styles.mapContainer} key={mapKey}>
+          <View className='h-[220px] rounded-[14px] overflow-hidden bg-[#F9FAFB]'>
             {selectedDayItineraries.length > 0 ? (
               <InteractiveMapView
                 ref={mapViewRef}
@@ -567,38 +488,31 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
                 onMarkerClick={handleMarkerClick}
               />
             ) : (
-              <View style={styles.mapPlaceholder}>
-                <Ionicons name='map' size={48} color='#9CA3AF' />
-                <Text style={styles.mapPlaceholderText}>지도 영역</Text>
-                <Text style={styles.mapSubText}>일정이 없습니다</Text>
+              <View className='flex-1 items-center justify-center bg-[#F3F4F6]'>
+                <Ionicons name='map-outline' size={32} color='#9CA3AF' />
+                <Text className='text-[13px] text-[#9CA3AF] mt-[6px]'>표시할 일정이 없어요</Text>
               </View>
             )}
           </View>
         </View>
 
         {availableDays.length > 0 && (
-          <View style={styles.dayTabsWrapper}>
-            <View style={styles.sectionHeaderRow}>
-              <Text style={styles.sectionTitle}>일정 보기</Text>
-              <Text style={styles.sectionSubtitle}>
+          <View className='px-[20px] mb-[20px]'>
+            <View className='flex-row items-center justify-between mb-[10px]'>
+              <Text className='text-[16px] font-bold text-[#111827]'>일정 보기</Text>
+              <Text className='text-[14px] text-[#6B7280]'>
                 {`총 ${selectedDayItineraries.length}개의 일정`}
               </Text>
             </View>
-            <View style={styles.dayTabsContainer}>
+            <View className='flex-row gap-[8px] flex-wrap'>
               {availableDays.map((dayNumber) => (
                 <TouchableOpacity
                   key={dayNumber}
-                  style={[
-                    styles.dayTab,
-                    selectedDay === dayNumber && styles.dayTabActive,
-                  ]}
+                  className={selectedDay === dayNumber ? 'py-[6px] px-[14px] rounded-full border-[1px] border-primary bg-primary' : 'py-[6px] px-[14px] rounded-full border-[1px] border-[#C5CCFF] bg-white'}
                   onPress={() => setSelectedDay(dayNumber)}
                 >
                   <Text
-                    style={[
-                      styles.dayTabText,
-                      selectedDay === dayNumber && styles.dayTabTextActive,
-                    ]}
+                    className={selectedDay === dayNumber ? 'text-[14px] text-white font-medium' : 'text-[14px] text-gray-700'}
                   >
                     {dayNumber}일차
                   </Text>
@@ -608,28 +522,25 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
           </View>
         )}
 
-        <View style={styles.itinerarySection}>
+        <View className='px-[20px] mb-[20px] gap-[12px]'>
           {selectedDayItineraries.length > 0 ? (
             selectedDayItineraries.map((item) => {
               const isSelected = item.id === selectedItineraryId;
               return (
-                <View key={item.id} style={styles.itineraryItem}>
-                  <View style={styles.timeBadge}>
-                    <Text style={styles.timeBadgeText}>
+                <View key={item.id} className='flex-row items-start gap-[12px]'>
+                  <View className='w-[56px] pt-[12px]'>
+                    <Text className='text-[14px] font-semibold text-primary'>
                       {item.startTime.substring(0, 5)}
                     </Text>
                   </View>
                   <TouchableOpacity
-                    style={[
-                      styles.itineraryCard,
-                      isSelected && styles.itineraryCardSelected,
-                    ]}
+                    className={`flex-1 p-[12px] rounded-[12px] border-[1px] bg-white ${isSelected ? 'border-primary' : 'border-[#E5E7EB]'}`}
                     onPress={() => handleItemPress(item)}
                     activeOpacity={0.8}
                   >
-                    <Text style={styles.itineraryTitle}>{item.location}</Text>
+                    <Text className='text-[15px] font-semibold text-[#111827] mb-[2px]'>{item.location}</Text>
                     {item.content ? (
-                      <Text style={styles.itineraryDescription}>
+                      <Text className='text-[14px] text-[#6B7280] leading-[20px]'>
                         {item.content}
                       </Text>
                     ) : null}
@@ -638,13 +549,13 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
               );
             })
           ) : (
-            <View style={styles.emptyItinerary}>
+            <View className='items-center justify-center py-[40px] gap-[8px] border-[1px] border-[#E5E7EB] rounded-[16px] bg-white'>
               <Ionicons name='calendar-outline' size={28} color='#9CA3AF' />
-              <Text style={styles.emptyItineraryText}>
+              <Text className='text-[14px] text-[#6B7280]'>
                 등록된 일정이 없습니다.
               </Text>
               {!isGuide && (
-                <Text style={styles.emptyItinerarySubtext}>
+                <Text className='text-[13px] text-[#9CA3AF] text-center'>
                   가이드가 일정을 추가하면 이곳에서 확인할 수 있어요.
                 </Text>
               )}
@@ -652,333 +563,10 @@ const SessionRoomContent: React.FC<SessionRoomContentProps> = ({
           )}
         </View>
 
-        <View style={{ height: 60 }} />
-      </ScrollView>
+              </ScrollView>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
-  scrollContainer: {
-    flex: 1,
-    paddingTop: 80,
-  },
-  scrollViewContent: {
-    paddingBottom: 100,
-  },
-  headerSection: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 16,
-    zIndex: 20,
-  },
-  backButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  detailButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  summaryCard: {
-    marginHorizontal: 20,
-    marginBottom: 20,
-    padding: 20,
-    borderRadius: 20,
-    backgroundColor: '#F8F9FF',
-    borderWidth: 1,
-    borderColor: '#E0E7FF',
-  },
-  summaryLabel: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#5B67F5',
-    marginBottom: 8,
-  },
-  summaryTitle: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#111827',
-    marginBottom: 4,
-  },
-  summaryDates: {
-    fontSize: 16,
-    color: '#6B7280',
-    marginBottom: 4,
-  },
-  summaryMeta: {
-    fontSize: 14,
-    color: '#4B5563',
-    marginBottom: 16,
-  },
-  outlineButton: {
-    borderWidth: 1,
-    borderColor: '#C5CCFF',
-    borderRadius: 12,
-    paddingVertical: 12,
-    alignItems: 'center',
-  },
-  outlineButtonText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#5B67F5',
-  },
-  actionsGrid: {
-    paddingHorizontal: 20,
-    gap: 12,
-    marginBottom: 20,
-  },
-  actionCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 18,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#E0E7FF',
-    backgroundColor: '#FFFFFF',
-    gap: 14,
-  },
-  actionCardSecondary: {
-    borderColor: '#F3E8FF',
-    backgroundColor: '#FBF8FF',
-  },
-  actionCardDisabled: {
-    opacity: 0.6,
-  },
-  actionIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  actionIconPrimary: {
-    backgroundColor: '#E6E9FF',
-  },
-  actionIconSecondary: {
-    backgroundColor: '#F1ECFF',
-  },
-  actionInfo: {
-    flex: 1,
-  },
-  actionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#111827',
-    marginBottom: 4,
-  },
-  actionSubtitle: {
-    fontSize: 13,
-    color: '#6B7280',
-  },
-  sosButtonContainer: {
-    paddingHorizontal: 20,
-    marginBottom: 20,
-  },
-  sosButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#EF4444',
-    paddingVertical: 16,
-    paddingHorizontal: 24,
-    borderRadius: 16,
-    borderWidth: 2,
-    borderColor: '#DC2626',
-    shadowColor: '#EF4444',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 6,
-  },
-  sosButtonText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginLeft: 8,
-  },
-  sectionCard: {
-    marginHorizontal: 20,
-    marginBottom: 20,
-    padding: 20,
-    borderRadius: 20,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  sectionHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 16,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#111827',
-  },
-  sectionSubtitle: {
-    fontSize: 14,
-    color: '#6B7280',
-  },
-  mapContainer: {
-    height: 300,
-    borderRadius: 16,
-    overflow: 'hidden',
-    backgroundColor: '#F9FAFB',
-  },
-  mapPlaceholder: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#F3F4F6',
-  },
-  mapPlaceholderText: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#9CA3AF',
-    marginTop: 12,
-  },
-  mapSubText: {
-    fontSize: 14,
-    color: '#9CA3AF',
-    marginTop: 4,
-  },
-  dayTabsWrapper: {
-    paddingHorizontal: 20,
-    marginBottom: 20,
-  },
-  dayTabsContainer: {
-    flexDirection: 'row',
-    gap: 8,
-    flexWrap: 'wrap',
-  },
-  dayTab: {
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 25,
-    borderWidth: 1,
-    borderColor: '#C5CCFF',
-    backgroundColor: '#fff',
-  },
-  dayTabActive: {
-    backgroundColor: '#5B67F5',
-    borderColor: '#5B67F5',
-  },
-  dayTabText: {
-    fontSize: 16,
-    color: '#5B67F5',
-    fontWeight: '400',
-  },
-  dayTabTextActive: {
-    color: '#fff',
-  },
-  itinerarySection: {
-    paddingHorizontal: 20,
-    marginBottom: 20,
-    gap: 12,
-  },
-  itineraryItem: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-  },
-  itineraryCard: {
-    flex: 1,
-    padding: 16,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    backgroundColor: '#FFFFFF',
-    shadowColor: '#000',
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
-  },
-  itineraryCardSelected: {
-    borderColor: '#5B67F5',
-    shadowOpacity: 0.15,
-  },
-  timeBadge: {
-    width: 72,
-    paddingVertical: 8,
-    borderRadius: 12,
-    backgroundColor: '#E6E9FF',
-    alignItems: 'center',
-  },
-  timeBadgeText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#5B67F5',
-  },
-  itineraryInfo: {
-    flex: 1,
-  },
-  itineraryTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#000',
-    marginBottom: 4,
-  },
-  itineraryDescription: {
-    fontSize: 14,
-    color: '#6B7280',
-    lineHeight: 20,
-  },
-  emptyItinerary: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 40,
-    gap: 8,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    borderRadius: 16,
-    backgroundColor: '#FFFFFF',
-  },
-  emptyItineraryText: {
-    fontSize: 14,
-    color: '#6B7280',
-  },
-  emptyItinerarySubtext: {
-    fontSize: 13,
-    color: '#9CA3AF',
-    textAlign: 'center',
-  },
-  errorContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-  },
-  errorText: {
-    fontSize: 16,
-    color: '#6B7280',
-  },
-});
 
 export default SessionRoomContent;

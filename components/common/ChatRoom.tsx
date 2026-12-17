@@ -61,7 +61,6 @@ const ChatRoom: React.FC<ChatRoomProps> = ({ roomId }) => {
 
       const subscription = client.subscribe(destination, (message: Message) => {
         const receivedMessage: ChatMessage = JSON.parse(message.body);
-        console.log('Received Message', receivedMessage.content);
         receivedMessage.sentAt += 'Z';
         setNewMessages(prevMessages => [receivedMessage, ...prevMessages]);
       });

@@ -1,3 +1,4 @@
+import SignupStep from '@/components/common/SignupStep';
 import CustomSafeAreaView from '@/components/CustomSafeAreaView';
 import { useAuth } from '@/hooks/useAuth';
 import React from 'react';
@@ -6,7 +7,8 @@ import { Text } from 'react-native';
 import { usersApi } from '@/api/users';
 import InterestSelector from '@/components/common/InterestSelector';
 import { INTEREST_TAGS } from '@/constants/Tags';
-import { router } from 'expo-router';
+import { getPendingLink } from '@/lib/pendingLink';
+import { Href, router } from 'expo-router';
 import Toast from 'react-native-toast-message';
 
 const SetInterestsScreen: React.FC = () => {
@@ -16,26 +18,25 @@ const SetInterestsScreen: React.FC = () => {
     try {
       await usersApi.setTags(selectedTags);
       await refreshUser();
-      router.replace('/(app)/traveler/home');
+      // 공유 링크로 들어와 가입한 경우 그 여행 화면으로 보낸다
+      router.replace((getPendingLink() ?? '/(app)/traveler/home') as Href);
     } catch (error) {
       console.error('태그 업데이트 실패:', error);
-      Toast.show({ type: 'error', text1: '태그 업데이트 실패' });
+      Toast.show({ type: 'error', text1: '관심사를 저장하지 못했어요' });
     }
   };
 
   return (
-    <CustomSafeAreaView>
+    <CustomSafeAreaView edges={['top', 'left', 'right', 'bottom']}>
       <InterestSelector
         header={
           <>
-            <Text className='text-2xl text-black text-left w-4/5 mb-1'>
-              좋아하는 컨텐츠
+            <SignupStep step={2} />
+            <Text className='text-[22px] font-bold text-gray-900 leading-[30px]'>
+              좋아하는 컨텐츠나{'\n'}분위기를 골라 주세요
             </Text>
-            <Text className='text-2xl text-black text-left w-4/5 mb-10'>
-              또는 분위기를 선택해 주세요.
-            </Text>
-            <Text className='text-base text-darkgray text-left w-4/5 mb-8'>
-              (최소 3개)
+            <Text className='text-[14px] text-gray-500 mt-2 mb-6'>
+              3개 이상 선택해 주세요
             </Text>
           </>
         }

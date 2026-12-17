@@ -45,7 +45,7 @@ const createSession = async (
     startDate,
   };
   const response = await apiClient.post<SessionCreateResponse>(
-    '/sessions',
+    '/trips',
     requestData
   );
   return response.data;
@@ -68,7 +68,7 @@ const updateSession = async (
     startDate,
   };
   const response = await apiClient.patch<SessionUpdateResponse>(
-    `/sessions/${sessionId}`,
+    `/trips/${sessionId}`,
     requestData
   );
   return response.data;
@@ -84,7 +84,7 @@ const deleteSession = async (
 ): Promise<SessionDeleteResponse> => {
   const requestData: SessionDeleteRequest = {};
   const response = await apiClient.delete<SessionDeleteResponse>(
-    `/sessions/${sessionId}`,
+    `/trips/${sessionId}`,
     { data: requestData }
   );
   return response.data;
@@ -107,7 +107,7 @@ const getSessionList = async (
     },
   };
   const response = await apiClient.get<SessionGetListResponse>(
-    '/sessions/my',
+    '/trips/me',
     requestData
   );
   return response.data;
@@ -130,7 +130,7 @@ const getParticipatingSessionList = async (
     },
   };
   const response = await apiClient.get<SessionGetListResponse>(
-    '/sessions/participating',
+    '/trips/participating',
     requestData
   );
   return response.data;
@@ -150,7 +150,7 @@ const getCompletedSessions = async (
     },
   };
   const response = await apiClient.get<SessionGetCompletedResponse>(
-    '/sessions/completed',
+    '/trips/completed',
     requestData
   );
   return response.data;
@@ -190,7 +190,7 @@ const searchSessions = async (
     },
   };
   const response = await apiClient.get<SessionSearchResponse>(
-    '/sessions/search',
+    '/trips/search',
     requestData
   );
   return response.data;
@@ -204,7 +204,7 @@ const searchSessions = async (
 const getSession = async (sessionId: number): Promise<SessionGetResponse> => {
   const requestData: SessionGetRequest = {};
   const response = await apiClient.get<SessionGetResponse>(
-    `/sessions/${sessionId}`,
+    `/trips/${sessionId}`,
     requestData
   );
   return response.data;
@@ -220,7 +220,7 @@ const getSessionItineraries = async (
 ): Promise<SessionGetItinerariesResponse> => {
   const requestData: SessionGetItinerariesRequest = {};
   const response = await apiClient.get<SessionGetItinerariesResponse>(
-    `/sessions/${sessionId}/itineraries`,
+    `/trips/${sessionId}/itineraries`,
     requestData
   );
   return response.data;
@@ -240,7 +240,7 @@ const setSessionItineraries = async (
     itineraries,
   };
   const response = await apiClient.put<SessionSetItinerariesResponse>(
-    `/sessions/${sessionId}/itineraries`,
+    `/trips/${sessionId}/itineraries`,
     requestData
   );
   return response.data;
@@ -256,7 +256,7 @@ const closeSession = async (
 ): Promise<SessionCloseResponse> => {
   const requestData: SessionCloseRequest = {} as SessionCloseRequest;
   const response = await apiClient.post<SessionCloseResponse>(
-    `/sessions/${sessionId}/close`,
+    `/trips/${sessionId}/close`,
     requestData
   );
   return response.data;
@@ -273,7 +273,7 @@ const createParticipation = async (
   const requestData: SessionParticipationRequest =
     {} as SessionParticipationRequest;
   const response = await apiClient.post<SessionParticipationResponse>(
-    `/participation/sessions/${sessionId}`,
+    `/participation/trips/${sessionId}`,
     requestData
   );
   return response.data;
@@ -290,7 +290,7 @@ const cancelParticipation = async (
   const requestData: SessionParticipationCancelRequest =
     {} as SessionParticipationCancelRequest;
   const response = await apiClient.delete<SessionParticipationCancelResponse>(
-    `/participation/sessions/${sessionId}`,
+    `/participation/trips/${sessionId}`,
     { data: requestData }
   );
   return response.data;

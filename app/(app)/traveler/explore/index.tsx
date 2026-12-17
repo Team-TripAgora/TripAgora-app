@@ -1,18 +1,19 @@
 import CustomSafeAreaView from '@/components/CustomSafeAreaView';
+import TabHeader from '@/components/common/TabHeader';
 import InterestTag from '@/components/InterestTag';
 import SearchWithAutoComplete from '@/components/search-bar/SearchWithAutoComplete';
 import TravelerProductList from '@/components/traveler/explore/TravelerProductList';
 import { REGION_DATA, REGION_ID_TO_NAME_MAP } from '@/constants/Regions';
 import { INTEREST_TAGS } from '@/constants/Tags';
+import { usePaginatedList } from '@/hooks/usePaginatedList';
 import { searchSessions } from '@/services/sessions';
 import { SessionInfo } from '@/types/sessions';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import React, {
   useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from 'react';
 import {
@@ -27,18 +28,11 @@ import {
 } from 'react-native';
 import {
   SafeAreaView,
-  useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 
 const TravelerExploreScreen: React.FC = () => {
-  const insets = useSafeAreaInsets();
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [submittedQuery, setSubmittedQuery] = useState<string>('');
-  const [sessions, setSessions] = useState<SessionInfo[]>([]);
-  const [page, setPage] = useState(0);
-  const [hasNextPage, setHasNextPage] = useState(true);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
 
   // 필터 상태
   const [searchStartDate, setSearchStartDate] = useState<Date | undefined>(
@@ -58,28 +52,6 @@ const TravelerExploreScreen: React.FC = () => {
     'start'
   );
 
-  // useRef를 사용하여 의존성 배열로 인한 무한 루프를 방지합니다.
-  const stateRef = useRef({
-    isLoading,
-    hasNextPage,
-    page,
-    submittedQuery,
-    searchStartDate,
-    searchEndDate,
-    selectedRegionIds,
-    selectedTagIds,
-  });
-  stateRef.current = {
-    isLoading,
-    hasNextPage,
-    page,
-    submittedQuery,
-    searchStartDate,
-    searchEndDate,
-    selectedRegionIds,
-    selectedTagIds,
-  };
-
   // 날짜를 yyyy-MM-dd 형식으로 변환 (API용)
   const formatDateForAPI = (date: Date): string => {
     const year = date.getFullYear();
@@ -95,89 +67,32 @@ const TravelerExploreScreen: React.FC = () => {
     return `${month}월 ${day}일`;
   };
 
-  // 세션 검색/조회 함수
-  const fetchSessions = useCallback(async (isRefresh: boolean) => {
-    const pageToLoad = isRefresh ? 0 : stateRef.current.page;
-    const keyword = stateRef.current.submittedQuery.trim() || undefined;
-    const startDate = stateRef.current.searchStartDate
-      ? formatDateForAPI(stateRef.current.searchStartDate)
-      : undefined;
-    const endDate = stateRef.current.searchEndDate
-      ? formatDateForAPI(stateRef.current.searchEndDate)
-      : undefined;
-    const regionIds =
-      stateRef.current.selectedRegionIds.length > 0
-        ? stateRef.current.selectedRegionIds
-        : undefined;
-    const tagIds =
-      stateRef.current.selectedTagIds.length > 0
-        ? stateRef.current.selectedTagIds
-        : undefined;
-
-    // ref를 통해 최신 상태를 확인합니다.
-    if (
-      stateRef.current.isLoading ||
-      (!isRefresh && !stateRef.current.hasNextPage)
-    ) {
-      return;
-    }
-
-    setIsLoading(true);
-    setError(null);
-
-    try {
+  // 검색어·필터가 바뀌면 fetcher 가 바뀌고, 그때 첫 페이지부터 다시 불러온다
+  const fetcher = useCallback(
+    async (page: number) => {
       const response = await searchSessions(
-        keyword,
-        startDate,
-        endDate,
-        regionIds,
-        tagIds,
-        pageToLoad
+        submittedQuery.trim() || undefined,
+        searchStartDate ? formatDateForAPI(searchStartDate) : undefined,
+        searchEndDate ? formatDateForAPI(searchEndDate) : undefined,
+        selectedRegionIds.length > 0 ? selectedRegionIds : undefined,
+        selectedTagIds.length > 0 ? selectedTagIds : undefined,
+        page
       );
+      return response ? { data: response.trips, hasNext: response.hasNext } : null;
+    },
+    [submittedQuery, searchStartDate, searchEndDate, selectedRegionIds, selectedTagIds]
+  );
+  const { items: sessions, isLoading, error, loadMore, refetch } =
+    usePaginatedList<SessionInfo, []>(fetcher);
 
-      if (response) {
-        setSessions((prev) =>
-          isRefresh ? response.sessions : [...prev, ...response.sessions]
-        );
-        setPage(pageToLoad + 1);
-        setHasNextPage(response.hasNext);
-      } else {
-        setHasNextPage(false);
-      }
-    } catch (err) {
-      setError(err as Error);
-      console.error('세션 검색 에러:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  const loadMore = useCallback(() => {
-    if (stateRef.current.hasNextPage && !stateRef.current.isLoading) {
-      fetchSessions(false);
-    }
-  }, [fetchSessions]);
-
-  const refetch = useCallback(() => {
-    fetchSessions(true);
-  }, [fetchSessions]);
-
-  // 검색어 및 필터 변경 시 검색 실행
   useEffect(() => {
-    fetchSessions(true);
-  }, [
-    submittedQuery,
-    searchStartDate,
-    searchEndDate,
-    selectedRegionIds,
-    selectedTagIds,
-    fetchSessions,
-  ]);
+    refetch();
+  }, [refetch]);
 
   // 세션 데이터를 Product 형태로 변환
   const products = useMemo(() => {
     return sessions.map((session) => ({
-      id: session.sessionId.toString(),
+      id: session.tripId.toString(),
       title: session.title,
       date: `${session.startDate} - ${session.endDate}`,
       participants: `${session.currentParticipants}/${session.maxParticipants}명`,
@@ -188,8 +103,6 @@ const TravelerExploreScreen: React.FC = () => {
               .filter(Boolean)
               .join(', ')
           : '',
-      guide: '가이드',
-      rating: '-' as const,
       imageUrl: session.firstImageUrl,
     }));
   }, [sessions]);
@@ -296,8 +209,9 @@ const TravelerExploreScreen: React.FC = () => {
   }, [selectedParentRegion]);
 
   return (
-    <CustomSafeAreaView>
-      <View className='bg-gray-50 pt-6 relative'>
+    <CustomSafeAreaView style={{ backgroundColor: '#F9FAFB' }}>
+      <View className='flex-1 relative'>
+        <TabHeader title='여행 찾기' />
         <SearchWithAutoComplete
           query={searchQuery}
           onQueryChange={handleQueryChange}
@@ -306,144 +220,40 @@ const TravelerExploreScreen: React.FC = () => {
           placeholder='여행을 검색해보세요!'
         />
 
-        {/* 필터 버튼들 */}
-        <View className='px-5 mb-4 pt-1'>
-          {/* 날짜 선택 - 시작일과 종료일 */}
-          <View className='flex-row justify-between mb-3'>
-            <TouchableOpacity
-              className={`flex-1 flex-row items-center justify-center py-3 px-3 rounded-2xl border mr-2 ${
-                searchStartDate
-                  ? 'border-primary bg-primary/10'
-                  : 'border-gray-300 bg-white'
-              }`}
-              onPress={() => openDatePicker('start')}
-              activeOpacity={0.7}
-            >
-              <MaterialCommunityIcons
-                name='calendar-start'
-                size={18}
-                color={searchStartDate ? '#5B67F5' : '#6B7280'}
-              />
-              <View className='ml-2 flex-1'>
-                <Text className='text-xs text-gray-500 mb-0.5'>이 날부터</Text>
-                <Text
-                  className={`text-sm ${
-                    searchStartDate
-                      ? 'text-primary font-medium'
-                      : 'text-gray-600'
-                  }`}
-                >
-                  {searchStartDate
-                    ? formatDateForDisplay(searchStartDate)
-                    : '선택'}
-                </Text>
-              </View>
-              {searchStartDate && (
-                <TouchableOpacity
-                  onPress={(e) => {
-                    e.stopPropagation();
-                    setSearchStartDate(undefined);
-                  }}
-                  className='ml-2'
-                >
-                  <Ionicons name='close-circle' size={16} color='#5B67F5' />
-                </TouchableOpacity>
-              )}
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              className={`flex-1 flex-row items-center justify-center py-3 px-3 rounded-2xl border ${
-                searchEndDate
-                  ? 'border-primary bg-primary/10'
-                  : 'border-gray-300 bg-white'
-              }`}
-              onPress={() => openDatePicker('end')}
-              activeOpacity={0.7}
-            >
-              <MaterialCommunityIcons
-                name='calendar-end'
-                size={18}
-                color={searchEndDate ? '#5B67F5' : '#6B7280'}
-              />
-              <View className='ml-2 flex-1'>
-                <Text className='text-xs text-gray-500 mb-0.5'>이 날까지</Text>
-                <Text
-                  className={`text-sm ${
-                    searchEndDate ? 'text-primary font-medium' : 'text-gray-600'
-                  }`}
-                >
-                  {searchEndDate ? formatDateForDisplay(searchEndDate) : '선택'}
-                </Text>
-              </View>
-              {searchEndDate && (
-                <TouchableOpacity
-                  onPress={(e) => {
-                    e.stopPropagation();
-                    setSearchEndDate(undefined);
-                  }}
-                  className='ml-2'
-                >
-                  <Ionicons name='close-circle' size={16} color='#5B67F5' />
-                </TouchableOpacity>
-              )}
-            </TouchableOpacity>
-          </View>
-
-          {/* 지역 선택과 관심사 선택 */}
-          <View className='flex-row justify-between'>
-            <TouchableOpacity
-              className={`flex-1 flex-row items-center justify-center py-3 px-4 rounded-2xl border mr-2 ${
-                selectedRegionIds.length > 0
-                  ? 'border-primary bg-primary/10'
-                  : 'border-gray-300 bg-white'
-              }`}
-              onPress={() => setShowRegionModal(true)}
-              activeOpacity={0.7}
-            >
-              <Ionicons
-                name='location'
-                size={18}
-                color={selectedRegionIds.length > 0 ? '#5B67F5' : '#6B7280'}
-              />
-              <Text
-                className={`text-sm ml-2 ${
-                  selectedRegionIds.length > 0
-                    ? 'text-primary'
-                    : 'text-gray-600'
-                }`}
-              >
-                {selectedRegionIds.length > 0
-                  ? `지역 ${selectedRegionIds.length}개`
-                  : '지역 선택'}
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              className={`flex-1 flex-row items-center justify-center py-3 px-4 rounded-2xl border ${
-                selectedTagIds.length > 0
-                  ? 'border-primary bg-primary/10'
-                  : 'border-gray-300 bg-white'
-              }`}
-              onPress={() => setShowTagModal(true)}
-              activeOpacity={0.7}
-            >
-              <Ionicons
-                name='pricetag'
-                size={18}
-                color={selectedTagIds.length > 0 ? '#5B67F5' : '#6B7280'}
-              />
-              <Text
-                className={`text-sm ml-2 ${
-                  selectedTagIds.length > 0 ? 'text-primary' : 'text-gray-600'
-                }`}
-              >
-                {selectedTagIds.length > 0
-                  ? `관심사 ${selectedTagIds.length}개`
-                  : '관심사 선택'}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+        {/* 필터: 한 줄 칩 */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerClassName='px-5 pb-3 gap-2'
+          className='grow-0'
+        >
+          <FilterChip
+            icon='calendar-outline'
+            label={searchStartDate ? `${formatDateForDisplay(searchStartDate)}부터` : '시작일'}
+            active={!!searchStartDate}
+            onPress={() => openDatePicker('start')}
+            onClear={() => setSearchStartDate(undefined)}
+          />
+          <FilterChip
+            icon='calendar-outline'
+            label={searchEndDate ? `${formatDateForDisplay(searchEndDate)}까지` : '종료일'}
+            active={!!searchEndDate}
+            onPress={() => openDatePicker('end')}
+            onClear={() => setSearchEndDate(undefined)}
+          />
+          <FilterChip
+            icon='location-outline'
+            label={selectedRegionIds.length > 0 ? `지역 ${selectedRegionIds.length}` : '지역'}
+            active={selectedRegionIds.length > 0}
+            onPress={() => setShowRegionModal(true)}
+          />
+          <FilterChip
+            icon='pricetag-outline'
+            label={selectedTagIds.length > 0 ? `관심사 ${selectedTagIds.length}` : '관심사'}
+            active={selectedTagIds.length > 0}
+            onPress={() => setShowTagModal(true)}
+          />
+        </ScrollView>
 
         {/* 날짜 선택 모달 */}
         {showDatePicker && (
@@ -524,11 +334,10 @@ const TravelerExploreScreen: React.FC = () => {
               )}
 
               {/* 지역 선택 영역 */}
-              <View className='flex-row' style={{ flex: 1, minHeight: 0 }}>
+              <View className='flex-row flex-1 min-h-0'>
                 {/* 상위 지역 목록 */}
                 <ScrollView
-                  className='border-r border-gray-200'
-                  style={{ width: '33.333%' }}
+                  className='border-r border-gray-200 w-[33.333%]'
                 >
                   <View className='py-2'>
                     {parentRegions.map((parent) => {
@@ -557,7 +366,7 @@ const TravelerExploreScreen: React.FC = () => {
                 </ScrollView>
 
                 {/* 하위 지역 목록 */}
-                <ScrollView style={{ width: '66.667%' }}>
+                <ScrollView className='w-[66.667%]'>
                   <View className='py-2'>
                     {childRegions.map((region) => {
                       const isSelected = selectedRegionIds.includes(region.id);
@@ -634,10 +443,7 @@ const TravelerExploreScreen: React.FC = () => {
           </View>
         </Modal>
 
-        <View
-          className='bg-gray-50 rounded-2xl p-4'
-          style={{ marginBottom: 200 + insets.bottom }}
-        >
+        <View className='flex-1 px-5'>
           {error ? (
             <View className='flex-1 items-center justify-center py-20'>
               <Ionicons name='alert-circle-outline' size={48} color='#EF4444' />
@@ -698,7 +504,7 @@ const TravelerExploreScreen: React.FC = () => {
                   </View>
                 ) : undefined
               }
-              contentContainerStyle={{ paddingBottom: insets.bottom + 160 }}
+              contentContainerStyle={{ paddingBottom: 24 }}
             />
           )}
         </View>
@@ -706,5 +512,31 @@ const TravelerExploreScreen: React.FC = () => {
     </CustomSafeAreaView>
   );
 };
+
+const FilterChip: React.FC<{
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  label: string;
+  active: boolean;
+  onPress: () => void;
+  onClear?: () => void;
+}> = ({ icon, label, active, onPress, onClear }) => (
+  <TouchableOpacity
+    className={`flex-row items-center h-[34px] px-3 rounded-full border ${
+      active ? 'border-primary bg-[#EEF0FF]' : 'border-gray-200 bg-white'
+    }`}
+    onPress={onPress}
+    activeOpacity={0.7}
+  >
+    <Ionicons name={icon} size={15} color={active ? '#5B67F5' : '#6B7280'} />
+    <Text className={`text-[13px] ml-1 ${active ? 'text-primary font-medium' : 'text-gray-700'}`}>
+      {label}
+    </Text>
+    {active && onClear && (
+      <TouchableOpacity onPress={onClear} hitSlop={8} className='ml-1'>
+        <Ionicons name='close-circle' size={15} color='#5B67F5' />
+      </TouchableOpacity>
+    )}
+  </TouchableOpacity>
+);
 
 export default TravelerExploreScreen;

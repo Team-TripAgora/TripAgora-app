@@ -1,4 +1,6 @@
+import AppToast from '@/components/common/AppToast';
 import { Ionicons } from '@expo/vector-icons';
+import TabHeader from '@/components/common/TabHeader';
 import { isAxiosError } from 'axios';
 import { Image } from 'expo-image';
 import { RelativePathString, router } from 'expo-router';
@@ -14,7 +16,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 
 import CustomImagePicker from '@/components/ui/ImagePicker';
@@ -24,7 +25,6 @@ import { UserRole } from '@/types/users';
 
 const MyPageScreen: React.FC = () => {
   const { user, setUser, switchUserRole, signOut } = useAuth();
-  const insets = useSafeAreaInsets();
   const [imageLoadError, setImageLoadError] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isEditingNickname, setIsEditingNickname] = useState(false);
@@ -48,7 +48,11 @@ const MyPageScreen: React.FC = () => {
   const handleSwitchUserRole = async () => {
     const currentRole = user?.role;
     const targetRole: UserRole = currentRole === 'GUIDE' ? 'TRAVELER' : 'GUIDE';
-    await switchUserRole(targetRole);
+    try {
+      await switchUserRole(targetRole);
+    } catch {
+      showToast('error', '역할을 바꾸지 못했어요', '잠시 후 다시 시도해 주세요.');
+    }
   };
 
   const handleSignOut = async () => {
@@ -68,13 +72,12 @@ const MyPageScreen: React.FC = () => {
 
   const handleConfirmDelete = async () => {
     if (!user?.nickname) {
-      showToast('error', '오류', '닉네임 정보를 불러올 수 없습니다.');
+      showToast('error', '오류', '닉네임 정보를 불러오지 못했어요');
       return;
     }
 
     if (deleteConfirmNickname.trim() !== user.nickname.trim()) {
-      showToast('error', '닉네임 불일치', '닉네임이 정확하지 않습니다.');
-      return;
+      return; // 버튼이 막혀 있고, 입력칸 아래에 빨간 글씨로 안내한다
     }
 
     setIsDeletingAccount(true);
@@ -83,17 +86,21 @@ const MyPageScreen: React.FC = () => {
       if (result) {
         showToast(
           'success',
-          '회원 탈퇴가 완료되었습니다.',
-          '이용해주셔서 감사합니다.'
+          '회원탈퇴가 끝났어요',
+          '그동안 이용해 주셔서 감사해요.'
         );
         setShowDeleteModal(false);
         router.replace('/login');
       } else {
-        showToast('error', '회원 탈퇴 실패', '다시 시도해주세요.');
+        showToast('error', '회원탈퇴를 하지 못했어요', '잠시 후 다시 시도해 주세요.');
       }
     } catch (error) {
       console.error('회원 탈퇴 중 오류 발생:', error);
-      showToast('error', '회원 탈퇴 실패', '다시 시도해주세요.');
+      showToast(
+        'error',
+        '회원탈퇴를 하지 못했어요',
+        '잠시 후 다시 시도해 주세요.'
+      );
     } finally {
       setIsDeletingAccount(false);
     }
@@ -112,16 +119,16 @@ const MyPageScreen: React.FC = () => {
         setUser((prev: any) =>
           prev ? { ...prev, profileImageUrl: newProfileImageUrl } : null
         );
-        showToast('success', '프로필 사진이 변경되었습니다.');
+        showToast('success', '프로필 사진을 바꿨어요');
       }
     } catch (error) {
       const errorMessage = isAxiosError(error)
-        ? error.response?.data?.message || '프로필 사진 업로드에 실패했습니다.'
-        : '프로필 사진 업로드에 실패했습니다.';
+        ? error.response?.data?.message || '잠시 후 다시 시도해 주세요.'
+        : '잠시 후 다시 시도해 주세요.';
 
       console.error('프로필 이미지 업로드 실패:', error);
 
-      showToast('error', '프로필 사진 업로드 실패', errorMessage);
+      showToast('error', '프로필 사진을 바꾸지 못했어요', errorMessage);
     } finally {
       setIsUploadingImage(false);
     }
@@ -151,15 +158,15 @@ const MyPageScreen: React.FC = () => {
       );
 
       setIsEditingNickname(false);
-      showToast('success', '닉네임이 변경되었습니다.');
+      showToast('success', '닉네임을 바꿨어요');
     } catch (error) {
       const errorMessage = isAxiosError(error)
-        ? error.response?.data?.message || '닉네임 변경에 실패했습니다.'
-        : '닉네임 변경에 실패했습니다.';
+        ? error.response?.data?.message || '잠시 후 다시 시도해 주세요.'
+        : '잠시 후 다시 시도해 주세요.';
 
       console.error('닉네임 변경 실패:', error);
 
-      showToast('error', '닉네임 변경 실패', errorMessage);
+      showToast('error', '닉네임을 바꾸지 못했어요', errorMessage);
     } finally {
       setIsUpdatingNickname(false);
     }
@@ -193,16 +200,17 @@ const MyPageScreen: React.FC = () => {
   };
 
   return (
-    <View className='flex-1 bg-gray-50' style={{ paddingTop: insets.top }}>
+    <View className='flex-1 bg-gray-50'>
+      <TabHeader title='마이 페이지' />
       {/* 프로필 섹션 */}
-      <View className='bg-white mx-5 mt-5 rounded-2xl p-6 shadow-sm'>
+      <View className='bg-white mx-5 mt-1 rounded-2xl p-5 border border-gray-100'>
         <View className='items-center'>
           <CustomImagePicker
             onImageSelected={handleSetProfileImage}
             aspect={[1, 1]}
             disabled={isUploadingImage}
           >
-            <View className='w-24 h-24 rounded-full bg-gray-100 justify-center items-center shadow-sm relative'>
+            <View className='w-[72px] h-[72px] rounded-full bg-gray-100 justify-center items-center relative'>
               {isUploadingImage ? (
                 <View className='absolute inset-0 justify-center items-center bg-black/30 rounded-full'>
                   <ActivityIndicator size='small' color='#fff' />
@@ -211,7 +219,7 @@ const MyPageScreen: React.FC = () => {
               {profileImageUrl && !imageLoadError ? (
                 <Image
                   source={{ uri: profileImageUrl }}
-                  style={{ width: 96, height: 96, borderRadius: 48 }}
+                  style={{ width: 72, height: 72, borderRadius: 36 }}
                   onError={() => {
                     setImageLoadError(true);
                   }}
@@ -219,7 +227,7 @@ const MyPageScreen: React.FC = () => {
               ) : (
                 <Ionicons
                   name='person-circle-outline'
-                  size={96}
+                  size={72}
                   color='#9CA3AF'
                 />
               )}
@@ -227,13 +235,13 @@ const MyPageScreen: React.FC = () => {
           </CustomImagePicker>
 
           {/* 닉네임 영역 */}
-          <View className='mt-4 items-center'>
+          <View className='mt-3 items-center'>
             {isEditingNickname ? (
               <View className='flex-row items-center'>
                 <TextInput
                   value={editingNickname}
                   onChangeText={setEditingNickname}
-                  className='text-2xl font-bold text-gray-900 text-center border-b border-gray-300 px-2 py-1 min-w-[120px]'
+                  className='text-[20px] font-bold text-gray-900 text-center border-b border-gray-300 px-2 py-1 min-w-[120px]'
                   maxLength={20}
                   autoFocus
                   selectTextOnFocus
@@ -266,7 +274,7 @@ const MyPageScreen: React.FC = () => {
             ) : (
               <TouchableOpacity onPress={handleNicknamePress}>
                 <View className='flex-row items-center'>
-                  <Text className='text-2xl font-bold text-gray-900'>
+                  <Text className='text-[20px] font-bold text-gray-900'>
                     {user?.nickname || '닉네임 없음'}
                   </Text>
                   {user?.nickname && (
@@ -282,24 +290,19 @@ const MyPageScreen: React.FC = () => {
             )}
           </View>
 
-          <View className='flex-row items-center mt-2 mb-4'>
-            <Text className='text-gray-600 ml-1 text-base'>
+          <View className='flex-row items-center mt-1 mb-4'>
+            <Text className='text-gray-500 text-[14px]'>
               {user?.role === 'GUIDE' ? '가이드' : '여행자'}
             </Text>
           </View>
         </View>
 
         <TouchableOpacity
-          className='rounded-xl py-3 px-4 flex-row items-center justify-center'
-          style={{
-            backgroundColor: '#E6E9FF',
-            borderWidth: 1,
-            borderColor: '#C5CCFF',
-          }}
+          className='rounded-xl h-[44px] px-4 flex-row items-center justify-center bg-[#EEF0FF]'
           onPress={handleSwitchUserRole}
         >
-          <Ionicons name='swap-horizontal' size={20} color='#5B67F5' />
-          <Text className='font-semibold ml-2' style={{ color: '#5B67F5' }}>
+          <Ionicons name='swap-horizontal' size={18} color='#5B67F5' />
+          <Text className='text-[14px] font-semibold ml-2 text-primary'>
             {getRoleDisplayText()}
           </Text>
         </TouchableOpacity>
@@ -307,63 +310,48 @@ const MyPageScreen: React.FC = () => {
 
       {/* 메뉴 섹션 */}
       <ScrollView
-        className='flex-1 mt-5'
-        contentContainerStyle={{ paddingBottom: insets.bottom }}
+        className='flex-1 mt-3'
+        contentContainerStyle={{ paddingBottom: 24 }}
       >
         <View className='mx-5'>
-          <View className='bg-white rounded-2xl shadow-sm overflow-hidden'>
+          <View className='bg-white rounded-2xl border border-gray-100 overflow-hidden'>
             <TouchableOpacity
-              className='flex-row items-center py-4 px-6 border-b border-gray-100'
+              className='flex-row items-center py-[14px] px-5 border-b border-gray-100'
               onPress={handleEditTags}
             >
-              <View
-                className='w-10 h-10 rounded-full items-center justify-center mr-4'
-                style={{ backgroundColor: '#F3ECFF' }}
-              >
-                <Ionicons name='heart' size={20} color='#7C3AED' />
-              </View>
-              <Text className='text-lg font-medium text-gray-900 flex-1'>
+              <Ionicons name='heart-outline' size={20} color='#4B5563' style={{ marginRight: 12 }} />
+              <Text className='text-[15px] text-gray-900 flex-1'>
                 나의 관심사 설정
               </Text>
-              <Ionicons name='chevron-forward' size={20} color='#9CA3AF' />
+              <Ionicons name='chevron-forward' size={18} color='#D1D5DB' />
             </TouchableOpacity>
 
-            <TouchableOpacity className='flex-row items-center py-4 px-6 border-b border-gray-100'>
-              <View className='w-10 h-10 rounded-full bg-green-50 items-center justify-center mr-4'>
-                <Ionicons name='chatbubble-outline' size={20} color='#10B981' />
-              </View>
-              <Text className='text-lg font-medium text-gray-900 flex-1'>
+            <TouchableOpacity className='flex-row items-center py-[14px] px-5 border-b border-gray-100'>
+              <Ionicons name='chatbubble-outline' size={20} color='#4B5563' style={{ marginRight: 12 }} />
+              <Text className='text-[15px] text-gray-900 flex-1'>
                 문의하기
               </Text>
-              <Ionicons name='chevron-forward' size={20} color='#9CA3AF' />
+              <Ionicons name='chevron-forward' size={18} color='#D1D5DB' />
             </TouchableOpacity>
 
             <TouchableOpacity
-              className='flex-row items-center py-4 px-6 border-b border-gray-100'
+              className='flex-row items-center py-[14px] px-5'
               onPress={handleSignOut}
             >
-              <View className='w-10 h-10 rounded-full bg-orange-50 items-center justify-center mr-4'>
-                <Ionicons name='log-out-outline' size={20} color='#F59E0B' />
-              </View>
-              <Text className='text-lg font-medium text-gray-900 flex-1'>
+              <Ionicons name='log-out-outline' size={20} color='#4B5563' style={{ marginRight: 12 }} />
+              <Text className='text-[15px] text-gray-900 flex-1'>
                 로그아웃
               </Text>
-              <Ionicons name='chevron-forward' size={20} color='#9CA3AF' />
+              <Ionicons name='chevron-forward' size={18} color='#D1D5DB' />
             </TouchableOpacity>
 
-            <TouchableOpacity
-              className='flex-row items-center py-4 px-6'
-              onPress={handleDeleteAccount}
-            >
-              <View className='w-10 h-10 rounded-full bg-red-50 items-center justify-center mr-4'>
-                <Ionicons name='trash-outline' size={20} color='#EF4444' />
-              </View>
-              <Text className='text-lg font-medium text-gray-900 flex-1'>
-                회원탈퇴
-              </Text>
-              <Ionicons name='chevron-forward' size={20} color='#9CA3AF' />
-            </TouchableOpacity>
           </View>
+          <TouchableOpacity
+            className='self-center mt-6 px-3 py-2'
+            onPress={handleDeleteAccount}
+          >
+            <Text className='text-[13px] text-gray-400 underline'>회원탈퇴</Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
 
@@ -377,7 +365,7 @@ const MyPageScreen: React.FC = () => {
         <View className='flex-1 bg-black/50'>
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            style={{ flex: 1 }}
+            className='flex-1'
             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
           >
             <View className='flex-1 justify-center items-center px-5'>
@@ -432,6 +420,11 @@ const MyPageScreen: React.FC = () => {
                       autoCorrect={false}
                       editable={!isDeletingAccount}
                     />
+                    {!!deleteConfirmNickname.trim() && !isDeleteButtonEnabled && (
+                      <Text className='text-[12px] text-red-500 mt-[6px]'>
+                        닉네임이 일치하지 않아요
+                      </Text>
+                    )}
                   </View>
 
                   {/* 버튼 */}
@@ -472,6 +465,7 @@ const MyPageScreen: React.FC = () => {
             </View>
           </KeyboardAvoidingView>
         </View>
+        <AppToast />
       </Modal>
     </View>
   );

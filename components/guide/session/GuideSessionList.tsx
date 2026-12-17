@@ -79,34 +79,34 @@ const SessionListElement = (session: SessionInfo) => {
     <>
       <Image
         source={{ uri: session.firstImageUrl }}
-        style={{ width: 80, height: 80, borderRadius: 12, marginRight: 16 }}
+        style={{ width: 64, height: 64, borderRadius: 10, marginRight: 12, backgroundColor: '#F3F4F6' }}
         contentFit='cover'
       />
       <View className='flex-1'>
-        <Text className='text-lg font-semibold text-gray-900 mb-1'>
+        <Text className='text-[15px] font-semibold text-gray-900 mb-1' numberOfLines={2}>
           {title}
         </Text>
-        <Text className='text-gray-600 mb-2'>
+        <Text className='text-[13px] text-gray-500 mb-1'>
           {session.startDate} ~ {session.endDate}
         </Text>
         <View className='flex-row items-start'>
           <MaterialIcons
             name='person-outline'
-            size={16}
-            color='#6B7280'
+            size={14}
+            color='#9CA3AF'
             style={{ marginTop: 2 }}
           />
-          <Text className='text-gray-600 ml-1 mr-4'>
+          <Text className='text-[13px] text-gray-500 ml-1 mr-4'>
             {session.currentParticipants}/{session.maxParticipants}명
           </Text>
           <Ionicons
             name='location-outline'
-            size={16}
-            color='#6B7280'
+            size={14}
+            color='#9CA3AF'
             style={{ marginTop: 2 }}
           />
           <Text
-            className='text-gray-600 ml-1 flex-1'
+            className='text-[13px] text-gray-500 ml-1 flex-1'
             numberOfLines={2}
             ellipsizeMode='tail'
           >
@@ -115,11 +115,11 @@ const SessionListElement = (session: SessionInfo) => {
         </View>
       </View>
       <View
-        className='px-3 py-1 rounded-full'
+        className='px-2 py-0.5 rounded-full'
         style={{ backgroundColor: badgeStyle.backgroundColor }}
       >
         <Text
-          className='text-sm font-medium'
+          className='text-[12px] font-medium'
           style={{ color: badgeStyle.textColor }}
         >
           {badgeStyle.label}
@@ -142,13 +142,13 @@ const SessionList: React.FC<SessionListProps> = ({
   return (
     <ProductList<SessionInfo>
       data={sessions}
-      keyExtractor={(item) => item.sessionId.toString()}
+      keyExtractor={(item) => item.tripId.toString()}
       getHref={(item) => {
         if (userRole === 'GUIDE' && item.status === 'RECRUITMENT_CLOSED') {
-          return `/guide/session/${item.sessionId.toString()}/session-room`;
+          return `/guide/session/${item.tripId.toString()}/session-room`;
         }
 
-        return `/guide/session/${item.sessionId.toString()}`;
+        return `/guide/session/${item.tripId.toString()}`;
       }}
       renderItemContent={SessionListElement}
       {...rest}

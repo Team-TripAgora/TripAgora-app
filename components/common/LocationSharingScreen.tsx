@@ -3,7 +3,7 @@ import { useLocationPermission } from "@/hooks/useLocationPermission";
 import { useStomp } from "@/hooks/useStomp";
 import { fetchPreviousLocations } from "@/services/location-sharing";
 import { UserLocation } from "@/types/location-sharing";
-import { Coord } from "@mj-studio/react-native-naver-map";
+import { Coord } from "@/components/map/types";
 import { useFocusEffect } from "@react-navigation/native";
 import { Message } from "@stomp/stompjs";
 import * as Location from 'expo-location';
@@ -153,7 +153,6 @@ const LocationSharingScreen: React.FC<LocationSharingScreenProps> = ({ roomId })
         latitude: myLocation.latitude,
         longitude: myLocation.longitude,
         zoom: 16,
-        duration: 1000,
       });
       hasInitiallyMovedCamera.current = true;
     }

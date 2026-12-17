@@ -1,11 +1,11 @@
-import { fetchKakaoPlaceSearch } from '@/services/search';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AutoCompleteElement } from '../search-bar/AutoComplete';
 import SearchWithAutoComplete from '../search-bar/SearchWithAutoComplete';
 import { MapOverlayOptions } from './InteractiveMapView';
+import { Place } from './types';
 
 // --- Component Props ---
 
@@ -15,37 +15,13 @@ interface MapOverlayOptionProps {
   searchQuery: string;
   onSearchChange: (text: string) => void;
   onSearch: (query: string) => void;
+  searchPlaces: (query: string) => Promise<Place[]>;
 }
-
-const fetchPlaceSuggestions = async (
-  query: string
-): Promise<AutoCompleteElement[]> => {
-  try {
-    const response = await fetchKakaoPlaceSearch(query);
-
-    if (response && response.documents && response.documents.length > 0) {
-      const places = response.documents.map(
-        (doc: any) =>
-          ({
-            title: doc.place_name,
-            description: doc.address_name,
-          } as AutoCompleteElement)
-      );
-
-      return places;
-    }
-
-    return [];
-  } catch (error) {
-    console.error('장소 검색 중 에러 발생', error);
-    return [];
-  }
-};
 
 // --- Sub-components ---
 
 const CurrentLocationButton = ({ onPress }: { onPress: () => void }) => (
-  <TouchableOpacity style={styles.locationButton} onPress={onPress}>
+  <TouchableOpacity className='bg-white w-[50px] h-[50px] rounded-[25px] justify-center items-center' style={{ elevation: 5, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 4 }} onPress={onPress}>
     <Ionicons name="locate" size={24} color="#333" />
   </TouchableOpacity>
 );
@@ -61,12 +37,28 @@ export const MapOverlay = ({
   searchQuery,
   onSearchChange,
   onSearch,
+  searchPlaces,
 }: MapOverlayOptionProps) => {
+  const fetchPlaceSuggestions = async (
+    query: string
+  ): Promise<AutoCompleteElement[]> => {
+    try {
+      const places = await searchPlaces(query);
+      return places.map((place) => ({
+        title: place.name,
+        description: place.address,
+      }));
+    } catch (error) {
+      console.error('장소 검색 중 에러 발생', error);
+      return [];
+    }
+  };
+
   return (
-    <View style={styles.container} pointerEvents="box-none">
-      <SafeAreaView style={styles.safeArea} pointerEvents="box-none">
+    <View className='absolute inset-0' pointerEvents="box-none">
+      <SafeAreaView style={{ flex: 1, justifyContent: 'space-between' }} pointerEvents="box-none">
         {/* Top-aligned elements */}
-        <View style={styles.topContainer}>
+        <View>
           {options?.searchBar && (
             <SearchWithAutoComplete
               query={searchQuery}
@@ -79,7 +71,7 @@ export const MapOverlay = ({
         </View>
 
         {/* Bottom-aligned elements */}
-        <View style={styles.bottomContainer}>
+        <View className='p-[16px] items-end'>
           {options?.currentLocationButton && onCenterToCurrentLocation && (
             <CurrentLocationButton onPress={onCenterToCurrentLocation} />
           )}
@@ -90,34 +82,3 @@ export const MapOverlay = ({
 };
 
 // --- Styles ---
-
-const styles = StyleSheet.create({
-  container: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  safeArea: {
-    flex: 1,
-    justifyContent: 'space-between',
-  },
-  topContainer: {
-    // Container for search bar, filters, etc.
-  },
-  bottomContainer: {
-    padding: 16,
-    alignItems: 'flex-end', // Align items to the right
-  },
-  locationButton: {
-    backgroundColor: 'white',
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    justifyContent: 'center',
-    alignItems: 'center',
-    // Shadow for depth
-    elevation: 5,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-  },
-});

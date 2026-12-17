@@ -1,8 +1,8 @@
 import { wishlistApi } from "@/api/wishlist";
 
-export const getWishlist = async () => {
+export const getWishlist = async (page: number = 0) => {
   try {
-    const response = await wishlistApi.getWishlist();
+    const response = await wishlistApi.getWishlist(page);
 
     if (response && response.code === 200) {
       return response.data;
@@ -18,7 +18,7 @@ export const addWishlist = async (id: number) => {
   try {
     const response = await wishlistApi.addWishlist(id);
 
-    if (response && response.code === 200) {
+    if (response && response.code === 201) {
       return true;
     }
 

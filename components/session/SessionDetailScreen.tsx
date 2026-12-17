@@ -12,6 +12,7 @@ import {
 } from '@/services/sessions';
 import { addWishlist, deleteWishlist } from '@/services/wishlist';
 import { ReviewData, ReviewGetByTemplateData } from '@/types/reviews';
+import { openReportMail } from '@/utils/report';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import {
@@ -28,7 +29,7 @@ import {
   Modal,
   RefreshControl,
   ScrollView,
-  StyleSheet,
+  Share,
   Text,
   TouchableOpacity,
   View,
@@ -52,7 +53,6 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
 }) => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const bottomActionPadding = Math.min(Math.max(insets.bottom, 16), 24);
   const segments = useSegments();
   const { id, fromProfile } = useLocalSearchParams<{
     id: string;
@@ -226,7 +226,6 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
   const [isImageViewerVisible, setIsImageViewerVisible] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [scrollViewRef, setScrollViewRef] = useState<ScrollView | null>(null);
 
   // 섹션 네비게이션 관련 상태
   const sectionRefs = {
@@ -329,15 +328,15 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
               refetch(); // 세션 정보 새로고침
               Toast.show({
                 type: 'success',
-                text1: '참여 신청 완료',
-                text2: '여행에 성공적으로 참여 신청되었습니다.',
+                text1: '참여 신청했어요',
+                text2: '여행 목록에서 확인할 수 있어요.',
               });
             }
           } catch (error) {
             console.error('참여 신청 에러:', error);
             Toast.show({
               type: 'error',
-              text1: '참여 신청 실패',
+              text1: '참여 신청하지 못했어요',
               text2: '다른 날짜에 참여 중인 여행이 있는지 확인해 주세요.',
             });
           } finally {
@@ -349,6 +348,19 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
   }, [id, refetch, isInWishlist, setIsInWishlist]);
 
   // 여행자용 위시리스트 토글 처리
+  // 폰 기본 공유 창으로 제목과 링크를 보낸다.
+  // 메신저는 https 주소만 링크로 만들어 주므로, 웹 중간 페이지(site/trip.html)가 받아서 앱으로 넘긴다.
+  const handleShare = useCallback(async () => {
+    const link = `https://tripagora.kr/trip.html?id=${id}`;
+    try {
+      await Share.share({
+        message: `${title?.trim() || 'TripAgora 여행'}\n${link}`,
+      });
+    } catch (error) {
+      console.error('공유 실패:', error);
+    }
+  }, [id, title]);
+
   const handleToggleWishlist = useCallback(async () => {
     if (!id || isWishlistSubmitting) return;
 
@@ -378,8 +390,8 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
       console.error('위시리스트 업데이트 에러:', error);
       Toast.show({
         type: 'error',
-        text1: '위시리스트 업데이트 실패',
-        text2: '잠시 후 다시 시도해주세요.',
+        text1: '찜 목록을 바꾸지 못했어요',
+        text2: '잠시 후 다시 시도해 주세요.',
       });
     } finally {
       setIsWishlistSubmitting(false);
@@ -408,16 +420,15 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
               refetch(); // 세션 정보 새로고침
               Toast.show({
                 type: 'success',
-                text1: '참여 취소 완료',
-                text2: '여행 참여 신청이 취소되었습니다.',
+                text1: '참여 신청을 취소했어요',
               });
             }
           } catch (error) {
             console.error('참여 취소 에러:', error);
             Toast.show({
               type: 'error',
-              text1: '참여 취소 실패',
-              text2: '잠시 후 다시 시도해주세요.',
+              text1: '참여 신청을 취소하지 못했어요',
+              text2: '잠시 후 다시 시도해 주세요.',
             });
           } finally {
             setIsSubmitting(false);
@@ -444,21 +455,21 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
             if (success) {
               Toast.show({
                 type: 'success',
-                text1: '모집이 마감되었습니다.',
+                text1: '모집을 마감했어요',
               });
               refetch();
             } else {
               Toast.show({
                 type: 'error',
-                text1: '모집 마감에 실패했습니다.',
+                text1: '모집을 마감하지 못했어요',
               });
             }
           } catch (error) {
             console.error('세션 모집 마감 에러:', error);
             Toast.show({
               type: 'error',
-              text1: '모집 마감 중 오류가 발생했습니다.',
-              text2: '잠시 후 다시 시도해주세요.',
+              text1: '모집을 마감하지 못했어요',
+              text2: '잠시 후 다시 시도해 주세요.',
             });
           }
         },
@@ -487,7 +498,7 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
               if (success) {
                 Toast.show({
                   type: 'success',
-                  text1: '여행이 삭제되었습니다.',
+                  text1: '여행을 지웠어요',
                 });
                 // 공통 네비게이션 핸들러 사용
                 const handled = handleNavigateBack();
@@ -497,15 +508,15 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
               } else {
                 Toast.show({
                   type: 'error',
-                  text1: '여행 삭제에 실패했습니다.',
+                  text1: '여행을 지우지 못했어요',
                 });
               }
             } catch (error) {
               console.error('여행 삭제 에러:', error);
               Toast.show({
                 type: 'error',
-                text1: '여행 삭제 중 오류가 발생했습니다.',
-                text2: '잠시 후 다시 시도해주세요.',
+                text1: '여행을 지우지 못했어요',
+                text2: '잠시 후 다시 시도해 주세요.',
               });
             }
           },
@@ -540,14 +551,15 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
     [] // sectionRefs는 ref 객체이므로 안정적이어서 의존성 배열에 포함할 필요 없음
   );
 
-  // 맨 위로 스크롤
+  // 맨 위로: 한 화면 넘게 내려갔을 때만 버튼을 보인다
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const handleMainScroll = useCallback((event: any) => {
+    const next =
+      event.nativeEvent.contentOffset.y > Dimensions.get('window').height;
+    setShowScrollTop((prev) => (prev === next ? prev : next));
+  }, []);
   const scrollToTop = useCallback(() => {
-    if (mainScrollViewRef.current) {
-      mainScrollViewRef.current.scrollTo({
-        y: 0,
-        animated: true,
-      });
-    }
+    mainScrollViewRef.current?.scrollTo({ y: 0, animated: true });
   }, []);
 
   // 이미지 관련 함수들
@@ -574,21 +586,6 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
     setSelectedImageIndex(index);
   };
 
-  const goToNextImage = () => {
-    if (imageUrls.length <= 1) return;
-    const nextIndex = (currentImageIndex + 1) % imageUrls.length;
-    scrollViewRef?.scrollTo({ x: nextIndex * SCREEN_WIDTH, animated: true });
-    setCurrentImageIndex(nextIndex);
-  };
-
-  const goToPreviousImage = () => {
-    if (imageUrls.length <= 1) return;
-    const prevIndex =
-      currentImageIndex === 0 ? imageUrls.length - 1 : currentImageIndex - 1;
-    scrollViewRef?.scrollTo({ x: prevIndex * SCREEN_WIDTH, animated: true });
-    setCurrentImageIndex(prevIndex);
-  };
-
   // 이미지 관련 useEffect
   useEffect(() => {
     if (imageUrls.length > 0) {
@@ -602,10 +599,12 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
   }
 
   return (
-    <View style={styles.container}>
+    <View className='flex-1 bg-white'>
       <ScrollView
         ref={mainScrollViewRef}
-        contentContainerStyle={styles.scrollViewContent}
+        onScroll={handleMainScroll}
+        scrollEventThrottle={100}
+        contentContainerClassName='pb-[100px]'
         refreshControl={
           userType === 'guide' ? (
             <RefreshControl refreshing={isLoading} onRefresh={refetch} />
@@ -613,16 +612,15 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
         }
       >
         {/* 커버 이미지 */}
-        <View style={styles.coverContainer}>
+        <View className='w-[100%] h-[280px] bg-secondary'>
           {imageUrls.length > 0 ? (
             <>
               <ScrollView
-                ref={setScrollViewRef}
                 horizontal
                 pagingEnabled
                 showsHorizontalScrollIndicator={false}
                 onMomentumScrollEnd={handleMomentumScrollEnd}
-                style={styles.imageScrollView}
+                className='w-[100%] h-[100%]'
                 decelerationRate='fast'
                 bounces={false}
               >
@@ -630,46 +628,26 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
                   <Image
                     key={index}
                     source={{ uri: imageUrl }}
-                    style={styles.coverImage}
+                    style={{ width: SCREEN_WIDTH, height: '100%' }}
                   />
                 ))}
               </ScrollView>
 
-              {/* 좌우 네비게이션 버튼 */}
-              {imageUrls.length > 1 && (
-                <>
-                  <TouchableOpacity
-                    style={styles.navButton}
-                    onPress={goToPreviousImage}
-                  >
-                    <Ionicons name='chevron-back' size={24} color='#fff' />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[styles.navButton, styles.navButtonRight]}
-                    onPress={goToNextImage}
-                  >
-                    <Ionicons name='chevron-forward' size={24} color='#fff' />
-                  </TouchableOpacity>
-                </>
-              )}
             </>
           ) : (
-            <View style={styles.placeholderContainer}>
-              <Ionicons name='image-outline' size={48} color='#9CA3AF' />
-              <Text style={styles.placeholderText}>대표 이미지 없음</Text>
+            <View className='w-[100%] h-[100%] bg-[#F3F4F6] items-center justify-center'>
+              <Ionicons name='image-outline' size={32} color='#9CA3AF' />
+              <Text className='mt-[6px] text-[13px] text-[#9CA3AF]'>대표 이미지 없음</Text>
             </View>
           )}
 
           {/* 페이지 인디케이터 */}
           {imageUrls.length > 1 && (
-            <View style={styles.paginationContainer}>
+            <View className='absolute bottom-[16px] left-0 right-0 flex-row justify-center items-center'>
               {imageUrls.map((_, index) => (
                 <View
                   key={index}
-                  style={[
-                    styles.paginationDot,
-                    currentImageIndex === index && styles.paginationDotActive,
-                  ]}
+                  className={currentImageIndex === index ? 'w-[8px] h-[8px] rounded-[4px] bg-white mx-[4px]' : 'w-[8px] h-[8px] rounded-[4px] bg-[rgba(255,255,255,0.5)] mx-[4px]'}
                 />
               ))}
             </View>
@@ -677,9 +655,12 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
         </View>
 
         {/* 상단 바 */}
-        <View style={[styles.topBar, { paddingTop: insets.top + 10 }]}>
+        <View
+          className='absolute left-0 right-0 flex-row justify-between items-center px-[20px] z-[10]'
+          style={{ paddingTop: insets.top + 10 }}
+        >
           <TouchableOpacity
-            style={styles.iconButton}
+            className='w-[40px] h-[40px] rounded-[20px] bg-[rgba(255,255,255,0.9)] items-center justify-center'
             onPress={() => {
               const handled = handleNavigateBack();
               if (!handled) {
@@ -693,13 +674,17 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
 
           {/* 가이드용 우측 아이콘들 */}
           {userType === 'guide' && (
-            <View style={styles.rightIcons}>
-              <TouchableOpacity style={styles.iconCircle}>
+            <View className='flex-row items-center gap-[8px]'>
+              <TouchableOpacity
+                className='w-[36px] h-[36px] rounded-[18px] bg-[rgba(255,255,255,0.9)] items-center justify-center'
+                onPress={handleShare}
+                accessibilityLabel='공유하기'
+              >
                 <Ionicons name='share-outline' size={20} color='#000' />
               </TouchableOpacity>
               {status === 'RECRUITING' && (
                 <TouchableOpacity
-                  style={styles.iconCircle}
+                  className='w-[36px] h-[36px] rounded-[18px] bg-[rgba(255,255,255,0.9)] items-center justify-center'
                   onPress={() => {
                     router.push({
                       pathname: '/guide/session/[id]/edit-recruitment',
@@ -712,11 +697,44 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
               )}
             </View>
           )}
+
+          {/* 여행자용 공유·찜·신고: 참여·모집 상태와 상관없이 늘 보이게 위에 둔다 */}
+          {userType !== 'guide' && (
+            <View className='flex-row items-center gap-[8px]'>
+              <TouchableOpacity
+                className='w-[36px] h-[36px] rounded-[18px] bg-[rgba(255,255,255,0.9)] items-center justify-center'
+                onPress={handleShare}
+                accessibilityLabel='공유하기'
+              >
+                <Ionicons name='share-outline' size={20} color='#000' />
+              </TouchableOpacity>
+              {!isMySession && (
+                <TouchableOpacity
+                  className='w-[36px] h-[36px] rounded-[18px] bg-[rgba(255,255,255,0.9)] items-center justify-center'
+                  onPress={handleToggleWishlist}
+                  disabled={isWishlistSubmitting}
+                  accessibilityLabel={isInWishlist ? '찜 해제' : '찜하기'}
+                >
+                  <Ionicons
+                    name={isInWishlist ? 'heart' : 'heart-outline'}
+                    size={20}
+                    color={isInWishlist ? '#5B67F5' : '#000'}
+                  />
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity
+                className='w-[36px] h-[36px] rounded-[18px] bg-[rgba(255,255,255,0.9)] items-center justify-center'
+                onPress={() => openReportMail(`[신고] 여행 #${id}`)}
+              >
+                <Ionicons name='flag-outline' size={20} color='#000' />
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
 
         {/* 기본 정보 섹션 */}
-        <View style={styles.section}>
-          <Text style={styles.title}>{title?.trim() || '제목 없음'}</Text>
+        <View className='px-[20px] py-[20px]'>
+          <Text className='text-[22px] font-bold text-black mb-[16px]'>{title?.trim() || '제목 없음'}</Text>
 
           {/* 가이드 정보 */}
           {(() => {
@@ -728,7 +746,7 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
 
             return (
               <Container
-                style={styles.guideContainer}
+                style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' }}
                 {...(!isMySessionAsTraveler && {
                   onPress: () => {
                     if (guide && id && guideProfileId) {
@@ -752,17 +770,17 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
                 {guide ? (
                   <Image
                     source={{ uri: guide.profileImageUrl }}
-                    style={styles.guideAvatar}
+                    style={{ width: 40, height: 40, borderRadius: 20, marginRight: 10 }}
                     contentFit='cover'
                   />
                 ) : (
-                  <View style={styles.guideAvatarPlaceholder}>
+                  <View className='w-[40px] h-[40px] rounded-[20px] mr-[10px] bg-[#F3F4F6] items-center justify-center'>
                     <Ionicons name='person-outline' size={20} color='#9CA3AF' />
                   </View>
                 )}
-                <View style={styles.guideInfo}>
-                  <Text style={styles.guideLabel}>가이드</Text>
-                  <Text style={styles.guideName}>
+                <View className='flex-1 justify-center'>
+                  <Text className='text-[12px] text-[#6B7280] mb-[2px]'>가이드</Text>
+                  <Text className='text-[14px] font-semibold text-black'>
                     {guide
                       ? isMySessionAsTraveler
                         ? `${guide.nickname} (나)`
@@ -783,24 +801,26 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
           })()}
 
           {/* 상태 배지 */}
-          <View style={styles.statusContainer}>
+          <View className='mb-[16px]'>
             <View
-              style={[
-                styles.statusBadge,
-                status === 'RECRUITING' && styles.statusRecruiting,
-                status === 'RECRUITMENT_CLOSED' && styles.statusClosed,
-                status === 'IN_PROGRESS' && styles.statusInProgress,
-                status === 'COMPLETED' && styles.statusCompleted,
-              ]}
+              className={`self-start px-[12px] py-[6px] rounded-[16px] ${
+                {
+                  RECRUITING: 'bg-[#E6E9FF]',
+                  RECRUITMENT_CLOSED: 'bg-[#FED7AA]',
+                  IN_PROGRESS: 'bg-[#10B981]',
+                  COMPLETED: 'bg-[#BBF7D0]',
+                }[status] ?? ''
+              }`}
             >
               <Text
-                style={[
-                  styles.statusText,
-                  status === 'RECRUITING' && { color: '#5B67F5' },
-                  status === 'RECRUITMENT_CLOSED' && { color: '#C2410C' },
-                  status === 'IN_PROGRESS' && { color: '#FFFFFF' },
-                  status === 'COMPLETED' && { color: '#15803D' },
-                ]}
+                className={`text-[14px] font-semibold ${
+                  {
+                    RECRUITING: 'text-primary',
+                    RECRUITMENT_CLOSED: 'text-[#C2410C]',
+                    IN_PROGRESS: 'text-white',
+                    COMPLETED: 'text-[#15803D]',
+                  }[status] ?? ''
+                }`}
               >
                 {(status === 'RECRUITING' && '모집 중') ||
                   (status === 'RECRUITMENT_CLOSED' && '모집 마감') ||
@@ -812,32 +832,32 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
           </View>
 
           {/* 정보 아이템들 */}
-          <View style={styles.infoContainer}>
-            <View style={styles.infoItem}>
+          <View className='flex-row gap-[20px] mb-[12px]'>
+            <View className='flex-row items-center gap-[6px]'>
               <Ionicons name='calendar-outline' size={20} color='#6B7280' />
-              <Text style={styles.infoText}>
+              <Text className='text-[16px] text-[#6B7280]'>
                 {formatDate(startDate)} - {formatDate(endDate)}
               </Text>
             </View>
-            <View style={styles.infoItem}>
+            <View className='flex-row items-center gap-[6px]'>
               <Ionicons name='people-outline' size={20} color='#6B7280' />
-              <Text style={styles.infoText}>
+              <Text className='text-[16px] text-[#6B7280]'>
                 {currentParticipants}/{maxParticipants}명
               </Text>
             </View>
           </View>
 
-          <View style={styles.infoItem}>
+          <View className='flex-row items-center gap-[6px]'>
             <Ionicons name='location-outline' size={20} color='#6B7280' />
-            <Text style={styles.infoText}>{regionText}</Text>
+            <Text className='text-[16px] text-[#6B7280]'>{regionText}</Text>
           </View>
 
           {/* 태그 */}
           {tagNames.length > 0 && (
-            <View style={styles.tagsContainer}>
+            <View className='flex-row flex-wrap mt-[16px]'>
               {tagNames.map((tag: string, index: number) => (
-                <View key={index} style={styles.tagChip}>
-                  <Text style={styles.tagText}>#{tag}</Text>
+                <View key={index} className='border-lightgray border-[1px] rounded-[16px] px-[10px] py-[6px] mr-[8px] mb-[8px]'>
+                  <Text className='text-[14px] text-black'>#{tag}</Text>
                 </View>
               ))}
             </View>
@@ -845,98 +865,95 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
         </View>
 
         {/* 구분선 */}
-        <View style={styles.divider} />
+        <View className='h-[8px] bg-[#F3F4F6]' />
 
         {/* 섹션 네비게이션 */}
-        <View style={styles.sectionNavigation}>
+        <View className='bg-white border-b-[1px] border-b-[#E5E7EB]'>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.sectionNavContent}
+            contentContainerClassName='px-[20px] py-[12px] gap-[8px]'
           >
             <TouchableOpacity
-              style={styles.sectionNavButton}
+              className='px-[16px] py-[8px] rounded-[20px] bg-[#F3F4F6] mr-[8px]'
               onPress={() => scrollToSection('info')}
             >
-              <Text style={styles.sectionNavText}>여행 정보</Text>
+              <Text className='text-[14px] font-semibold text-[#374151]'>여행 정보</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={styles.sectionNavButton}
+              className='px-[16px] py-[8px] rounded-[20px] bg-[#F3F4F6] mr-[8px]'
               onPress={() => scrollToSection('itinerary')}
               disabled={availableDays.length === 0}
             >
               <Text
-                style={[
-                  styles.sectionNavText,
-                  availableDays.length === 0 && styles.sectionNavTextDisabled,
-                ]}
+                className={availableDays.length === 0 ? 'text-[14px] font-semibold text-[#9CA3AF]' : 'text-[14px] font-semibold text-[#374151]'}
               >
                 일정
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={styles.sectionNavButton}
+              className='px-[16px] py-[8px] rounded-[20px] bg-[#F3F4F6] mr-[8px]'
               onPress={() => scrollToSection('review')}
             >
-              <Text style={styles.sectionNavText}>리뷰</Text>
+              <Text className='text-[14px] font-semibold text-[#374151]'>리뷰</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={styles.sectionNavButton}
+              className='px-[16px] py-[8px] rounded-[20px] bg-[#F3F4F6] mr-[8px]'
               onPress={() => scrollToSection('participants')}
             >
-              <Text style={styles.sectionNavText}>참여자 목록</Text>
+              <Text className='text-[14px] font-semibold text-[#374151]'>참여자 목록</Text>
             </TouchableOpacity>
           </ScrollView>
         </View>
 
         {/* 구분선 */}
-        <View style={styles.divider} />
+        <View className='h-[8px] bg-[#F3F4F6]' />
 
         {/* 여행 소개 섹션 */}
-        <View ref={sectionRefs.info} style={styles.section}>
-          <Text style={styles.sectionTitle}>여행 소개</Text>
-          <Text style={styles.description}>
+        <View ref={sectionRefs.info} className='px-[20px] py-[20px]'>
+          <Text className='text-[17px] font-bold text-gray-900'>여행 소개</Text>
+          <Text className='text-[16px] leading-[22px] text-black mt-[10px]'>
             {content?.trim() || '내용 없음'}
           </Text>
         </View>
 
         {/* 구분선 */}
-        <View style={styles.divider} />
+        <View className='h-[8px] bg-[#F3F4F6]' />
 
         {/* 사진 섹션 */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>사진</Text>
+        <View className='px-[20px] py-[20px]'>
+          <Text className='text-[17px] font-bold text-gray-900'>사진</Text>
 
           {imageUrls.length > 0 ? (
-            <View style={styles.photoGrid}>
+            <View className='flex-row flex-wrap mt-[16px]'>
               {imageUrls.map((imageUrl, index) => (
                 <TouchableOpacity
                   key={index}
-                  style={styles.photoGridItem}
+                  className='w-[30%] aspect-[1] mr-[3.33%] mb-[16px] rounded-[8px] overflow-hidden'
                   onPress={() => openImageViewer(index)}
                 >
                   <Image
                     source={{ uri: imageUrl }}
-                    style={styles.photoGridImage}
+                    style={{ width: '100%', height: '100%', resizeMode: 'cover' }}
                   />
                 </TouchableOpacity>
               ))}
             </View>
           ) : (
-            <View style={styles.emptyPhotoContainer}>
+            <View className='items-center justify-center py-[40px]'>
               <Ionicons name='images-outline' size={48} color='#9CA3AF' />
-              <Text style={styles.emptyPhotoText}>사진이 없습니다</Text>
+              <Text className='mt-[12px] text-[16px] text-[#9CA3AF]'>사진이 없습니다</Text>
             </View>
           )}
         </View>
 
         {/* 구분선 */}
-        <View style={styles.divider} />
+        <View className='h-[8px] bg-[#F3F4F6]' />
 
         {/* 일정 섹션 */}
-        <View ref={sectionRefs.itinerary} style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>일정</Text>
+        <View ref={sectionRefs.itinerary} className='px-[20px] py-[20px]'>
+          <View className='flex-row items-center justify-between'>
+            <Text className='text-[17px] font-bold text-gray-900'>일정</Text>
             {availableDays.length > 0 && userType === 'traveler' && (
               <TouchableOpacity
                 onPress={() => {
@@ -947,9 +964,9 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
                     : `/traveler/explore/${id}/itinerary-details`;
                   router.push(itineraryDetailsPath as any);
                 }}
-                style={styles.viewMoreButton}
+                className='flex-row items-center px-[12px] py-[8px] bg-[#E6E9FF] rounded-[16px]'
               >
-                <Text style={styles.viewMoreButtonText}>상세보기</Text>
+                <Text className='text-[14px] font-semibold text-primary mr-[4px]'>상세보기</Text>
                 <Ionicons name='chevron-forward' size={16} color='#5B67F5' />
               </TouchableOpacity>
             )}
@@ -957,10 +974,10 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
         </View>
 
         {availableDays.length === 0 ? (
-          <View style={styles.emptyItineraryContainer}>
+          <View className='items-center justify-center py-[48px] px-[24px] gap-[8px]'>
             <Ionicons name='calendar-clear-outline' size={40} color='#9CA3AF' />
-            <Text style={styles.emptyItineraryTitle}>등록된 일정이 없어요</Text>
-            <Text style={styles.emptyItinerarySubtitle}>
+            <Text className='text-[16px] font-semibold text-[#4B5563]'>등록된 일정이 없어요</Text>
+            <Text className='text-[14px] text-[#9CA3AF] text-center'>
               {userType === 'guide'
                 ? '편집 화면에서 일정을 추가해 보세요.'
                 : '가이드가 일정을 추가하면 이곳에서 확인할 수 있어요.'}
@@ -971,22 +988,16 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.daySelection}
+              contentContainerClassName='flex-row pb-[10px] bg-white px-[20px]'
             >
               {availableDays.map((dayNumber) => (
                 <TouchableOpacity
                   key={dayNumber}
-                  style={[
-                    styles.dayButton,
-                    selectedDay === dayNumber && styles.dayButtonActive,
-                  ]}
+                  className={selectedDay === dayNumber ? 'py-[10px] px-[20px] rounded-[25px] border-primary border-[1px] mx-[5px] bg-primary' : 'py-[10px] px-[20px] rounded-[25px] border-lightgray border-[1px] mx-[5px]'}
                   onPress={() => setSelectedDay(dayNumber)}
                 >
                   <Text
-                    style={[
-                      styles.dayButtonText,
-                      selectedDay === dayNumber && styles.dayButtonTextActive,
-                    ]}
+                    className={`text-[16px] ${selectedDay === dayNumber ? 'text-white' : 'text-primary'}`}
                   >
                     {dayNumber}일차
                   </Text>
@@ -994,20 +1005,20 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
               ))}
             </ScrollView>
 
-            <View style={[styles.section, { paddingTop: 0 }]}>
+            <View className='px-[20px] pt-0 pb-[20px]'>
               {(selectedDay !== null ? itineraries[selectedDay] || [] : [])
                 .sort((a, b) => a.startTime.localeCompare(b.startTime))
                 .map((item) => (
-                  <View key={item.id} style={styles.itineraryItem}>
-                    <View style={styles.itineraryTime}>
-                      <Text style={styles.itineraryTimeText}>
+                  <View key={item.id} className='flex-row items-start py-[12px]'>
+                    <View className='w-[70px]'>
+                      <Text className='text-[14px] text-primary font-bold'>
                         {item.startTime.substring(0, 5)}
                       </Text>
                     </View>
-                    <View style={styles.itineraryContent}>
-                      <Text style={styles.itineraryTitle}>{item.location}</Text>
+                    <View className='flex-1'>
+                      <Text className='text-[16px] font-semibold mb-[4px]'>{item.location}</Text>
                       {item.content ? (
-                        <Text style={styles.itineraryDesc}>{item.content}</Text>
+                        <Text className='text-[14px] text-[#444] leading-[20px]'>{item.content}</Text>
                       ) : null}
                     </View>
                   </View>
@@ -1016,34 +1027,34 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
           </>
         )}
 
-        <View style={styles.divider} />
+        <View className='h-[8px] bg-[#F3F4F6]' />
         {/* 리뷰 섹션 */}
-        <View ref={sectionRefs.review} style={styles.section}>
-          <Text style={styles.sectionTitle}>리뷰</Text>
+        <View ref={sectionRefs.review} className='px-[20px] py-[20px]'>
+          <Text className='text-[17px] font-bold text-gray-900'>리뷰</Text>
 
           {isLoadingReviews ? (
-            <View style={styles.reviewsLoadingContainer}>
-              <Text style={styles.reviewsLoadingText}>
+            <View className='items-center justify-center py-[40px]'>
+              <Text className='text-[16px] text-[#9CA3AF]'>
                 리뷰를 불러오는 중...
               </Text>
             </View>
           ) : reviewData && reviewData.totalReviewCount > 0 ? (
             <>
               {/* 평균 평점 및 총 리뷰 수 */}
-              <View style={styles.reviewSummary}>
-                <View style={styles.ratingContainer}>
+              <View className='flex-row items-center justify-between mt-[16px] py-[16px] px-[16px] bg-[#F9FAFB] rounded-[12px]'>
+                <View className='flex-row items-center gap-[8px]'>
                   <Ionicons name='star' size={24} color='#FBBF24' />
-                  <Text style={styles.averageRating}>
+                  <Text className='text-[20px] font-bold text-black'>
                     {reviewData.averageRating.toFixed(1)}
                   </Text>
                 </View>
-                <Text style={styles.totalReviewCount}>
+                <Text className='text-[14px] text-[#6B7280]'>
                   총 {reviewData.totalReviewCount}개의 리뷰
                 </Text>
               </View>
 
               {/* 리뷰 목록 */}
-              <View style={styles.reviewsList}>
+              <View className='mt-[20px]'>
                 {reviewData.review.map((review, index) => {
                   const hasValidProfile =
                     review.authorProfile &&
@@ -1051,13 +1062,13 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
                     !imageLoadErrors.has(review.reviewId);
 
                   return (
-                    <View key={review.reviewId} style={styles.reviewItem}>
-                      <View style={styles.reviewHeader}>
-                        <View style={styles.reviewAuthor}>
+                    <View key={review.reviewId} className='py-[16px]'>
+                      <View className='flex-row items-center justify-between mb-[12px]'>
+                        <View className='flex-row items-center gap-[8px] flex-1'>
                           {hasValidProfile ? (
                             <Image
                               source={{ uri: review.authorProfile }}
-                              style={styles.reviewAuthorAvatar}
+                              style={{ width: 32, height: 32, borderRadius: 16 }}
                               contentFit='cover'
                               onError={() => {
                                 setImageLoadErrors((prev) =>
@@ -1066,7 +1077,7 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
                               }}
                             />
                           ) : (
-                            <View style={styles.reviewAuthorAvatarPlaceholder}>
+                            <View className='w-[32px] h-[32px] rounded-[16px] bg-[#F3F4F6] items-center justify-center'>
                               <Ionicons
                                 name='person-outline'
                                 size={16}
@@ -1074,11 +1085,11 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
                               />
                             </View>
                           )}
-                          <Text style={styles.reviewAuthorName}>
+                          <Text className='text-[14px] font-semibold text-black'>
                             {review.authorNickname}
                           </Text>
                         </View>
-                        <View style={styles.reviewRating}>
+                        <View className='flex-row gap-[2px]'>
                           {Array.from({ length: 5 }, (_, i) => (
                             <Ionicons
                               key={i}
@@ -1089,8 +1100,8 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
                           ))}
                         </View>
                       </View>
-                      <Text style={styles.reviewContent}>{review.content}</Text>
-                      <Text style={styles.reviewDate}>
+                      <Text className='text-[16px] leading-[22px] text-black mb-[8px]'>{review.content}</Text>
+                      <Text className='text-[12px] text-[#9CA3AF]'>
                         {new Date(review.createdAt + 'Z').toLocaleDateString(
                           'ko-KR',
                           {
@@ -1101,7 +1112,7 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
                         )}
                       </Text>
                       {index < reviewData.review.length - 1 && (
-                        <View style={styles.reviewDivider} />
+                        <View className='h-[1px] bg-[#E5E7EB] mt-[16px]' />
                       )}
                     </View>
                   );
@@ -1109,9 +1120,9 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
               </View>
             </>
           ) : (
-            <View style={styles.emptyReviewsContainer}>
+            <View className='items-center justify-center py-[40px]'>
               <Ionicons name='chatbubbles-outline' size={48} color='#9CA3AF' />
-              <Text style={styles.emptyReviewsText}>
+              <Text className='mt-[12px] text-[16px] text-[#9CA3AF]'>
                 아직 작성된 리뷰가 없습니다.
               </Text>
             </View>
@@ -1119,7 +1130,7 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
         </View>
 
         {/* 구분선 */}
-        <View style={styles.divider} />
+        <View className='h-[8px] bg-[#F3F4F6]' />
 
         {/* 참여자 목록 섹션 */}
         {(() => {
@@ -1128,18 +1139,18 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
 
           return travelers.length > 0 ? (
             <>
-              <View ref={sectionRefs.participants} style={styles.section}>
-                <Text style={styles.sectionTitle}>참여자 목록</Text>
-                <View style={styles.participantsContainer}>
+              <View ref={sectionRefs.participants} className='px-[20px] py-[20px]'>
+                <Text className='text-[17px] font-bold text-gray-900'>참여자 목록</Text>
+                <View className='mt-[16px] gap-[8px]'>
                   {travelers.map((participant, index) => (
-                    <View key={index} style={styles.participantItem}>
+                    <View key={index} className='flex-row items-center py-[6px]'>
                       <Image
                         source={{ uri: participant.profileImageUrl }}
-                        style={styles.participantAvatar}
+                        style={{ width: 36, height: 36, borderRadius: 18, marginRight: 10 }}
                         contentFit='cover'
                       />
-                      <View style={styles.participantInfo}>
-                        <Text style={styles.participantName}>
+                      <View className='flex-1 flex-row items-center justify-between'>
+                        <Text className='text-[14px] font-medium text-black'>
                           {participant.nickname}
                         </Text>
                       </View>
@@ -1150,11 +1161,11 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
             </>
           ) : participants.length > 0 ? (
             <>
-              <View ref={sectionRefs.participants} style={styles.section}>
-                <Text style={styles.sectionTitle}>참여자 목록</Text>
-                <View style={styles.emptyParticipantsContainer}>
+              <View ref={sectionRefs.participants} className='px-[20px] py-[20px]'>
+                <Text className='text-[17px] font-bold text-gray-900'>참여자 목록</Text>
+                <View className='items-center justify-center py-[40px]'>
                   <Ionicons name='people-outline' size={48} color='#9CA3AF' />
-                  <Text style={styles.emptyParticipantsText}>
+                  <Text className='mt-[12px] text-[16px] text-[#9CA3AF]'>
                     아직 신청인원이 없습니다.
                   </Text>
                 </View>
@@ -1163,43 +1174,47 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
           ) : null;
         })()}
 
-        <View style={{ height: 40 }} />
+        <View className='h-[40px]' />
       </ScrollView>
 
-      {/* 맨 위로 스크롤 버튼 */}
-      <TouchableOpacity
-        style={[
-          styles.scrollToTopButton,
-          { bottom: insets.bottom + 12 }, // 하단 액션 버튼 위에 위치
-        ]}
-        onPress={scrollToTop}
-        activeOpacity={0.8}
-      >
-        <Ionicons name='arrow-up' size={24} color='#FFFFFF' />
-      </TouchableOpacity>
+      {showScrollTop && (
+        <TouchableOpacity
+          className='absolute right-[20px] w-[44px] h-[44px] rounded-full bg-white border-[1px] border-gray-200 items-center justify-center'
+          style={{
+            // 하단 버튼 바(위아래 12 + 버튼 52) 바로 위. 탭바가 하단 안전 영역을 맡는다
+            bottom: 12 + 52 + 12 + 12,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.12,
+            shadowRadius: 4,
+            elevation: 3,
+          }}
+          onPress={scrollToTop}
+          activeOpacity={0.8}
+          accessibilityLabel='맨 위로'
+        >
+          <Ionicons name='arrow-up' size={20} color='#374151' />
+        </TouchableOpacity>
+      )}
 
       {/* 하단 액션 버튼 */}
       <View
-        style={[
-          styles.bottomActionContainer,
-          { paddingBottom: bottomActionPadding, bottom: -insets.bottom },
-        ]}
+        className='absolute bottom-0 left-0 right-0 flex-row px-5 py-3 bg-white border-t border-[#E5E7EB] gap-[8px]'
       >
         {status === 'COMPLETED' ? (
           // 완료된 세션
           userType === 'guide' ? (
             // 가이드: 완료된 여행입니다 (비활성화)
-            <TouchableOpacity
-              style={[styles.ctaButton, styles.disabledButton]}
-              disabled={true}
+            <View
+              className='flex-1 h-[52px] rounded-xl items-center justify-center bg-gray-50'
             >
-              <Text style={styles.disabledButtonText}>완료된 여행입니다</Text>
-            </TouchableOpacity>
+              <Text className='text-gray-500 text-[15px] font-medium text-center'>완료된 여행입니다</Text>
+            </View>
           ) : (
             // 여행자: 세션 룸과 리뷰 작성 버튼
             <>
               <TouchableOpacity
-                style={[styles.ctaButton, styles.secondaryButton]}
+                className='flex-1 h-[52px] rounded-xl items-center justify-center flex-row gap-[8px] bg-white border-[1px] border-gray-200'
                 onPress={() => {
                   const sessionRoomPath = segments.join('/').includes('/trip/')
                     ? `/traveler/trip/${id}/session-room`
@@ -1207,10 +1222,10 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
                   router.push(sessionRoomPath as any);
                 }}
               >
-                <Text style={styles.secondaryButtonText}>여행 룸</Text>
+                <Text className='text-gray-700 text-[16px] font-semibold text-center'>여행 룸</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.ctaButton, styles.primaryButton]}
+                className='flex-1 h-[52px] rounded-xl items-center justify-center flex-row gap-[8px] bg-primary'
                 onPress={() => {
                   router.push({
                     pathname: '/ReviewWriteScreen',
@@ -1218,87 +1233,65 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
                   } as any);
                 }}
               >
-                <Text style={styles.primaryButtonText}>리뷰 작성</Text>
+                <Text className='text-white text-[16px] font-semibold text-center'>리뷰 작성</Text>
               </TouchableOpacity>
             </>
           )
         ) : status === 'IN_PROGRESS' ? (
           // 진행 중인 세션: 여행 삭제/참여 취소 불가
-          <TouchableOpacity
-            style={[styles.ctaButton, styles.disabledButton]}
-            disabled={true}
+          <View
+            className='flex-1 h-[52px] rounded-xl items-center justify-center bg-gray-50'
           >
-            <Text style={styles.disabledButtonText}>여행이 진행중입니다</Text>
-          </TouchableOpacity>
+            <Text className='text-gray-500 text-[15px] font-medium text-center'>여행이 진행중입니다</Text>
+          </View>
         ) : userType === 'guide' ? (
           // 가이드: 일반 상태
           <>
             <TouchableOpacity
-              style={[styles.ctaButton, styles.secondaryButton]}
+              className='flex-1 h-[52px] rounded-xl items-center justify-center flex-row gap-[8px] bg-white border-[1px] border-gray-200'
               onPress={handleDeleteSession}
             >
-              <Text style={styles.secondaryButtonText}>여행 삭제</Text>
+              <Text className='text-gray-700 text-[16px] font-semibold text-center'>여행 삭제</Text>
             </TouchableOpacity>
             {status === 'RECRUITING' && (
               <TouchableOpacity
-                style={[styles.ctaButton, styles.primaryButton]}
+                className='flex-1 h-[52px] rounded-xl items-center justify-center flex-row gap-[8px] bg-primary'
                 onPress={handleCloseRecruitment}
               >
-                <Text style={styles.primaryButtonText}>모집 마감</Text>
+                <Text className='text-white text-[16px] font-semibold text-center'>모집 마감</Text>
               </TouchableOpacity>
             )}
           </>
         ) : isMySession ? (
           // 여행자: 자신이 개설한 세션
-          <TouchableOpacity
-            style={[styles.ctaButton, styles.disabledButton]}
-            disabled={true}
+          <View
+            className='flex-1 h-[52px] rounded-xl items-center justify-center bg-gray-50'
           >
-            <Text style={styles.disabledButtonText}>
+            <Text className='text-gray-500 text-[15px] font-medium text-center'>
               내가 개설한 여행입니다
             </Text>
-          </TouchableOpacity>
+          </View>
         ) : isParticipating ? (
-          // 여행자: 참여 중인 세션 (위시리스트 버튼 없음)
+          // 여행자: 참여 중인 세션
           <TouchableOpacity
-            style={[
-              styles.ctaButton,
-              styles.cancelButton,
-              isSubmitting && { backgroundColor: '#9CA3AF' },
-            ]}
+            className={`flex-1 h-[52px] rounded-xl items-center justify-center flex-row gap-[8px] border-[1px] border-[#EF4444] ${isSubmitting ? 'bg-[#9CA3AF]' : 'bg-white'}`}
             onPress={handleCancelParticipation}
             disabled={isSubmitting}
           >
-            <Text style={styles.cancelButtonText}>
+            <Text className='text-[#EF4444] text-[16px] font-semibold text-center'>
               {isSubmitting ? '취소 중...' : '참여 신청 취소'}
             </Text>
           </TouchableOpacity>
         ) : (
           // 여행자: 참여 신청 가능한 세션
           <>
-            {/* 여행자용 하트 버튼 */}
             <TouchableOpacity
-              style={styles.wishlistButton}
-              onPress={handleToggleWishlist}
-              disabled={isWishlistSubmitting}
-            >
-              <Ionicons
-                name={isInWishlist ? 'heart' : 'heart-outline'}
-                size={24}
-                color={isInWishlist ? '#5B67F5' : '#000'}
-              />
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.ctaButton,
-                styles.primaryButton,
-                isSubmitting && { backgroundColor: '#9CA3AF' },
-              ]}
+              className={`flex-1 h-[52px] rounded-xl items-center justify-center flex-row gap-[8px] ${isSubmitting ? 'bg-[#9CA3AF]' : 'bg-primary'}`}
               onPress={handleParticipation}
               disabled={isSubmitting}
             >
-              <Text style={styles.primaryButtonText}>
-                {isSubmitting ? '신청 중...' : '여행에 참여 신청하기'}
+              <Text className='text-white text-[16px] font-semibold text-center'>
+                {isSubmitting ? '신청 중...' : '참여 신청하기'}
               </Text>
             </TouchableOpacity>
           </>
@@ -1312,9 +1305,9 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
         animationType='fade'
         onRequestClose={closeImageViewer}
       >
-        <View style={styles.imageViewerContainer}>
+        <View className='flex-1 bg-[rgba(0,0,0,0.9)] justify-center items-center'>
           <TouchableOpacity
-            style={styles.imageViewerCloseButton}
+            className='absolute top-[50px] right-[20px] z-[10] w-[40px] h-[40px] rounded-[20px] bg-[rgba(0,0,0,0.5)] items-center justify-center'
             onPress={closeImageViewer}
           >
             <Ionicons name='close' size={24} color='#fff' />
@@ -1325,22 +1318,26 @@ const SessionDetailContent: React.FC<SessionDetailScreenProps> = ({
             pagingEnabled
             showsHorizontalScrollIndicator={false}
             contentOffset={{ x: selectedImageIndex * SCREEN_WIDTH, y: 0 }}
-            style={styles.imageViewerScrollView}
+            className='flex-1 w-[100%]'
             onMomentumScrollEnd={handleImageViewerMomentumScrollEnd}
           >
             {imageUrls.map((imageUrl, index) => (
-              <View key={index} style={styles.imageViewerItem}>
+              <View
+                key={index}
+                className='h-[100%] justify-center items-center'
+                style={{ width: SCREEN_WIDTH }}
+              >
                 <Image
                   source={{ uri: imageUrl }}
-                  style={styles.imageViewerImage}
+                  style={{ width: '100%', height: '100%' }}
                   contentFit='contain'
                 />
               </View>
             ))}
           </ScrollView>
 
-          <View style={styles.imageViewerIndicator}>
-            <Text style={styles.imageViewerIndicatorText}>
+          <View className='absolute bottom-[50px] left-0 right-0 items-center'>
+            <Text className='text-white text-[16px] bg-[rgba(0,0,0,0.5)] px-[12px] py-[6px] rounded-[16px]'>
               {selectedImageIndex + 1} / {imageUrls.length}
             </Text>
           </View>
@@ -1357,8 +1354,8 @@ const SessionDetailScreen: React.FC<SessionDetailScreenProps> = ({
 
   if (!id) {
     return (
-      <View style={styles.errorContainer}>
-        <Text style={styles.errorText}>세션 ID가 없습니다.</Text>
+      <View className='flex-1 items-center justify-center bg-white'>
+        <Text className='text-[16px] text-[#6B7280]'>세션 ID가 없습니다.</Text>
       </View>
     );
   }
@@ -1370,681 +1367,5 @@ const SessionDetailScreen: React.FC<SessionDetailScreenProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-  },
-  scrollViewContent: {
-    paddingBottom: 100,
-  },
-  coverContainer: {
-    width: '100%',
-    height: 280,
-    backgroundColor: '#D9D9D9',
-  },
-  coverImage: {
-    width: SCREEN_WIDTH,
-    height: '100%',
-    resizeMode: 'cover',
-  },
-  placeholderContainer: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: '#F3F4F6',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  placeholderText: {
-    marginTop: 8,
-    fontSize: 16,
-    color: '#9CA3AF',
-  },
-  imageScrollView: {
-    width: '100%',
-    height: '100%',
-  },
-  navButton: {
-    position: 'absolute',
-    top: '50%',
-    left: 16,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    transform: [{ translateY: -20 }],
-  },
-  navButtonRight: {
-    left: undefined,
-    right: 16,
-  },
-  paginationContainer: {
-    position: 'absolute',
-    bottom: 16,
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  paginationDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',
-    marginHorizontal: 4,
-  },
-  paginationDotActive: {
-    backgroundColor: 'white',
-  },
-  section: {
-    paddingHorizontal: 20,
-    paddingVertical: 20,
-  },
-  itineraryHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#000000',
-    marginBottom: 16,
-  },
-  guideContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
-  },
-  guideAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    marginRight: 10,
-  },
-  guideAvatarPlaceholder: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    marginRight: 10,
-    backgroundColor: '#F3F4F6',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  guideInfo: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  guideLabel: {
-    fontSize: 12,
-    color: '#6B7280',
-    marginBottom: 2,
-  },
-  guideName: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#000',
-  },
-  statusContainer: {
-    marginBottom: 16,
-  },
-  statusBadge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-  },
-  statusRecruiting: {
-    backgroundColor: '#E6E9FF',
-  },
-  statusClosed: {
-    backgroundColor: '#FED7AA',
-  },
-  statusInProgress: {
-    backgroundColor: '#10B981',
-  },
-  statusCompleted: {
-    backgroundColor: '#BBF7D0',
-  },
-  statusText: {
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  infoContainer: {
-    flexDirection: 'row',
-    gap: 20,
-    marginBottom: 12,
-  },
-  infoItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  infoText: {
-    fontSize: 16,
-    color: '#6B7280',
-  },
-  tagChip: {
-    borderColor: '#949494',
-    borderWidth: 1,
-    borderRadius: 16,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    marginRight: 8,
-    marginBottom: 8,
-  },
-  tagText: {
-    fontSize: 14,
-    color: '#000',
-  },
-  tagsContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginTop: 16,
-  },
-  divider: {
-    height: 8,
-    backgroundColor: '#F4F4F4',
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  viewMoreButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    backgroundColor: '#E6E9FF',
-    borderRadius: 16,
-  },
-  viewMoreButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#5B67F5',
-    marginRight: 4,
-  },
-  description: {
-    fontSize: 16,
-    lineHeight: 22,
-    color: '#000',
-    marginTop: 10,
-  },
-  topBar: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    zIndex: 10,
-  },
-  iconButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rightIcons: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  iconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.9)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  bottomActionContainer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
-    gap: 12,
-  },
-  ctaButton: {
-    flex: 1,
-    paddingVertical: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexDirection: 'row',
-    gap: 8,
-  },
-  primaryButton: {
-    backgroundColor: '#5B67F5',
-  },
-  secondaryButton: {
-    backgroundColor: '#E6E9FF',
-    borderWidth: 1,
-    borderColor: '#C5CCFF',
-  },
-  completedButton: {
-    backgroundColor: '#F0FDF4',
-    borderWidth: 1,
-    borderColor: '#BBF7D0',
-  },
-  cancelButton: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#EF4444',
-  },
-  disabledButton: {
-    backgroundColor: '#F3F4F6',
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
-  },
-  wishlistButton: {
-    width: 78,
-    height: 52,
-    borderRadius: 12,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primaryButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-  secondaryButtonText: {
-    color: '#5B67F5',
-    fontSize: 16,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-  completedButtonText: {
-    color: '#10B981',
-    fontSize: 16,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-  cancelButtonText: {
-    color: '#EF4444',
-    fontSize: 16,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-  disabledButtonText: {
-    color: '#9CA3AF',
-    fontSize: 16,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-  participantsContainer: {
-    marginTop: 16,
-    gap: 8,
-  },
-  participantItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 6,
-  },
-  participantAvatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    marginRight: 10,
-  },
-  participantInfo: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  participantName: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#000',
-  },
-  participantRoleBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  participantRoleText: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  participantRoleGuide: {
-    color: '#5B67F5',
-    backgroundColor: '#E6E9FF',
-  },
-  participantRoleTraveler: {
-    color: '#15803D',
-    backgroundColor: '#D1FAE5',
-  },
-  emptyParticipantsContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 40,
-  },
-  emptyParticipantsText: {
-    marginTop: 12,
-    fontSize: 16,
-    color: '#9CA3AF',
-  },
-  errorContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-  },
-  errorText: {
-    fontSize: 16,
-    color: '#6B7280',
-  },
-  daySelection: {
-    flexDirection: 'row',
-    paddingBottom: 10,
-    backgroundColor: '#fff',
-    paddingHorizontal: 20,
-  },
-  dayButton: {
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 25,
-    borderColor: '#949494',
-    borderWidth: 1,
-    marginHorizontal: 5,
-  },
-  dayButtonActive: {
-    backgroundColor: '#5B67F5',
-    borderColor: '#5B67F5',
-  },
-  dayButtonText: {
-    fontSize: 16,
-    color: '#5B67F5',
-  },
-  dayButtonTextActive: {
-    fontSize: 16,
-    color: '#fff',
-  },
-  itineraryItem: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    paddingVertical: 12,
-  },
-  itineraryTime: {
-    width: 70,
-  },
-  itineraryTimeText: {
-    fontSize: 14,
-    color: '#5B67F5',
-    fontWeight: 'bold',
-  },
-  itineraryContent: {
-    flex: 1,
-  },
-  itineraryTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 4,
-  },
-  itineraryDesc: {
-    fontSize: 14,
-    color: '#444',
-    lineHeight: 20,
-  },
-  emptyItineraryContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 48,
-    paddingHorizontal: 24,
-    gap: 8,
-  },
-  emptyItineraryTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#4B5563',
-  },
-  emptyItinerarySubtitle: {
-    fontSize: 14,
-    color: '#9CA3AF',
-    textAlign: 'center',
-  },
-  photoGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginTop: 16,
-  },
-  photoGridItem: {
-    width: '30%',
-    aspectRatio: 1,
-    marginRight: '3.33%',
-    marginBottom: 16,
-    borderRadius: 8,
-    overflow: 'hidden',
-  },
-  photoGridImage: {
-    width: '100%',
-    height: '100%',
-    resizeMode: 'cover',
-  },
-  emptyPhotoContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 40,
-  },
-  emptyPhotoText: {
-    marginTop: 12,
-    fontSize: 16,
-    color: '#9CA3AF',
-  },
-  imageViewerContainer: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.9)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  imageViewerCloseButton: {
-    position: 'absolute',
-    top: 50,
-    right: 20,
-    zIndex: 10,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  imageViewerScrollView: {
-    flex: 1,
-    width: '100%',
-  },
-  imageViewerItem: {
-    width: SCREEN_WIDTH,
-    height: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  imageViewerImage: {
-    width: '100%',
-    height: '100%',
-  },
-  imageViewerIndicator: {
-    position: 'absolute',
-    bottom: 50,
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-  },
-  imageViewerIndicatorText: {
-    color: 'white',
-    fontSize: 16,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-  },
-  reviewsLoadingContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 40,
-  },
-  reviewsLoadingText: {
-    fontSize: 16,
-    color: '#9CA3AF',
-  },
-  reviewSummary: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 16,
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-    backgroundColor: '#F9FAFB',
-    borderRadius: 12,
-  },
-  ratingContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  averageRating: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#000',
-  },
-  totalReviewCount: {
-    fontSize: 14,
-    color: '#6B7280',
-  },
-  reviewsList: {
-    marginTop: 20,
-  },
-  reviewItem: {
-    paddingVertical: 16,
-  },
-  reviewHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  reviewAuthor: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    flex: 1,
-  },
-  reviewAuthorAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-  },
-  reviewAuthorAvatarPlaceholder: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#F3F4F6',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  reviewAuthorName: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#000',
-  },
-  reviewRating: {
-    flexDirection: 'row',
-    gap: 2,
-  },
-  reviewContent: {
-    fontSize: 16,
-    lineHeight: 22,
-    color: '#000',
-    marginBottom: 8,
-  },
-  reviewDate: {
-    fontSize: 12,
-    color: '#9CA3AF',
-  },
-  reviewDivider: {
-    height: 1,
-    backgroundColor: '#E5E7EB',
-    marginTop: 16,
-  },
-  emptyReviewsContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 40,
-  },
-  emptyReviewsText: {
-    marginTop: 12,
-    fontSize: 16,
-    color: '#9CA3AF',
-  },
-  sectionNavigation: {
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
-  },
-  sectionNavContent: {
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    gap: 8,
-  },
-  sectionNavButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: '#F3F4F6',
-    marginRight: 8,
-  },
-  sectionNavText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#374151',
-  },
-  sectionNavTextDisabled: {
-    color: '#9CA3AF',
-  },
-  scrollToTopButton: {
-    position: 'absolute',
-    right: 20,
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#5B67F5',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-});
 
 export default SessionDetailScreen;

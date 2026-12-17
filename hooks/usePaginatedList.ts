@@ -28,11 +28,12 @@ type Fetcher<T, Args extends any[]> = (
  *   isLoading: boolean;
  *   error: Error | null;
  *   hasNextPage: boolean;
- *   loadMore: (...args: Args) => void;
- *   refetch: (...args: Args) => void;
+ *   loadMore: (...args: Args) => Promise<void>;
+ *   refetch: (...args: Args) => Promise<void>;
  * }} 페이지네이션 상태와 함수들을 포함하는 객체.
  * - `items`: 현재까지 불러온 아이템 목록.
  * - `isLoading`: 데이터를 불러오는 중인지 여부.
+ * - `isLoaded`: 첫 응답을 받았는지 여부.
  * - `error`: 발생한 에러 객체.
  * - `hasNextPage`: 다음 페이지가 있는지 여부.
  * - `loadMore`: 다음 페이지를 불러오는 함수.
@@ -43,69 +44,84 @@ export const usePaginatedList = <T, Args extends any[]>(
 ): {
   items: T[];
   isLoading: boolean;
+  isLoaded: boolean;
   error: Error | null;
   hasNextPage: boolean;
-  loadMore: (...args: Args) => void;
-  refetch: (...args: Args) => void;
+  loadMore: (...args: Args) => Promise<void>;
+  refetch: (...args: Args) => Promise<void>;
 } => {
   const [items, setItems] = useState<T[]>([]);
-  const [page, setPage] = useState(0);
   const [hasNextPage, setHasNextPage] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+  // 첫 응답을 받았는지 여부 (처음 그릴 때 '비어 있음'이 잠깐 보이지 않게)
+  const [isLoaded, setIsLoaded] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
-  const stateRef = useRef({ isLoading, hasNextPage, page });
-  stateRef.current = { isLoading, hasNextPage, page };
+  // 렌더와 상관없이 바로 읽고 쓰는 값들
+  const pageRef = useRef(0);
+  const loadingRef = useRef(false);
+  const hasNextRef = useRef(true);
+  // 새로고침이 시작되면 그 전에 보낸 요청의 응답은 버린다 (필터를 바꾼 직후 옛 결과가 덮어쓰는 문제 방지)
+  const requestIdRef = useRef(0);
+  // 불러오는 중에 들어온 '다음 페이지' 요청. 목록 끝 도달(onEndReached)은 같은 내용 길이에서 한 번만
+  // 호출되므로, 버리면 짧은 목록에서는 다음 페이지를 영영 못 불러온다.
+  const pendingMoreRef = useRef<Args | null>(null);
 
   const fetchItems = useCallback(
     async (isRefresh: boolean, ...args: Args) => {
-      const pageToLoad = isRefresh ? 0 : stateRef.current.page;
-      if (
-        stateRef.current.isLoading ||
-        (!isRefresh && !stateRef.current.hasNextPage)
-      ) {
+      if (!isRefresh && !hasNextRef.current) return;
+      if (!isRefresh && loadingRef.current) {
+        pendingMoreRef.current = args;
         return;
       }
+      if (isRefresh) pendingMoreRef.current = null;
 
+      const requestId = ++requestIdRef.current;
+      const pageToLoad = isRefresh ? 0 : pageRef.current;
+      loadingRef.current = true;
       setIsLoading(true);
       setError(null);
 
       try {
         const response = await fetcher(pageToLoad, ...args);
+        if (requestId !== requestIdRef.current) return;
 
         if (response) {
           setItems((prev) =>
             isRefresh ? response.data : [...prev, ...response.data]
           );
-          setPage(pageToLoad + 1);
-          setHasNextPage(response.hasNext);
+          pageRef.current = pageToLoad + 1;
+          hasNextRef.current = response.hasNext;
         } else {
-          setHasNextPage(false);
+          if (isRefresh) setItems([]);
+          hasNextRef.current = false;
         }
+        setHasNextPage(hasNextRef.current);
       } catch (e) {
-        setError(e as Error);
+        if (requestId === requestIdRef.current) setError(e as Error);
       } finally {
-        setIsLoading(false);
+        if (requestId === requestIdRef.current) {
+          loadingRef.current = false;
+          setIsLoading(false);
+          setIsLoaded(true);
+          const pending = pendingMoreRef.current;
+          pendingMoreRef.current = null;
+          if (pending && hasNextRef.current) fetchItems(false, ...pending);
+        }
       }
     },
     [fetcher]
   );
 
   const loadMore = useCallback(
-    (...args: Args) => {
-      if (stateRef.current.hasNextPage && !stateRef.current.isLoading) {
-        fetchItems(false, ...args);
-      }
-    },
+    (...args: Args) => fetchItems(false, ...args),
     [fetchItems]
   );
 
   const refetch = useCallback(
-    (...args: Args) => {
-      fetchItems(true, ...args);
-    },
+    (...args: Args) => fetchItems(true, ...args),
     [fetchItems]
   );
 
-  return { items, isLoading, error, hasNextPage, loadMore, refetch };
-}
+  return { items, isLoading, isLoaded, error, hasNextPage, loadMore, refetch };
+};

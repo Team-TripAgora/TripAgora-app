@@ -4,7 +4,7 @@ import React from 'react';
 
 const TravelerMyPageScreen: React.FC = () => {
   return (
-    <CustomSafeAreaView>
+    <CustomSafeAreaView style={{ backgroundColor: '#F9FAFB' }}>
       <MyPageScreen />
     </CustomSafeAreaView>
   )

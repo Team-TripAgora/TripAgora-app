@@ -1,3 +1,4 @@
+import AppToast from '@/components/common/AppToast';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import {
   DarkTheme,
@@ -14,8 +15,8 @@ import '../global.css';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { StompProvider } from '@/contexts/StompContext';
 import { useEffect } from 'react';
+import { Keyboard, Platform, TextInput } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
 
 import * as Notifications from 'expo-notifications';
 
@@ -28,6 +29,16 @@ Notifications.setNotificationHandler({
     shouldShowList: true,
   }),
 });
+
+// 안드로이드는 뒤로가기나 키보드 내림 버튼으로 키보드만 닫히고 입력칸 포커스는 그대로 남는다.
+// 그러면 바깥을 눌러도 포커스가 안 풀리고(입력 종료 시 자동 저장도 안 불림) 밑줄도 계속 보라색이라,
+// 키보드가 닫히면 입력칸 포커스도 함께 푼다.
+if (Platform.OS === 'android') {
+  Keyboard.addListener('keyboardDidHide', () => {
+    const focused = TextInput.State.currentlyFocusedInput();
+    if (focused) TextInput.State.blurTextInput(focused);
+  });
+}
 
 SplashScreen.setOptions({
   duration: 1000,
@@ -46,22 +57,12 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (lastNotificationResponse && lastNotificationResponse.actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER) {
-      const { type, sessionId } = lastNotificationResponse.notification.request.content.data;
-      if (sessionId) {
-        router.push(`/traveler/trip/${sessionId}/session-room` as any);
+      const { tripId } = lastNotificationResponse.notification.request.content.data;
+      if (tripId) {
+        router.push(`/traveler/trip/${tripId}/session-room` as any);
       }
     }
-  }, [lastNotificationResponse]);
-
-  useEffect(() => {
-    const subscription = Notifications.addNotificationReceivedListener(notification => {
-      console.log(notification);
-    });
-
-    return () => {
-      subscription.remove();
-    }
-  }, []);
+  }, [lastNotificationResponse, router]);
 
   if (!loaded) {
     return null;
@@ -80,7 +81,7 @@ export default function RootLayout() {
               <Stack.Screen name="+not-found" />
             </Stack>
             <StatusBar style="auto" />
-            <Toast />
+            <AppToast />
           </ThemeProvider>
         </StompProvider>
       </AuthProvider>

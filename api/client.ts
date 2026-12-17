@@ -102,8 +102,7 @@ export const setupInterceptors = (
       }
     }
     if (axios.isAxiosError(error)) {
-      console.error('API 오류:', error.toJSON());
-      console.error('Error response:', error.response);
+      console.error('API 오류:', error.config?.method, error.config?.url, error.response?.status, error.response?.data);
     } else {
       console.error('예상치 못한 오류:', error);
     }

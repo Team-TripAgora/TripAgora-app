@@ -1,4 +1,5 @@
 import CustomSafeAreaView from '@/components/CustomSafeAreaView';
+import BottomCTA from '@/components/common/BottomCTA';
 import {
   Region,
   REGION_DATA,
@@ -10,12 +11,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   ScrollView,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import ScreenHeader from '@/components/common/ScreenHeader';
 import Toast from 'react-native-toast-message';
 
 /**
@@ -34,8 +35,8 @@ const EditTemplateRegionsScreen: React.FC = () => {
   const showToast = (errorMessage?: string) => {
     Toast.show({
       type: 'error',
-      text1: '지역 수정 중 오류가 발생했습니다.',
-      text2: errorMessage || undefined,
+      text1: '지역을 저장하지 못했어요',
+      text2: errorMessage || '잠시 후 다시 시도해 주세요.',
     });
   };
 
@@ -73,43 +74,30 @@ const EditTemplateRegionsScreen: React.FC = () => {
     try {
       await setTemplateRegions(_id, selectedRegionIds);
       setRegionIds(selectedRegionIds);
+      Toast.show({ type: 'success', text1: '지역을 저장했어요' });
       router.back();
     } catch (error) {
       console.error(error);
-      const errorMessage =
-        error instanceof Error ? error.message : undefined;
-      showToast(errorMessage);
+      showToast();
     } finally {
       setIsSaving(false);
     }
   };
 
   return (
-    <CustomSafeAreaView>
+    <CustomSafeAreaView edges={['top', 'left', 'right', 'bottom']}>
       <View className='flex-1 bg-white'>
         {/* Top bar */}
-        <View className='pt-6 pb-3 px-5 flex-row items-center justify-between border-b border-[#E9E9E9]'>
-          <TouchableOpacity
-            className='w-10 h-10 rounded-full bg-white/90 items-center justify-center'
-            onPress={() => router.back()}
-            accessibilityRole='button'
-            accessibilityLabel='뒤로가기'
-          >
-            <Ionicons name='arrow-back' size={24} color='#000' />
-          </TouchableOpacity>
-          <Text className='text-lg font-bold text-black'>지역 선택</Text>
-          <View className='w-10' />
-        </View>
+        <ScreenHeader title='지역 선택' />
 
         {/* 선택된 태그 표시 */}
-        <View className='flex-row flex-wrap px-5 py-3 gap-2 border-b border-[#E9E9E9]'>
+        <View className='flex-row flex-wrap px-5 py-3 gap-2 border-b border-[#E5E7EB]'>
           {selectedRegions.map((region) => (
             <View
               key={region.id}
-              className='flex-row items-center px-3 py-1 rounded-full'
-              style={{ backgroundColor: '#E6E9FF' }}
+              className='flex-row items-center px-3 py-1 rounded-full bg-[#E6E9FF]'
             >
-              <Text className='mr-1' style={{ color: '#5B67F5' }}>
+              <Text className='mr-1 text-primary'>
                 {region.name}
               </Text>
               <TouchableOpacity onPress={() => toggleRegionId(region.id)}>
@@ -122,7 +110,7 @@ const EditTemplateRegionsScreen: React.FC = () => {
         {/* Content */}
         <View className='flex-1 flex-row'>
           {/* Parents */}
-          <ScrollView className='w-1/3 border-r border-[#F0F0F0]'>
+          <ScrollView className='w-1/3 border-r border-[#E5E7EB]'>
             <View className='py-2'>
               {parents.map((p) => {
                 const active = p === selectedParent;
@@ -178,22 +166,12 @@ const EditTemplateRegionsScreen: React.FC = () => {
           </ScrollView>
         </View>
 
-        {/* Bottom action */}
-        <View className='px-5 pb-6 pt-3 border-t border-[#E9E9E9] bg-white'>
-          <TouchableOpacity
-            className={`w-full h-[52px] rounded-md items-center justify-center ${
-              selectedRegionIds.length > 0 ? 'bg-primary' : 'bg-[#E5E5EA]'
-            }`}
-            onPress={handleSave}
-            disabled={selectedRegionIds.length === 0 || isSaving}
-          >
-            {isSaving ? (
-              <ActivityIndicator color='#fff' />
-            ) : (
-              <Text className='text-white text-base font-bold'>저장</Text>
-            )}
-          </TouchableOpacity>
-        </View>
+        <BottomCTA
+          label='저장'
+          onPress={handleSave}
+          loading={isSaving}
+          disabled={selectedRegionIds.length === 0}
+        />
       </View>
     </CustomSafeAreaView>
   );

@@ -1,11 +1,13 @@
 import { useAuth } from '@/hooks/useAuth';
-import { Redirect, Slot, useRouter, useSegments } from 'expo-router';
+import { clearPendingLink, setPendingLink } from '@/lib/pendingLink';
+import { Redirect, Slot, usePathname, useRouter, useSegments } from 'expo-router';
 import React, { useEffect } from 'react';
 
 export default function AppLayout() {
   const { accessToken, isLoading, user } = useAuth();
   const segments = useSegments();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     // 로딩 중이거나, 아직 user 정보가 없으면 아무것도 하지 않음
@@ -16,6 +18,9 @@ export default function AppLayout() {
       router.replace('/login');
       return;
     }
+
+    // 로그인한 채 앱 화면에 들어왔으면, 공유 링크로 가려던 곳은 이미 갔거나 갈 수 없으므로 비운다
+    clearPendingLink();
 
     const inAppLayout = segments[0] === '(app)';
 
@@ -37,6 +42,8 @@ export default function AppLayout() {
 
   // accessToken이 초기에 없을 때만 Redirect를 사용하고, 나머지는 useEffect에서 처리
   if (!accessToken && !isLoading) {
+    // 공유 링크로 들어온 여행 화면이면 기억해 두고, 로그인 뒤 그리로 보낸다
+    if (pathname.startsWith('/traveler/explore/')) setPendingLink(pathname);
     return <Redirect href="/login" />;
   }
 

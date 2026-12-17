@@ -22,7 +22,7 @@ export const createSession = async (
     );
 
     if (response && response.code === 201) {
-      return response.data?.sessionId;
+      return response.data?.tripId;
     }
 
     throw new Error('여행 생성 에러');
@@ -290,7 +290,7 @@ export const createParticipation = async (sessionId: number) => {
   try {
     const response = await sessionsApi.createParticipation(sessionId);
 
-    if (response && response.code === 200) {
+    if (response && response.code === 201) {
       return response.data;
     }
 

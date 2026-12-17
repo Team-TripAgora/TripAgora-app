@@ -47,8 +47,8 @@ const GuideItineraryList: React.FC<GuideItineraryListProps> = ({
       <View className='flex-row mx-4 mb-4'>
         {/* 시간 정보 (왼쪽) */}
         <View className='justify-center mr-4 w-16'>
-          <View className='bg-blue-50 px-2 py-1 rounded-lg items-center'>
-            <Text className='text-sm font-bold text-blue-700'>
+          <View className='bg-[#EEF0FF] px-2 py-1 rounded-lg items-center'>
+            <Text className='text-[13px] font-semibold text-primary'>
               {item.startTime.substring(0, 5)}
             </Text>
           </View>
@@ -57,7 +57,7 @@ const GuideItineraryList: React.FC<GuideItineraryListProps> = ({
         {/* 메인 컨텐츠 (오른쪽 흰 박스) */}
         <View
           className={`flex-1 bg-white rounded-2xl border overflow-hidden ${
-            isSelected ? 'border-purple-500' : 'border-gray-100'
+            isSelected ? 'border-primary' : 'border-gray-100'
           }`}
         >
           <TouchableOpacity
@@ -102,6 +102,11 @@ const GuideItineraryList: React.FC<GuideItineraryListProps> = ({
       keyExtractor={(item) => item.id.toString()}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{ paddingVertical: 20 }}
+      // 아직 그려지지 않은 항목이면 대략 위치로 먼저 스크롤한 뒤 다시 시도
+      onScrollToIndexFailed={({ index, averageItemLength }) => {
+        flatListRef.current?.scrollToOffset({ offset: averageItemLength * index, animated: true });
+        setTimeout(() => flatListRef.current?.scrollToIndex({ animated: true, index }), 100);
+      }}
       {...rest}
     />
   );
