@@ -6,7 +6,6 @@ import React, {
 } from 'react';
 import { Client } from '@stomp/stompjs';
 import { stompClient, activateClient, deactivateClient } from '../api/stompClient';
-import { IS_MOCK } from '@/mocks/adapter';
 import { useAuth } from '../hooks/useAuth';
 
 interface StompContextType {
@@ -37,8 +36,7 @@ export const StompProvider = ({ children }: { children: ReactNode }) => {
     stompClient.onDisconnect = onDisconnected;
 
     // 사용자가 인증된 상태이면 클라이언트를 활성화하고, 그렇지 않으면 비활성화합니다.
-    // mock 모드에서는 실제 서버의 채팅방에 연결하지 않는다
-    if (user && !IS_MOCK) {
+    if (user) {
       activateClient();
     } else {
       deactivateClient();

@@ -81,73 +81,73 @@ const WishListScreen: React.FC = () => {
         <TabHeader title='나의 찜 목록' />
 
         <View className='flex-1 px-5'>
-              {error ? (
-                <View className='flex-1 items-center justify-center py-20'>
-                  <Text className='text-red-500 text-lg'>
-                    위시리스트를 불러오는데 실패했습니다.
-                  </Text>
-                  <TouchableOpacity
-                    className='mt-4 px-6 py-3 bg-primary rounded-lg'
-                    onPress={() => refetch()}
-                  >
-                    <Text className='text-white font-semibold'>다시 시도</Text>
-                  </TouchableOpacity>
-                </View>
-              ) : products.length === 0 && isLoaded && !isLoading ? (
-                <ScrollView
-                  className='flex-1'
-                  contentContainerStyle={{
-                    flexGrow: 1,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    paddingVertical: 80,
-                  }}
-                  refreshControl={
-                    <RefreshControl
-                      refreshing={isRefreshing}
-                      onRefresh={handleRefresh}
-                      colors={['#5B67F5']}
-                      tintColor='#5B67F5'
-                    />
-                  }
-                >
-                  <Ionicons name='heart-outline' size={64} color='#D1D5DB' />
-                  <Text className='text-gray-500 text-lg mt-4'>
-                    찜한 여행이 없습니다.
-                  </Text>
-                  <Text className='text-gray-400 text-sm mt-2'>
-                    참여하고 싶은 여행을 찜해보세요!
-                  </Text>
-                </ScrollView>
-              ) : (
-                <ProductList
-                  products={products}
-                  detailPath='/traveler/wishlist/[id]'
-                  onEndReached={loadMore}
-                  refreshControl={
-                    <RefreshControl
-                      refreshing={isRefreshing}
-                      onRefresh={handleRefresh}
-                      colors={['#5B67F5']}
-                      tintColor='#5B67F5'
-                    />
-                  }
-                  contentContainerStyle={{
-                    flexGrow: 1,
-                    paddingBottom: 24,
-                  }}
-                  ListFooterComponent={
-                    isLoading && sessions.length > 0 ? (
-                      <View className='py-4 items-center'>
-                        <ActivityIndicator size='small' color='#5B67F5' />
-                        <Text className='text-gray-500 text-sm mt-2'>
-                          위시리스트를 불러오는 중...
-                        </Text>
-                      </View>
-                    ) : undefined
-                  }
+          {error ? (
+            <View className='flex-1 items-center justify-center py-20'>
+              <Text className='text-red-500 text-lg'>
+                위시리스트를 불러오는데 실패했습니다.
+              </Text>
+              <TouchableOpacity
+                className='mt-4 px-6 py-3 bg-primary rounded-lg'
+                onPress={() => refetch()}
+              >
+                <Text className='text-white font-semibold'>다시 시도</Text>
+              </TouchableOpacity>
+            </View>
+          ) : products.length === 0 && isLoaded && !isLoading ? (
+            <ScrollView
+              className='flex-1'
+              contentContainerStyle={{
+                flexGrow: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+                paddingVertical: 80,
+              }}
+              refreshControl={
+                <RefreshControl
+                  refreshing={isRefreshing}
+                  onRefresh={handleRefresh}
+                  colors={['#5B67F5']}
+                  tintColor='#5B67F5'
                 />
-              )}
+              }
+            >
+              <Ionicons name='heart-outline' size={64} color='#D1D5DB' />
+              <Text className='text-gray-500 text-lg mt-4'>
+                찜한 여행이 없습니다.
+              </Text>
+              <Text className='text-gray-400 text-sm mt-2'>
+                참여하고 싶은 여행을 찜해보세요!
+              </Text>
+            </ScrollView>
+          ) : (
+            <ProductList
+              products={products}
+              detailPath='/traveler/wishlist/[id]'
+              onEndReached={loadMore}
+              refreshControl={
+                <RefreshControl
+                  refreshing={isRefreshing}
+                  onRefresh={handleRefresh}
+                  colors={['#5B67F5']}
+                  tintColor='#5B67F5'
+                />
+              }
+              contentContainerStyle={{
+                flexGrow: 1,
+                paddingBottom: 24,
+              }}
+              ListFooterComponent={
+                isLoading && sessions.length > 0 ? (
+                  <View className='py-4 items-center'>
+                    <ActivityIndicator size='small' color='#5B67F5' />
+                    <Text className='text-gray-500 text-sm mt-2'>
+                      위시리스트를 불러오는 중...
+                    </Text>
+                  </View>
+                ) : undefined
+              }
+            />
+          )}
         </View>
       </View>
     </CustomSafeAreaView>
