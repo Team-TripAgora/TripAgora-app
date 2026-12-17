@@ -32,6 +32,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { errorReason } from '@/lib/errorMessage';
 import Toast from 'react-native-toast-message';
 import ScreenHeader from '@/components/common/ScreenHeader';
 
@@ -332,6 +333,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
       Toast.show({
         type: 'error',
         text1: '소개글을 저장하지 못했어요',
+        text2: errorReason(error),
       });
     } finally {
       setIsSavingBio(false);
@@ -379,6 +381,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
       Toast.show({
         type: 'error',
         text1: '사진을 바꾸지 못했어요',
+        text2: errorReason(error),
       });
     } finally {
       setIsSavingImage(false);
@@ -528,6 +531,7 @@ const GuideProfileScreen: React.FC<GuideProfileScreenProps> = ({
       Toast.show({
         type: 'error',
         text1: '포트폴리오를 저장하지 못했어요',
+        text2: errorReason(error),
       });
     } finally {
       setIsSavingPortfolios(false);

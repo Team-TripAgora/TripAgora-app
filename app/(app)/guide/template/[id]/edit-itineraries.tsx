@@ -31,6 +31,7 @@ import {
 } from 'react-native';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { errorReason } from '@/lib/errorMessage';
 import Toast from 'react-native-toast-message';
 import ScreenHeader from '@/components/common/ScreenHeader';
 
@@ -251,7 +252,7 @@ const EditTemplateItinerariesScreen: React.FC = () => {
       Toast.show({
         type: 'error',
         text1: '일정을 저장하지 못했어요',
-        text2: '잠시 후 다시 시도해 주세요.',
+        text2: errorReason(error),
       });
     } finally {
       setIsSaving(false);

@@ -18,6 +18,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { errorReason } from '@/lib/errorMessage';
 import Toast from 'react-native-toast-message';
 import ScreenHeader from '@/components/common/ScreenHeader';
 
@@ -30,11 +31,9 @@ const StartRecruitmentContent: React.FC = () => {
     useTemplateDetails();
 
   // regionIds를 지역명으로 변환
-  const regionNames = regionIds
-    ? regionIds
-        .map((id) => REGION_ID_TO_NAME_MAP[id] || `지역 ${id}`)
-        .join(', ')
-    : '지역 정보 없음';
+  const regionNames =
+    (regionIds ?? []).map((id) => REGION_ID_TO_NAME_MAP[id]).filter(Boolean).join(', ') ||
+    '지역 정보 없음';
 
   // 컴포넌트 마운트 시 템플릿 데이터 가져오기
   useEffect(() => {
@@ -105,9 +104,7 @@ const StartRecruitmentContent: React.FC = () => {
       }
     } catch (error) {
       console.error('모집 시작 에러:', error);
-      showErrorToast(
-        '같은 날짜에 모집 중인 여행이 있는지 확인해 주세요.'
-      );
+      showErrorToast(errorReason(error));
     } finally {
       setIsCreating(false);
     }
@@ -183,7 +180,7 @@ const StartRecruitmentContent: React.FC = () => {
         {/* 여행 정보 섹션 */}
         <View className='px-5 mb-5'>
           <View className='flex-row items-center bg-gray-50 rounded-xl p-3'>
-            <View className='w-16 h-16 rounded-lg mr-3'>
+            <View className='w-16 h-16 rounded-lg mr-3 overflow-hidden'>
               {hasImageError || !imageUrls || imageUrls.length === 0 ? (
                 <View className='w-16 h-16 rounded-lg bg-gray-200 items-center justify-center'>
                   <Ionicons name='image-outline' size={24} color='#9CA3AF' />
@@ -198,10 +195,15 @@ const StartRecruitmentContent: React.FC = () => {
               )}
             </View>
             <View className='flex-1'>
-              <Text className='text-[16px] font-semibold text-gray-900 mb-1' numberOfLines={2}>{title}</Text>
+              <Text className='text-[16px] font-semibold text-gray-900 mb-1' numberOfLines={2}>
+                {title?.trim() || '제목 없음'}
+              </Text>
               <View className='flex-row items-center'>
-                <Ionicons name='location-outline' size={16} color='#999' />
-                <Text className='text-[13px] text-gray-500 ml-1'>{regionNames}</Text>
+                <Ionicons name='location-outline' size={14} color='#9CA3AF' />
+                {/* 지역이 많아도 카드 밖으로 밀려나지 않게 한 줄로 자른다 */}
+                <Text className='flex-1 text-[13px] text-gray-500 ml-1' numberOfLines={1}>
+                  {regionNames}
+                </Text>
               </View>
             </View>
           </View>

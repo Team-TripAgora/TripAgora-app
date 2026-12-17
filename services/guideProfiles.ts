@@ -72,6 +72,8 @@ export const updateGuideProfileBio = async (
     throw new Error('가이드 프로필 소개글 수정 에러');
   } catch (error) {
     console.error(error);
+    // 서버가 알려 준 실패 이유를 화면 토스트가 보여 줄 수 있게 그대로 넘긴다
+    throw error;
   }
 };
 
@@ -93,6 +95,8 @@ export const updateGuideProfileImage = async (
     throw new Error('가이드 프로필 이미지 수정 에러');
   } catch (error) {
     console.error(error);
+    // 서버가 알려 준 실패 이유를 화면 토스트가 보여 줄 수 있게 그대로 넘긴다
+    throw error;
   }
 };
 
@@ -114,5 +118,7 @@ export const updateGuideProfilePortfolios = async (
     throw new Error('가이드 프로필 포트폴리오 수정 에러');
   } catch (error) {
     console.error(error);
+    // 서버가 알려 준 실패 이유를 화면 토스트가 보여 줄 수 있게 그대로 넘긴다
+    throw error;
   }
 };
