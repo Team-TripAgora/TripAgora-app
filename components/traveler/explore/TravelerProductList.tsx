@@ -10,8 +10,6 @@ export interface Product {
   date: string;
   participants: string;
   location: string;
-  guide: string;
-  rating: string | '-';
   imageUrl: string;
 }
 
@@ -63,12 +61,6 @@ const renderTravelerProductItemContent = (item: Product) => {
             {location}
           </Text>
         </View>
-        {item.rating !== '-' && (
-          <View className='flex-row items-center mt-1'>
-            <Ionicons name='star' size={14} color='#FBBF24' />
-            <Text className='text-[13px] text-gray-500 ml-1'>{item.rating}</Text>
-          </View>
-        )}
       </View>
     </>
   );

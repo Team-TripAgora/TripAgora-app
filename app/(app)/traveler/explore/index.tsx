@@ -103,8 +103,6 @@ const TravelerExploreScreen: React.FC = () => {
               .filter(Boolean)
               .join(', ')
           : '',
-      guide: '가이드',
-      rating: '-' as const,
       imageUrl: session.firstImageUrl,
     }));
   }, [sessions]);

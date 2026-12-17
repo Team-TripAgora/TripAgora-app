@@ -69,8 +69,6 @@ const WishListScreen: React.FC = () => {
         )
           .filter(Boolean)
           .join(', ') || '지역 정보 없음',
-      guide: '가이드', // TODO: 가이드 정보 추가 필요
-      rating: '-' as const,
       imageUrl: session.firstImageUrl,
     }));
   }, [sessions, formatDate]);
