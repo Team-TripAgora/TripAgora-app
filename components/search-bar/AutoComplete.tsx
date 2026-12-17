@@ -4,7 +4,6 @@ import {
   FlatList,
   Keyboard,
   LayoutRectangle,
-  StyleSheet,
   Text,
   TouchableOpacity,
   View,
@@ -113,14 +112,11 @@ const AutoComplete: React.FC<AutoCompleteProps> = ({
 
       {showSuggestions && layout && (
         <View
-          style={[
-            styles.suggestionsContainer,
-            {
+          className='absolute bg-white rounded-[8px] max-h-[200px] border-[1px] border-[#E5E7EB]' style={[{ shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 5 }, {
               top: layout.y + layout.height + 6, // SearchBar 하단에 약간의 간격을 두고 위치
               left: layout.x + 16, // SearchBar의 좌측 여백(16) 고려
               width: layout.width - 32, // SearchBar의 좌우 여백(16*2) 고려
-            },
-          ]}
+            }]}
         >
           <FlatList
             style={{ flex: 1 }}
@@ -128,12 +124,12 @@ const AutoComplete: React.FC<AutoCompleteProps> = ({
             keyExtractor={(item, index) => `${item.title}-${index}`}
             renderItem={({ item }) => (
               <TouchableOpacity
-                style={styles.suggestionItem}
+                className='p-[12px] border-b-[1px] border-b-[#F3F4F6]'
                 onPress={() => handleSuggestionPress(item.title)}
               >
-                <Text style={styles.suggestionTitle}>{item.title}</Text>
+                <Text className='text-[16px] text-[#374151]'>{item.title}</Text>
                 {item.description && (
-                  <Text style={styles.suggestionDescription}>
+                  <Text className='text-[12px] text-[#8b929c]'>
                     {item.description}
                   </Text>
                 )}
@@ -147,33 +143,5 @@ const AutoComplete: React.FC<AutoCompleteProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  suggestionsContainer: {
-    position: 'absolute',
-    backgroundColor: 'white',
-    borderRadius: 8,
-    maxHeight: 200,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-  suggestionItem: {
-    padding: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
-  },
-  suggestionTitle: {
-    fontSize: 16,
-    color: '#374151',
-  },
-  suggestionDescription: {
-    fontSize: 12,
-    color: '#8b929c',
-  },
-});
 
 export default AutoComplete;

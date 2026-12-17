@@ -1,4 +1,6 @@
+import Toast from 'react-native-toast-message';
 import CustomSafeAreaView from '@/components/CustomSafeAreaView';
+import TabHeader from '@/components/common/TabHeader';
 import GuideTemplateList from '@/components/guide/template/GuideTemplateList';
 import SearchWithAutoComplete from '@/components/search-bar/SearchWithAutoComplete';
 import FullScreenLoader from '@/components/ui/FullScreenLoader';
@@ -62,9 +64,13 @@ const MyTemplatesScreen: React.FC = () => {
     try {
       const newTemplateId = await createBlankTemplate();
       router.push(`/guide/template/${newTemplateId}`);
-      console.log(newTemplateId);
     } catch (error) {
-      console.log('여행 계획 생성 실패: ', error);
+      console.error('여행 계획 생성 실패: ', error);
+      Toast.show({
+        type: 'error',
+        text1: '새 계획을 만들지 못했어요',
+        text2: '잠시 후 다시 시도해 주세요.',
+      });
     }
   };
 
@@ -74,7 +80,7 @@ const MyTemplatesScreen: React.FC = () => {
   const renderFooter = () => {
     // 추가 페이지 로딩 시에만 하단 로딩 아이콘 표시
     if (isLoading && templates.length > 0) {
-      return <ActivityIndicator style={{ marginVertical: 20 }} />;
+      return <ActivityIndicator className='my-[20px]' />;
     }
     return null;
   };
@@ -89,20 +95,30 @@ const MyTemplatesScreen: React.FC = () => {
   }, [refetch]);
 
   return (
-    <CustomSafeAreaView>
-      <View className='flex-1 bg-gray-50 pt-6 relative'>
+    <CustomSafeAreaView style={{ backgroundColor: '#F9FAFB' }}>
+      <View className='flex-1'>
         {/* 초기 로딩 처리 */}
         {isLoading && templates.length === 0 ? (
           <FullScreenLoader />
         ) : error ? (
-          <Text style={{ textAlign: 'center', marginTop: 50 }}>
+          <Text className='text-center mt-[50px]'>
             오류가 발생했습니다.
           </Text>
         ) : (
           <>
-            <View className='px-6'>
-              <Text className='text-3xl font-bold mb-2'>나의 여행 계획</Text>
-            </View>
+            <TabHeader
+              title='나의 여행 계획'
+              right={
+                <TouchableOpacity
+                  className='flex-row items-center bg-primary rounded-full pl-3 pr-4 py-2'
+                  onPress={handleCreateTemplate}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons name='add' size={18} color='#fff' />
+                  <Text className='text-white text-[14px] font-semibold ml-0.5'>새 계획</Text>
+                </TouchableOpacity>
+              }
+            />
             <SearchWithAutoComplete
               query={searchQuery}
               onQueryChange={setSearchQuery}
@@ -110,7 +126,7 @@ const MyTemplatesScreen: React.FC = () => {
               onSearch={handleSearch}
               placeholder='제목으로 여행 계획 찾기'
             />
-            <View className='bg-gray-50 rounded-2xl px-6 py-4'>
+            <View className='flex-1 px-5 pt-1'>
               <GuideTemplateList
                 templates={filteredTemplates}
                 userRole='GUIDE'
@@ -131,7 +147,7 @@ const MyTemplatesScreen: React.FC = () => {
                     </Text>
                     {!submittedQuery.trim() && (
                       <Text className='text-gray-400 text-sm mt-2'>
-                        우측 하단 버튼을 눌러 여행 계획을 만들어보세요!
+                        오른쪽 위 새 계획 버튼으로 여행 계획을 만들어 보세요
                       </Text>
                     )}
                   </View>
@@ -143,20 +159,6 @@ const MyTemplatesScreen: React.FC = () => {
             </View>
           </>
         )}
-
-        {/* Floating action button - bottom right above bottom navbar */}
-        <TouchableOpacity
-          className='absolute right-6 w-16 h-16 rounded-full bg-white items-center justify-center'
-          style={{
-            elevation: 8,
-            bottom: 0,
-          }}
-          onPress={handleCreateTemplate}
-        >
-          <View style={{ marginLeft: -6, marginTop: -6 }}>
-            <Ionicons name='add-circle' size={68} color={'#5B67F5'} />
-          </View>
-        </TouchableOpacity>
       </View>
     </CustomSafeAreaView>
   );

@@ -26,8 +26,6 @@ export const usePushToken = () => {
         const token = (await Notifications.getDevicePushTokenAsync()).data;
         setPushToken(token);
 
-        console.log('New FCM/APNS PushToken:', token);
-
         if (Platform.OS === 'android') {
           Notifications.setNotificationChannelAsync('default', {
             name: 'default',

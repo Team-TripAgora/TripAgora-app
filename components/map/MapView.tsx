@@ -119,11 +119,11 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
           bounces={false}
           overScrollMode='never'
           nestedScrollEnabled
-          style={styles.webView}
+          style={{ flex: 1, backgroundColor: '#F3F4F6' }}
         />
         {hasError && (
-          <View style={styles.errorOverlay}>
-            <Text style={styles.errorText}>지도를 불러오지 못했습니다</Text>
+          <View className='absolute inset-0 items-center justify-center bg-[#F3F4F6]'>
+            <Text className='text-[#6B7280] text-[14px]'>지도를 불러오지 못했습니다</Text>
           </View>
         )}
       </View>
@@ -132,14 +132,3 @@ export const MapView = forwardRef<MapViewRef, MapViewProps>(
 );
 
 MapView.displayName = 'MapView';
-
-const styles = StyleSheet.create({
-  webView: { flex: 1, backgroundColor: '#F3F4F6' },
-  errorOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#F3F4F6',
-  },
-  errorText: { color: '#6B7280', fontSize: 14 },
-});

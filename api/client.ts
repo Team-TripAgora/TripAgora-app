@@ -7,6 +7,7 @@
  */
 
 import { getTokens } from '@/lib/tokenStorage';
+import { IS_MOCK, mockAdapter } from '@/mocks/adapter';
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 
 /**
@@ -25,6 +26,12 @@ const apiClient: AxiosInstance = axios.create({
 export const apiClientMultipart: AxiosInstance = axios.create({
   baseURL: process.env.EXPO_PUBLIC_API_BASE_URL,
 });
+
+// 화면 확인용 mock 모드: 서버 대신 mocks/ 의 가짜 데이터로 응답
+if (IS_MOCK) {
+  apiClient.defaults.adapter = mockAdapter;
+  apiClientMultipart.defaults.adapter = mockAdapter;
+}
 
 // --- 요청 인터셉터 설정 ---
 

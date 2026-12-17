@@ -47,8 +47,8 @@ const GuideItineraryList: React.FC<GuideItineraryListProps> = ({
       <View className='flex-row mx-4 mb-4'>
         {/* 시간 정보 (왼쪽) */}
         <View className='justify-center mr-4 w-16'>
-          <View className='bg-blue-50 px-2 py-1 rounded-lg items-center'>
-            <Text className='text-sm font-bold text-blue-700'>
+          <View className='bg-[#EEF0FF] px-2 py-1 rounded-lg items-center'>
+            <Text className='text-[13px] font-semibold text-primary'>
               {item.startTime.substring(0, 5)}
             </Text>
           </View>
@@ -57,7 +57,7 @@ const GuideItineraryList: React.FC<GuideItineraryListProps> = ({
         {/* 메인 컨텐츠 (오른쪽 흰 박스) */}
         <View
           className={`flex-1 bg-white rounded-2xl border overflow-hidden ${
-            isSelected ? 'border-purple-500' : 'border-gray-100'
+            isSelected ? 'border-primary' : 'border-gray-100'
           }`}
         >
           <TouchableOpacity

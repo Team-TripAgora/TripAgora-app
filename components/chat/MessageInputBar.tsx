@@ -25,8 +25,7 @@ const MessageInputBar: React.FC<MessageInputBarProps> = ({
       />
       <TouchableOpacity
         onPress={onSend}
-        className='w-11 h-11 rounded-full items-center justify-center'
-        style={{ backgroundColor: '#5B67F5' }}
+        className='w-11 h-11 rounded-full items-center justify-center bg-primary'
       >
         <Ionicons name='arrow-up' size={22} color='white' />
       </TouchableOpacity>

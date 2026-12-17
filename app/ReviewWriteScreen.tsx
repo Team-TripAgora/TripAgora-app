@@ -12,14 +12,14 @@ import {
   ActivityIndicator,
   Alert,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import ScreenHeader from '@/components/common/ScreenHeader';
+import BottomCTA from '@/components/common/BottomCTA';
 
 /**
  * 리뷰 작성 화면입니다.
@@ -27,11 +27,12 @@ import Toast from 'react-native-toast-message';
  */
 const ReviewWriteScreen: React.FC = () => {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const { sessionId } = useLocalSearchParams<{ sessionId: string }>();
   const { user } = useAuth();
 
   const [rating, setRating] = useState(0);
+  // 입력 확인은 토스트 대신 해당 칸 아래 빨간 글씨로
+  const [fieldError, setFieldError] = useState<{ rating?: string; text?: string }>({});
   const [reviewText, setReviewText] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -106,23 +107,17 @@ const ReviewWriteScreen: React.FC = () => {
   // 별점 설정 (1-5개만 가능)
   const handleStarPress = (starCount: number) => {
     setRating(starCount);
+    setFieldError((e) => ({ ...e, rating: undefined }));
   };
 
   // 리뷰 제출
   const handleSubmitReview = async () => {
-    if (rating === 0) {
-      Toast.show({
-        type: 'error',
-        text1: '별점을 선택해주세요',
-      });
-      return;
-    }
-
-    if (!reviewText.trim()) {
-      Toast.show({
-        type: 'error',
-        text1: '리뷰 내용을 입력해주세요',
-      });
+    const nextError = {
+      rating: rating === 0 ? '별점을 골라 주세요' : undefined,
+      text: reviewText.trim() ? undefined : '한줄평을 입력해 주세요',
+    };
+    setFieldError(nextError);
+    if (nextError.rating || nextError.text) {
       return;
     }
 
@@ -143,7 +138,7 @@ const ReviewWriteScreen: React.FC = () => {
           if (!sessionId) {
             Toast.show({
               type: 'error',
-              text1: '세션 정보를 찾을 수 없습니다.',
+              text1: '여행 정보를 불러오지 못했어요',
             });
             return;
           }
@@ -172,9 +167,9 @@ const ReviewWriteScreen: React.FC = () => {
               Toast.show({
                 type: 'success',
                 text1: hasWrittenReview
-                  ? '리뷰가 수정되었습니다'
-                  : '리뷰가 작성되었습니다',
-                text2: '소중한 후기 감사합니다.',
+                  ? '리뷰를 고쳤어요'
+                  : '리뷰를 남겼어요',
+                text2: '소중한 리뷰 고마워요.',
               });
               router.back();
             }
@@ -183,9 +178,9 @@ const ReviewWriteScreen: React.FC = () => {
             Toast.show({
               type: 'error',
               text1: hasWrittenReview
-                ? '리뷰 수정에 실패했습니다'
-                : '리뷰 작성에 실패했습니다',
-              text2: '잠시 후 다시 시도해주세요.',
+                ? '리뷰를 고치지 못했어요'
+                : '리뷰를 남기지 못했어요',
+              text2: '잠시 후 다시 시도해 주세요.',
             });
           } finally {
             setIsSubmitting(false);
@@ -196,231 +191,117 @@ const ReviewWriteScreen: React.FC = () => {
   };
 
   return (
-    <CustomSafeAreaView>
+    <CustomSafeAreaView edges={['top', 'left', 'right', 'bottom']}>
       <CustomKeyboardAvoidingView>
         <View className='flex-1 bg-white'>
-          {/* 상단 네비게이션 바 */}
-          <View
-            style={[
-              styles.topBar,
-              {
-                paddingTop: insets.top + 4,
-                paddingBottom: 12,
-                backgroundColor: '#FFFFFF',
-                borderBottomWidth: 1,
-                borderBottomColor: '#E5E7EB',
-                zIndex: 5,
-              },
-            ]}
-          >
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={() => router.back()}
-            >
-              <Ionicons name='arrow-back' size={24} color='#000' />
-            </TouchableOpacity>
-            <Text style={styles.title}>
-              {hasWrittenReview ? '리뷰 수정' : '리뷰 남기기'}
-            </Text>
-            <View style={styles.placeholder} />
-          </View>
+          <ScreenHeader title={hasWrittenReview ? '리뷰 고치기' : '리뷰 남기기'} />
 
           <ScrollView
             className='flex-1'
-            contentContainerStyle={styles.scrollContent}
+            contentContainerClassName='px-5 pt-4 pb-6'
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps='handled'
           >
-            {/* 여행 정보 섹션 */}
-            <View className='px-5 mb-6'>
-              {/* 여행 정보 카드 */}
-              <View className='bg-white rounded-2xl p-5 border border-gray-200 shadow-sm'>
-                {/* 여행 이미지 */}
+            {/* 어떤 여행에 대한 후기인지: 목록 한 줄과 같은 모양 */}
+            <View className='flex-row items-center'>
+              <View className='w-[64px] h-[64px] rounded-[10px] bg-[#F3F4F6] overflow-hidden items-center justify-center mr-3'>
                 {isLoading ? (
-                  <View className='w-full h-48 rounded-xl bg-gray-200 mb-4 overflow-hidden items-center justify-center'>
-                    <ActivityIndicator size='large' color='#5B67F5' />
-                  </View>
+                  <ActivityIndicator size='small' color='#5B67F5' />
                 ) : sessionImageUrl ? (
-                  <View className='w-full h-48 rounded-xl mb-4 overflow-hidden'>
-                    <Image
-                      source={{ uri: sessionImageUrl }}
-                      style={{ width: '100%', height: '100%' }}
-                      contentFit='cover'
-                    />
-                  </View>
+                  <Image
+                    source={{ uri: sessionImageUrl }}
+                    style={{ width: 64, height: 64 }}
+                    contentFit='cover'
+                  />
                 ) : (
-                  <View className='w-full h-48 rounded-xl bg-gray-200 mb-4 overflow-hidden items-center justify-center'>
-                    <Ionicons name='image-outline' size={48} color='#9CA3AF' />
-                    <Text className='text-base text-gray-400 mt-3'>
-                      대표 이미지 없음
-                    </Text>
-                  </View>
+                  <Ionicons name='image-outline' size={24} color='#9CA3AF' />
                 )}
-
-                {/* 여행 제목 */}
-                <Text className='text-2xl font-bold text-center mb-4'>
-                  {isLoading ? '로딩 중...' : sessionTitle || '제목 없음'}
+              </View>
+              <View className='flex-1'>
+                <Text className='text-[15px] font-semibold text-gray-900' numberOfLines={2}>
+                  {isLoading ? '불러오는 중…' : sessionTitle || '제목 없음'}
                 </Text>
-
-                {/* 가이드 정보 */}
-                <View className='flex-row items-center justify-center'>
-                  {isLoading ? (
-                    <View
-                      className='w-10 h-10 rounded-full items-center justify-center mr-3'
-                      style={{ backgroundColor: '#E6E9FF' }}
-                    />
-                  ) : guideProfileImageUrl ? (
+                <View className='flex-row items-center mt-1'>
+                  {guideProfileImageUrl ? (
                     <Image
                       source={{ uri: guideProfileImageUrl }}
-                      style={{ width: 40, height: 40, borderRadius: 20 }}
+                      style={{ width: 18, height: 18, borderRadius: 9 }}
                       contentFit='cover'
                     />
                   ) : (
-                    <View
-                      className='w-10 h-10 rounded-full items-center justify-center mr-3'
-                      style={{ backgroundColor: '#E6E9FF' }}
-                    >
-                      <Ionicons
-                        name='person-outline'
-                        size={20}
-                        color='#5B67F5'
-                      />
-                    </View>
+                    <Ionicons name='person-circle' size={18} color='#D1D5DB' />
                   )}
-                  <Text className='text-lg text-gray-700 ml-3'>
-                    {isLoading
-                      ? '로딩 중...'
-                      : guideNickname
-                      ? `${guideNickname} 가이드`
-                      : '가이드'}
+                  <Text className='text-[13px] text-gray-500 ml-[6px]'>
+                    {guideNickname ? `${guideNickname} 가이드` : '가이드'}
                   </Text>
                 </View>
               </View>
             </View>
 
-            {/* 별점 섹션 */}
-            <View className='px-5 mb-6'>
-              <View className='bg-white rounded-2xl p-5 border border-gray-200 shadow-sm'>
-                <Text
-                  className='text-xl font-bold text-center mb-6'
-                  style={{ color: '#5B67F5' }}
-                >
-                  여행 즐거우셨나요?
-                </Text>
-                <View className='flex-row justify-center items-center'>
-                  {[1, 2, 3, 4, 5].map((starCount) => (
-                    <TouchableOpacity
-                      key={starCount}
-                      className='p-2'
-                      onPress={() => handleStarPress(starCount)}
-                      activeOpacity={0.7}
-                    >
-                      <Ionicons
-                        name={starCount <= rating ? 'star' : 'star-outline'}
-                        size={45}
-                        color={starCount <= rating ? '#FF9E30' : '#E5E5E5'}
-                      />
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
-            </View>
+            <View className='h-[8px] bg-[#F3F4F6] -mx-5 my-5' />
 
-            {/* 리뷰 작성 섹션 */}
-            <View className='px-5 mb-6'>
-              <View className='bg-white rounded-2xl p-5 border border-gray-200 shadow-sm'>
-                <Text
-                  className='text-xl font-bold mb-4'
-                  style={{ color: '#5B67F5' }}
+            {/* 별점 */}
+            <Text className='text-[17px] font-bold text-gray-900'>여행은 어떠셨나요?</Text>
+            <View className='flex-row justify-center items-center mt-3'>
+              {[1, 2, 3, 4, 5].map((starCount) => (
+                <TouchableOpacity
+                  key={starCount}
+                  className='p-[6px]'
+                  onPress={() => handleStarPress(starCount)}
+                  activeOpacity={0.7}
+                  accessibilityLabel={`별점 ${starCount}점`}
                 >
-                  간단한 한줄평을 작성해주세요
-                </Text>
-                <View className='bg-gray-50 rounded-xl border border-gray-200 p-4 relative min-h-32'>
-                  <TextInput
-                    className='text-base text-gray-900 flex-1 min-h-24'
-                    value={reviewText}
-                    onChangeText={setReviewText}
-                    placeholder='여행에 대한 후기를 작성해주세요...'
-                    placeholderTextColor='#999999'
-                    multiline
-                    textAlignVertical='top'
-                    maxLength={200}
+                  <Ionicons
+                    name={starCount <= rating ? 'star' : 'star-outline'}
+                    size={36}
+                    color={starCount <= rating ? '#FF9E30' : '#D1D5DB'}
                   />
-                  <Text className='absolute bottom-2 right-3 text-xs text-gray-400'>
-                    {reviewText.length}/200
-                  </Text>
-                </View>
-              </View>
+                </TouchableOpacity>
+              ))}
             </View>
+            {fieldError.rating && (
+              <Text className='text-[12px] text-red-500 text-center mt-[4px]'>{fieldError.rating}</Text>
+            )}
 
-            {/* 작성 버튼 */}
-            <View className='px-5 pb-10'>
-              <TouchableOpacity
-                className='rounded-xl py-4 items-center justify-center'
-                style={{
-                  backgroundColor:
-                    rating === 0 || !reviewText.trim() || isSubmitting
-                      ? '#D1D5DB'
-                      : '#5B67F5',
+            {/* 한줄평 */}
+            <Text className='text-[17px] font-bold text-gray-900 mt-7'>한줄평</Text>
+            <Text className='text-[13px] text-gray-500 mt-1'>
+              가이드 프로필에서 다른 여행객도 볼 수 있어요
+            </Text>
+            <View
+              className={`bg-gray-50 rounded-xl p-[14px] min-h-[120px] relative mt-3 border ${fieldError.text ? 'border-red-500' : 'border-transparent'}`}
+            >
+              <TextInput
+                className='text-[15px] leading-[22px] text-gray-900 flex-1 min-h-[80px]'
+                value={reviewText}
+                onChangeText={(text) => {
+                  setReviewText(text);
+                  if (fieldError.text) setFieldError((e) => ({ ...e, text: undefined }));
                 }}
-                onPress={handleSubmitReview}
-                disabled={rating === 0 || !reviewText.trim() || isSubmitting}
-              >
-                <Text
-                  className='text-lg font-bold'
-                  style={{
-                    color:
-                      rating === 0 || !reviewText.trim() || isSubmitting
-                        ? '#6B7280'
-                        : '#FFFFFF',
-                  }}
-                >
-                  {isSubmitting
-                    ? hasWrittenReview
-                      ? '수정 중...'
-                      : '작성 중...'
-                    : hasWrittenReview
-                    ? '수정 완료하기'
-                    : '작성 완료하기'}
-                </Text>
-              </TouchableOpacity>
+                placeholder='여행은 어땠는지 짧게 남겨 주세요'
+                placeholderTextColor='#9CA3AF'
+                multiline
+                textAlignVertical='top'
+                maxLength={200}
+              />
+              <Text className='absolute bottom-[8px] right-[12px] text-[12px] text-gray-400'>
+                {reviewText.length}/200
+              </Text>
             </View>
+            {fieldError.text && (
+              <Text className='text-[12px] text-red-500 mt-[6px]'>{fieldError.text}</Text>
+            )}
           </ScrollView>
+
+          <BottomCTA
+            label={hasWrittenReview ? '수정 완료' : '리뷰 남기기'}
+            onPress={handleSubmitReview}
+            loading={isSubmitting}
+          />
         </View>
       </CustomKeyboardAvoidingView>
     </CustomSafeAreaView>
   );
 };
-
-const styles = StyleSheet.create({
-  topBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#000',
-    flex: 1,
-    textAlign: 'center',
-    marginHorizontal: 20,
-  },
-  placeholder: {
-    width: 40,
-  },
-  scrollContent: {
-    paddingTop: 20,
-    paddingBottom: 10,
-  },
-});
 
 export default ReviewWriteScreen;

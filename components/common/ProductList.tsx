@@ -58,7 +58,7 @@ const ProductList = <T,>({
 }: ProductListProps<T>) => {
   const renderItem = ({ item }: { item: T }) => (
     <Link href={getHref(item) as RelativePathString} asChild>
-      <TouchableOpacity className='bg-white rounded-2xl p-5 shadow-sm border border-gray-100 mb-2'>
+      <TouchableOpacity className='bg-white rounded-xl p-3 border border-gray-100 mb-2'>
         <View className='flex-row items-center'>{renderItemContent(item)}</View>
       </TouchableOpacity>
     </Link>

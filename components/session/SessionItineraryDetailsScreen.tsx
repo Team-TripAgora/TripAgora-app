@@ -8,7 +8,7 @@ import { useSessionDetails } from '@/hooks/sessions/useSessionDetails';
 import { SessionItinerary } from '@/types/sessions';
 import { Ionicons } from '@expo/vector-icons';
 import { toItineraryMarkers } from '@/components/map/itineraryMarkers';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import React, {
   useCallback,
   useEffect,
@@ -18,20 +18,17 @@ import React, {
 } from 'react';
 import {
   ScrollView,
-  StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ScreenHeader from '@/components/common/ScreenHeader';
 
 /**
  * 세션 일정 상세보기 화면 컴포넌트
  * SessionDetailsProvider로 감싸져 있어야 합니다.
  */
 export const SessionItineraryDetailsContent: React.FC = () => {
-  const router = useRouter();
-  const insets = useSafeAreaInsets();
   const { itineraries, isLoading, refetch } = useSessionDetails();
 
   const [selectedDay, setSelectedDay] = useState<number>(1);
@@ -111,25 +108,14 @@ export const SessionItineraryDetailsContent: React.FC = () => {
   }
 
   return (
-    <CustomSafeAreaView style={styles.safeArea}>
-      <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => router.back()}
-        >
-          <Ionicons name='arrow-back' size={24} color='#000' />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>일정 상세보기</Text>
-        <View style={styles.headerPlaceholder} />
-      </View>
+    <CustomSafeAreaView style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+      <ScreenHeader title='일정 상세보기' />
 
       <ScrollView
-        contentContainerStyle={[
-          styles.contentContainer,
-          { paddingBottom: insets.bottom + 40 },
-        ]}
+        contentContainerClassName='grow'
+        contentContainerStyle={{ paddingBottom: 40 }}
       >
-        <View style={styles.mapContainer}>
+        <View className='w-[100%] h-[260px] bg-secondary'>
           <InteractiveMapView
             ref={mapViewRef}
             cameraPosition={cameraPosition}
@@ -143,29 +129,23 @@ export const SessionItineraryDetailsContent: React.FC = () => {
 
         {availableDays.length > 0 ? (
           <>
-            <View style={styles.daySelectionContainer}>
+            <View className='bg-white pt-[16px]'>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.daySelection}
+                contentContainerClassName='flex-row px-[20px] pb-[4px]'
               >
                 {availableDays.map((dayNumber) => (
                   <TouchableOpacity
                     key={dayNumber}
-                    style={[
-                      styles.dayButton,
-                      selectedDay === dayNumber && styles.dayButtonActive,
-                    ]}
+                    className={selectedDay === dayNumber ? 'py-[10px] px-[20px] rounded-[25px] border-primary border-[1px] mr-[12px] bg-primary' : 'py-[10px] px-[20px] rounded-[25px] border-lightgray border-[1px] mr-[12px]'}
                     onPress={() => {
                       setSelectedDay(dayNumber);
                       setSelectedItineraryId(null);
                     }}
                   >
                     <Text
-                      style={[
-                        styles.dayButtonText,
-                        selectedDay === dayNumber && styles.dayButtonTextActive,
-                      ]}
+                      className={selectedDay === dayNumber ? 'text-[16px] text-white font-semibold' : 'text-[16px] text-primary font-semibold'}
                     >
                       {dayNumber}일차
                     </Text>
@@ -174,32 +154,30 @@ export const SessionItineraryDetailsContent: React.FC = () => {
               </ScrollView>
             </View>
 
-            <Text style={styles.listTitle}>상세 일정</Text>
+            <Text className='text-[18px] font-bold text-[#111827] px-[20px] pt-[16px] pb-[12px]'>상세 일정</Text>
 
             {dayItineraries.length > 0 ? (
-              <View style={styles.itineraryList}>
+              <View className='px-[20px]'>
                 {dayItineraries.map((item) => {
                   const isSelected = item.id === selectedItineraryId;
                   return (
-                    <View key={item.id} style={styles.itineraryItem}>
-                      <View style={styles.itineraryTimeBadge}>
-                        <Text style={styles.itineraryTimeText}>
+                    <View key={item.id} className='flex-row items-start mb-[16px]'>
+                      <View className='w-[64px] items-center justify-center mr-[12px]'>
+                        <Text className='text-[13px] font-bold text-primary bg-[#E6E9FF] py-[6px] px-[10px] rounded-[12px]'>
                           {item.startTime.substring(0, 5)}
                         </Text>
                       </View>
                       <TouchableOpacity
-                        style={[
-                          styles.itineraryCard,
-                          isSelected && styles.itineraryCardSelected,
-                        ]}
+                        className={`flex-1 bg-white rounded-[16px] border-[1px] p-[16px] ${isSelected ? 'border-primary' : 'border-[#E5E7EB]'}`}
+                        style={{ shadowColor: '#000', shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2, shadowOpacity: isSelected ? 0.15 : 0.05 }}
                         onPress={() => handleItemPress(item)}
                         activeOpacity={0.8}
                       >
-                        <Text style={styles.itineraryTitle}>
+                        <Text className='text-[16px] font-semibold text-[#111827] mb-[6px]'>
                           {item.location}
                         </Text>
                         {item.content ? (
-                          <Text style={styles.itineraryContent}>
+                          <Text className='text-[14px] text-[#4B5563] leading-[20px]'>
                             {item.content}
                           </Text>
                         ) : null}
@@ -209,160 +187,21 @@ export const SessionItineraryDetailsContent: React.FC = () => {
                 })}
               </View>
             ) : (
-              <View style={styles.emptyStateContainer}>
+              <View className='items-center justify-center py-[40px]'>
                 <Ionicons name='calendar-outline' size={32} color='#9CA3AF' />
-                <Text style={styles.emptyStateText}>
+                <Text className='mt-[12px] text-[16px] text-[#9CA3AF]'>
                   선택한 일차에 등록된 일정이 없습니다.
                 </Text>
               </View>
             )}
           </>
         ) : (
-          <View style={styles.emptyStateContainer}>
+          <View className='items-center justify-center py-[40px]'>
             <Ionicons name='calendar-outline' size={32} color='#9CA3AF' />
-            <Text style={styles.emptyStateText}>등록된 일정이 없습니다.</Text>
+            <Text className='mt-[12px] text-[16px] text-[#9CA3AF]'>등록된 일정이 없습니다.</Text>
           </View>
         )}
       </ScrollView>
     </CustomSafeAreaView>
   );
 };
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
-    backgroundColor: '#FFFFFF',
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.05)',
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#111827',
-  },
-  headerPlaceholder: {
-    width: 40,
-  },
-  contentContainer: {
-    flexGrow: 1,
-  },
-  mapContainer: {
-    width: '100%',
-    height: 260,
-    backgroundColor: '#D9D9D9',
-  },
-  daySelectionContainer: {
-    backgroundColor: '#fff',
-    paddingTop: 16,
-  },
-  daySelection: {
-    flexDirection: 'row',
-    paddingHorizontal: 20,
-    paddingBottom: 4,
-  },
-  dayButton: {
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 25,
-    borderColor: '#949494',
-    borderWidth: 1,
-    marginRight: 12,
-  },
-  dayButtonActive: {
-    backgroundColor: '#5B67F5',
-    borderColor: '#5B67F5',
-  },
-  dayButtonText: {
-    fontSize: 16,
-    color: '#5B67F5',
-    fontWeight: '600',
-  },
-  dayButtonTextActive: {
-    color: '#FFFFFF',
-  },
-  listTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#111827',
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 12,
-  },
-  itineraryList: {
-    paddingHorizontal: 20,
-  },
-  itineraryItem: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    marginBottom: 16,
-  },
-  itineraryTimeBadge: {
-    width: 64,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  itineraryTimeText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#5B67F5',
-    backgroundColor: '#E6E9FF',
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: 12,
-  },
-  itineraryCard: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    padding: 16,
-    shadowColor: '#000',
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
-  },
-  itineraryCardSelected: {
-    borderColor: '#5B67F5',
-    shadowOpacity: 0.15,
-  },
-  itineraryTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#111827',
-    marginBottom: 6,
-  },
-  itineraryContent: {
-    fontSize: 14,
-    color: '#4B5563',
-    lineHeight: 20,
-  },
-  emptyStateContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 40,
-  },
-  emptyStateText: {
-    marginTop: 12,
-    fontSize: 16,
-    color: '#9CA3AF',
-  },
-});

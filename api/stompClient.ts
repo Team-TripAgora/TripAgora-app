@@ -14,13 +14,9 @@ const WEBSOCKET_URL = process.env.EXPO_PUBLIC_WEBSOCKET_BASE_URL + '/connect';
  * @returns {Client} 설정된 STOMP 클라이언트 인스턴스
  */
 const createStompClient = () => {
-  console.log(WEBSOCKET_URL);
   const client = new Client({
     webSocketFactory: () => new SockJS(WEBSOCKET_URL),
     connectHeaders: {}, // 연결 시점에 토큰을 설정합니다.
-    debug: (str) => {
-      console.log('STOMP DEBUG: ', new Date(), str);
-    },
     reconnectDelay: 5000, // 5초마다 재연결 시도
     heartbeatIncoming: 4000,
     heartbeatOutgoing: 4000,

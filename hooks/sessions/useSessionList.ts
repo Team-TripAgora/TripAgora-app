@@ -4,7 +4,6 @@
  */
 import { getSessionList as apiGetSessionList } from '@/services/sessions';
 import { SessionInfo } from '@/types/sessions';
-import { useEffect } from 'react';
 import { usePaginatedList } from '../usePaginatedList';
 
 /**
@@ -32,10 +31,6 @@ const fetcher = async (page: number, statuses?: string[]): Promise<{ data: Sessi
 export const useSessionList = (): { sessions: SessionInfo[]; loadMore: Function; refetch: Function; isLoading: boolean; error: Error | null; hasNextPage: boolean; } => {
   const { items, loadMore, refetch, isLoading, error, hasNextPage } =
     usePaginatedList(fetcher);
-
-  useEffect(() => {
-    refetch();
-  }, [refetch]);
 
   return {
     sessions: items,

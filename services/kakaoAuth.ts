@@ -24,7 +24,7 @@ export const kakaoSignIn = async (): Promise<string> => {
  */
 export const kakaoSignOut = async (): Promise<void> => {
   try {
-    const msg = await kakaoLogout();
+    await kakaoLogout();
   }
   catch (err) {
     throw new Error('logout error', { cause: err });

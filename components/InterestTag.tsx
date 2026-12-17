@@ -14,12 +14,12 @@ const InterestTag: React.FC<InterestTagProps> = ({
 }) => {
   return (
     <TouchableOpacity
-      className={`px-5 py-2 rounded-full border border-primary m-1 ${
-        isSelected ? 'bg-primary' : 'bg-white'
+      className={`h-[36px] px-4 justify-center rounded-full border m-1 ${
+        isSelected ? 'bg-primary border-primary' : 'bg-white border-gray-200'
       }`}
       onPress={onPress}
     >
-      <Text className={`text-xl ${isSelected ? 'text-white' : 'text-primary'}`}>
+      <Text className={`text-[14px] ${isSelected ? 'text-white font-medium' : 'text-gray-700'}`}>
         {tag}
       </Text>
     </TouchableOpacity>

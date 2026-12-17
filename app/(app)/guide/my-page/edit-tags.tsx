@@ -3,7 +3,7 @@ import CustomSafeAreaView from "@/components/CustomSafeAreaView";
 
 const GuideMyPageEditTagsScreen = () => {
   return (
-    <CustomSafeAreaView>
+    <CustomSafeAreaView edges={['top', 'left', 'right', 'bottom']}>
       <MyTagsScreen />
     </CustomSafeAreaView>
   );

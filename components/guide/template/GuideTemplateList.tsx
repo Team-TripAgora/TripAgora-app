@@ -46,26 +46,27 @@ const TemplateListElement = (item: TemplateInfo) => {
       <Image
         source={{ uri: item.firstImageUrl }}
         style={{
-          width: 80,
-          height: 80,
-          borderRadius: 12,
-          marginRight: 16,
+          width: 64,
+          height: 64,
+          borderRadius: 10,
+          marginRight: 12,
+          backgroundColor: '#F3F4F6',
         }}
         contentFit='cover'
       />
       <View className='flex-1'>
-        <Text className='text-lg font-semibold text-gray-900 mb-1'>
+        <Text className='text-[15px] font-semibold text-gray-900 mb-1' numberOfLines={2}>
           {title}
         </Text>
         <View className='flex-row items-start'>
           <Ionicons
             name='location-outline'
-            size={16}
-            color='#6B7280'
+            size={14}
+            color='#9CA3AF'
             style={{ marginTop: 2 }}
           />
           <Text
-            className='text-gray-600 ml-1 flex-1'
+            className='text-[13px] text-gray-500 ml-1 flex-1'
             numberOfLines={2}
             ellipsizeMode='tail'
           >

@@ -4,7 +4,6 @@ import {
   InteractiveMapView,
   InteractiveMapViewRef,
 } from '@/components/map/InteractiveMapView';
-import { Colors } from '@/constants/Colors';
 import { useSessionItineraryEditor } from '@/hooks/sessions/useSessionItineraryEditor';
 import { setSessionItineraries } from '@/services/sessions';
 import { TemplateItinerary } from '@/types/templates';
@@ -20,16 +19,15 @@ import React, {
   useState,
 } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   ScrollView,
-  StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import ScreenHeader from '@/components/common/ScreenHeader';
 
 const EditSessionItinerariesScreen: React.FC = () => {
   const router = useRouter();
@@ -219,20 +217,21 @@ const EditSessionItinerariesScreen: React.FC = () => {
           serializeItineraries(itineraries);
         setHasUnsavedChanges(false);
         allowNavigationRef.current = true;
+        Toast.show({ type: 'success', text1: '일정을 저장했어요' });
         router.back();
       } else {
         Toast.show({
           type: 'error',
-          text1: '일정 저장 실패',
-          text2: result?.error || '일정 저장 중 오류가 발생했습니다.',
+          text1: '일정을 저장하지 못했어요',
+          text2: result?.error || '잠시 후 다시 시도해 주세요.',
         });
       }
     } catch (error) {
       console.error(error);
       Toast.show({
         type: 'error',
-        text1: '일정 저장 실패',
-        text2: '일정 저장 중 오류가 발생했습니다.',
+        text1: '일정을 저장하지 못했어요',
+        text2: '잠시 후 다시 시도해 주세요.',
       });
     } finally {
       setIsSaving(false);
@@ -273,7 +272,7 @@ const EditSessionItinerariesScreen: React.FC = () => {
 
   const ListHeader = (
     <>
-      <View style={styles.mapContainer}>
+      <View className='w-[100%] h-[300px] bg-secondary justify-center items-center'>
         <InteractiveMapView
           ref={mapViewRef}
           cameraPosition={cameraPosition}
@@ -285,68 +284,49 @@ const EditSessionItinerariesScreen: React.FC = () => {
         />
       </View>
 
-      <View style={styles.daySelectionContainer}>
+      <View className='bg-white mb-0'>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.daySelection}
+          contentContainerClassName='flex-row py-[16px] px-[20px]'
         >
           {availableDays.map((dayNumber) => (
             <TouchableOpacity
               key={dayNumber}
-              style={[
-                styles.dayButton,
-                day === dayNumber && styles.dayButtonActive,
-              ]}
+              className={day === dayNumber ? 'py-[6px] px-[14px] rounded-full border-primary border-[1px] mr-[8px] bg-primary' : 'py-[6px] px-[14px] rounded-full border-lightgray border-[1px] mr-[12px]'}
               onPress={() => setDay(dayNumber)}
             >
               <Text
-                style={[
-                  styles.dayButtonText,
-                  day === dayNumber && styles.dayButtonTextActive,
-                ]}
+                className={day === dayNumber ? 'text-[14px] text-white' : 'text-[14px] text-primary'}
               >
                 {dayNumber}일차
               </Text>
             </TouchableOpacity>
           ))}
           <TouchableOpacity
-            style={[styles.dayButton, styles.addDayButton]}
+            className='py-[6px] px-[14px] rounded-full border-primary border-[1px] mr-[8px] flex-row items-center border-dashed'
             onPress={handleAddDay}
           >
             <Ionicons name='add' size={16} color='#5B67F5' />
-            <Text style={styles.addDayButtonText}>일차 추가</Text>
+            <Text className='text-[14px] text-primary font-semibold ml-[4px]'>일차 추가</Text>
           </TouchableOpacity>
         </ScrollView>
       </View>
-      <Text style={styles.listTitle}>상세 일정</Text>
+      <Text className='text-[18px] font-bold text-[#111827] px-[20px] pt-[8px] pb-[12px] mb-[12px] bg-white'>상세 일정</Text>
     </>
   );
 
   return (
     <CustomSafeAreaView style={{ paddingBottom: insets.bottom }}>
-      <View>
-        <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => router.back()}
-            disabled={isSaving}
-          >
-            <Ionicons name='arrow-back' size={24} color='#000' />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>여행 일정 편집하기</Text>
-          <TouchableOpacity
-            style={styles.saveButton}
-            onPress={handleSave}
-            disabled={isSaving}
-          >
-            {isSaving ? (
-              <ActivityIndicator color='#5B67F5' />
-            ) : (
-              <Text style={styles.saveButtonText}>저장</Text>
-            )}
-          </TouchableOpacity>
-        </View>
+      {/* 화면을 꽉 채워야 '일정 추가' 버튼이 일정 개수와 상관없이 맨 아래에 붙는다 */}
+      <View className='flex-1'>
+        <ScreenHeader
+          title='여행 일정 편집하기'
+          actionText='저장'
+          onAction={handleSave}
+          actionLoading={isSaving}
+          disabled={isSaving}
+        />
 
         <GuideItineraryList
           itineraries={itineraries[day] || []}
@@ -354,17 +334,17 @@ const EditSessionItinerariesScreen: React.FC = () => {
           onDelete={handleDelete}
           onItemPress={handleItemPress}
           ListHeaderComponent={ListHeader}
-          contentContainerStyle={styles.scrollViewContent}
+          contentContainerStyle={{ paddingBottom: 24 }}
           selectedItineraryId={selectedItineraryId}
         />
 
-        <View style={[styles.addButtonContainer]}>
+        <View className='px-5 py-3 bg-white border-t border-[#E5E7EB]'>
           <TouchableOpacity
-            style={styles.addItineraryButton}
+            className='flex-row items-center justify-center bg-primary rounded-xl h-[52px]'
             onPress={handleAdd}
           >
-            <Ionicons name='add-circle' size={24} color='#fff' />
-            <Text style={styles.addItineraryButtonText}>일정 추가</Text>
+            <Ionicons name='add' size={20} color='#fff' />
+            <Text className='text-[16px] text-white font-semibold ml-1'>일정 추가</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -372,121 +352,5 @@ const EditSessionItinerariesScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  addButtonContainer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    paddingHorizontal: 20,
-    paddingVertical: 20,
-    backgroundColor: Colors.primaryBackgroundColor,
-  },
-  addItineraryButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#5B67F5',
-    borderRadius: 12,
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-    borderTopWidth: 1,
-    borderTopColor: '#E9E9E9',
-  },
-  addItineraryButtonText: {
-    fontSize: 16,
-    color: '#fff',
-    fontWeight: '600',
-    marginLeft: 8,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 10,
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E9E9E9',
-  },
-  backButton: {
-    marginRight: 10,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#111827',
-  },
-  saveButton: {
-    marginLeft: 10,
-  },
-  saveButtonText: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#5B67F5',
-  },
-  scrollViewContent: {
-    paddingBottom: 100,
-  },
-  mapContainer: {
-    width: '100%',
-    height: 300,
-    backgroundColor: '#D9D9D9',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  daySelectionContainer: {
-    backgroundColor: '#fff',
-    marginBottom: 0,
-  },
-  daySelection: {
-    flexDirection: 'row',
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-  },
-  dayButton: {
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 25,
-    borderColor: '#949494',
-    borderWidth: 1,
-    marginRight: 12,
-  },
-  addDayButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderColor: '#5B67F5',
-    borderStyle: 'dashed',
-  },
-  addDayButtonText: {
-    fontSize: 16,
-    color: '#5B67F5',
-    fontWeight: '600',
-    marginLeft: 6,
-  },
-  dayButtonActive: {
-    backgroundColor: '#5B67F5',
-    borderColor: '#5B67F5',
-  },
-  dayButtonText: {
-    fontSize: 16,
-    color: '#5B67F5',
-  },
-  dayButtonTextActive: {
-    fontSize: 16,
-    color: '#fff',
-  },
-  listTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#111827',
-    paddingHorizontal: 20,
-    paddingTop: 8,
-    paddingBottom: 12,
-    marginBottom: 12,
-    backgroundColor: '#fff',
-  },
-});
 
 export default EditSessionItinerariesScreen;

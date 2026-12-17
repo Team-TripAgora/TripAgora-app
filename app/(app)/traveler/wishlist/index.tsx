@@ -1,6 +1,8 @@
 import CustomSafeAreaView from '@/components/CustomSafeAreaView';
+import TabHeader from '@/components/common/TabHeader';
 import ProductList from '@/components/traveler/explore/TravelerProductList';
 import { REGION_ID_TO_NAME_MAP } from '@/constants/Regions';
+import { usePaginatedList } from '@/hooks/usePaginatedList';
 import { getWishlist } from '@/services/wishlist';
 import { SessionInfo } from '@/types/sessions';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,49 +16,35 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const fetchWishlistPage = async (page: number) => {
+  const response = await getWishlist(page);
+  return response ? { data: response.trips, hasNext: response.hasNext } : null;
+};
 
 const WishListScreen: React.FC = () => {
-  const insets = useSafeAreaInsets();
-  const [activeTab, setActiveTab] = React.useState('product');
-  const [sessions, setSessions] = useState<SessionInfo[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
+  const {
+    items: sessions,
+    isLoading,
+    isLoaded,
+    error,
+    loadMore,
+    refetch,
+  } = usePaginatedList<SessionInfo, []>(fetchWishlistPage);
 
-  // 위시리스트 목록 가져오기
-  const fetchWishlist = useCallback(async (isRefresh = false) => {
-    if (isRefresh) {
-      setIsRefreshing(true);
-    } else {
-      setIsLoading(true);
-    }
-    setError(null);
+  // 당겨서 새로고침
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    await refetch();
+    setIsRefreshing(false);
+  }, [refetch]);
 
-    try {
-      const response = await getWishlist();
-      if (response) {
-        setSessions(response.trips);
-      } else {
-        setSessions([]);
-      }
-    } catch (err) {
-      setError(err as Error);
-      console.error('위시리스트 조회 에러:', err);
-    } finally {
-      if (isRefresh) {
-        setIsRefreshing(false);
-      } else {
-        setIsLoading(false);
-      }
-    }
-  }, []);
-
-  // 화면 포커스 시 위시리스트 목록 자동 업데이트
+  // 화면 포커스 시 위시리스트 목록 자동 업데이트 (다른 화면에서 찜을 바꿨을 수 있음)
   useFocusEffect(
     useCallback(() => {
-      fetchWishlist();
-    }, [fetchWishlist])
+      refetch();
+    }, [refetch])
   );
 
   // 날짜 포맷팅 함수
@@ -88,15 +76,11 @@ const WishListScreen: React.FC = () => {
   }, [sessions, formatDate]);
 
   return (
-    <CustomSafeAreaView>
-      <View className='flex-1 pt-6 bg-white'>
-        <View className='pb-4 px-6'>
-          <Text className='text-3xl font-bold text-gray-900'>나의 찜 목록</Text>
-        </View>
+    <CustomSafeAreaView style={{ backgroundColor: '#F9FAFB' }}>
+      <View className='flex-1'>
+        <TabHeader title='나의 찜 목록' />
 
-        <View className='flex-1 bg-gray-50 p-4 pb-0'>
-          {activeTab === 'product' ? (
-            <>
+        <View className='flex-1 px-5'>
               {error ? (
                 <View className='flex-1 items-center justify-center py-20'>
                   <Text className='text-red-500 text-lg'>
@@ -104,12 +88,12 @@ const WishListScreen: React.FC = () => {
                   </Text>
                   <TouchableOpacity
                     className='mt-4 px-6 py-3 bg-primary rounded-lg'
-                    onPress={() => fetchWishlist(false)}
+                    onPress={() => refetch()}
                   >
                     <Text className='text-white font-semibold'>다시 시도</Text>
                   </TouchableOpacity>
                 </View>
-              ) : products.length === 0 && !isLoading ? (
+              ) : products.length === 0 && isLoaded && !isLoading ? (
                 <ScrollView
                   className='flex-1'
                   contentContainerStyle={{
@@ -121,7 +105,7 @@ const WishListScreen: React.FC = () => {
                   refreshControl={
                     <RefreshControl
                       refreshing={isRefreshing}
-                      onRefresh={() => fetchWishlist(true)}
+                      onRefresh={handleRefresh}
                       colors={['#5B67F5']}
                       tintColor='#5B67F5'
                     />
@@ -139,17 +123,18 @@ const WishListScreen: React.FC = () => {
                 <ProductList
                   products={products}
                   detailPath='/traveler/wishlist/[id]'
+                  onEndReached={loadMore}
                   refreshControl={
                     <RefreshControl
                       refreshing={isRefreshing}
-                      onRefresh={() => fetchWishlist(true)}
+                      onRefresh={handleRefresh}
                       colors={['#5B67F5']}
                       tintColor='#5B67F5'
                     />
                   }
                   contentContainerStyle={{
                     flexGrow: 1,
-                    paddingBottom: 100 + insets.bottom,
+                    paddingBottom: 24,
                   }}
                   ListFooterComponent={
                     isLoading && sessions.length > 0 ? (
@@ -163,18 +148,6 @@ const WishListScreen: React.FC = () => {
                   }
                 />
               )}
-            </>
-          ) : (
-            <View className='flex-1 items-center justify-center py-20'>
-              <Ionicons name='people-outline' size={64} color='#D1D5DB' />
-              <Text className='text-gray-500 text-lg mt-4'>
-                찜한 가이드가 없습니다.
-              </Text>
-              <Text className='text-gray-400 text-sm mt-2'>
-                가이드를 찜해보세요!
-              </Text>
-            </View>
-          )}
         </View>
       </View>
     </CustomSafeAreaView>

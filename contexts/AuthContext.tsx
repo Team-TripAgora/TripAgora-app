@@ -200,6 +200,7 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         }
       } catch (error) {
         console.error('Role Switch error:', error);
+        throw error; // 화면에서 실패를 알리도록 넘긴다
       } finally {
         setIsLoading(false);
       }
@@ -268,7 +269,6 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     const syncPushToken = async () => {
       if (pushToken && user?.id) {
-        console.log('Syncing PushToken:', pushToken);
         await setUserFCMToken(pushToken);
       }
     };

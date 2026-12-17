@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 interface FullScreenLoaderProps {
   size?: 'large' | 'small';
@@ -14,19 +14,11 @@ const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
   color = '#5B67F5',
 }) => {
   return (
-    <View style={styles.container}>
+    <View className='flex-1 justify-center items-center bg-white'>
       <ActivityIndicator size={size} color={color} />
     </View>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-  },
-});
 
 export default FullScreenLoader;
