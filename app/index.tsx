@@ -1,5 +1,6 @@
 import { useAuth } from '@/hooks/useAuth';
-import { Redirect } from 'expo-router';
+import { getPendingLink } from '@/lib/pendingLink';
+import { Href, Redirect } from 'expo-router';
 import { View } from 'react-native';
 
 export default function Index() {
@@ -32,6 +33,7 @@ export default function Index() {
     return <Redirect href="/guide/home" />;
   }
 
-  return <Redirect href="/traveler/home" />;
+  // 공유 링크로 들어왔다가 로그인한 경우 그 여행 화면으로 보낸다
+  return <Redirect href={(getPendingLink() ?? '/traveler/home') as Href} />;
 
 }

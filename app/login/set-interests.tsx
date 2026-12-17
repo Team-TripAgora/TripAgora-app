@@ -7,7 +7,8 @@ import { Text } from 'react-native';
 import { usersApi } from '@/api/users';
 import InterestSelector from '@/components/common/InterestSelector';
 import { INTEREST_TAGS } from '@/constants/Tags';
-import { router } from 'expo-router';
+import { getPendingLink } from '@/lib/pendingLink';
+import { Href, router } from 'expo-router';
 import Toast from 'react-native-toast-message';
 
 const SetInterestsScreen: React.FC = () => {
@@ -17,7 +18,8 @@ const SetInterestsScreen: React.FC = () => {
     try {
       await usersApi.setTags(selectedTags);
       await refreshUser();
-      router.replace('/(app)/traveler/home');
+      // 공유 링크로 들어와 가입한 경우 그 여행 화면으로 보낸다
+      router.replace((getPendingLink() ?? '/(app)/traveler/home') as Href);
     } catch (error) {
       console.error('태그 업데이트 실패:', error);
       Toast.show({ type: 'error', text1: '관심사를 저장하지 못했어요' });
